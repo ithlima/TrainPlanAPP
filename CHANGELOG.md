@@ -1,0 +1,34 @@
+# CHANGELOG — AcadMarjor
+
+Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
+
+## [Missão 001] — 2026-12-21
+### Adicionado
+- **Controle de versão:** inicialização do repositório Git na branch `main` e criação de [.gitignore](./.gitignore) preventivo para ecossistema Node/Expo/SQLite.
+- **Contexto persistente e especificações mestre:**
+  - [AGENTS.md](./AGENTS.md) obrigando leitura prévia dos documentos essenciais, ativação de skills e respeito às regras invioláveis.
+  - [README.md](./README.md) com visão geral do produto, stack, arquitetura, metodologia e mapa de navegação.
+  - [PROJECT_STATUS.md](./PROJECT_STATUS.md) com o painel vivo do projeto.
+  - [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md) com o contexto funcional e técnico completo (identidade, custo zero, offline-first, 6 conceitos fundamentais, stack Expo SDK 58 estável, arquitetura em 4 camadas e invariantes de dados).
+  - [docs/PRODUCT_SPEC.md](./docs/PRODUCT_SPEC.md) detalhando os 18 requisitos funcionais obrigatórios (`RF-01` a `RF-18`), regras de negócio transversais (`RN-01` a `RN-07`), requisitos não-funcionais (`RNF-01` a `RNF-06`) e governança SDD.
+  - [docs/specs/README.md](./docs/specs/README.md) estruturando o diretório de especificações individuais.
+- **Decisões Arquiteturais (ADRs):**
+  - [docs/decisions/README.md](./docs/decisions/README.md) com índice e template padrão.
+  - [ADR-0001](./docs/decisions/0001-custo-zero-e-operacao-offline-first.md): Custo Zero e Operação 100% Offline-First.
+  - [ADR-0002](./docs/decisions/0002-stack-mobile-expo-sdk-58-typescript-strict.md): Stack Mobile (React Native, TypeScript strict, Expo SDK 58 estável, Expo Router, `expo-sqlite`, `react-native-svg`, Jest, RNTL).
+  - [ADR-0003](./docs/decisions/0003-arquitetura-em-camadas-e-repositorios-sqlite.md): Arquitetura em Camadas e Repositórios Isolando SQLite.
+  - [ADR-0004](./docs/decisions/0004-imutabilidade-do-historico-e-separacao-planejado-vs-executado.md): Imutabilidade do Histórico e Separação Planejado vs. Executado.
+  - [ADR-0005](./docs/decisions/0005-governanca-sdd-harness-e-missoes.md): Governança via SDD, Harness Engineering e Missões.
+- **Regras e Skills de Agentes (`.agents/`):**
+  - `.agents/rules/00-contexto-e-missoes.md`
+  - `.agents/rules/01-custo-zero-e-offline.md`
+  - `.agents/rules/02-arquitetura-e-integridade-dados.md`
+  - `.agents/rules/03-sdd-e-harness.md`
+  - `.agents/skills/sdd/SKILL.md`
+  - `.agents/skills/harness/SKILL.md`
+  - `.agents/skills/expo-mobile/SKILL.md`
+
+### Restrições Cumpridas
+- Nenhuma tela desenvolvida.
+- Nenhum banco de dados SQLite implementado.
+- Nenhuma funcionalidade ou projeto Expo inicializado antecipadamente.
