@@ -1,19 +1,35 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Missão concluída:** Missão 005 (Inicialização da Base Mobile Expo SDK 58 e Harness Engineering)
+> **Missão concluída:** Missão 006 (Camada de Persistência Local SQLite, 9 Repositórios e Backup JSON/CSV Versionado)
 > **Nota:** Missão 004 reservada ao Lovable.
-> **Estado atual:** Pronto — **aguardando a Missão 006**
+> **Estado atual:** Pronto — **aguardando a Missão 007**
 
 ---
 
 ## Resumo Executivo
 
-A base mobile multiplataforma do **AcadMarjor** foi inicializada na **Missão 005** com **Expo SDK 58 estável** (`expo@~58.1.4`, `react@19.3.0`, `react-native@0.88.2`), TypeScript `strict`, Expo Router (`src/app/`), `expo-sqlite`, `react-native-svg`, Jest 30 + `jest-expo`, React Native Testing Library v14, ESLint v9 (com fronteiras arquiteturais), Prettier, tratamento global de erros offline e tela inicial mínima. Nenhum módulo de negócio, backend ou serviço pago foi criado.
+A camada de persistência local do **AcadMarjor** foi implementada na **Missão 006** sobre `expo-sqlite` (sem novos pacotes npm, custo zero e 100% offline), contendo migração versionada `0001_initial_schema` (12 tabelas, 17 índices, FKs `ON DELETE RESTRICT`, `CHECK` constraints), os 9 repositórios obrigatórios (+ 3 de apoio), transações `BEGIN IMMEDIATE` + `SAVEPOINT`, preservação rigorosa entre prescrição inicial / última referência / planejado / executado, `WorkoutPersistenceService`, `BackupValidator` e `BackupService` (JSON versionado com `MERGE`/`REPLACE` confirmado e CSV seguro). Todas as **12 suítes (34 testes)**, ESLint em `src tests`, `expo-doctor` (20/20) e `expo export` Android/iOS passaram.
 
 ---
 
-## Entregáveis da Missão 005
+## Entregáveis da Missão 006
+
+| Entregável                                       | Arquivo / Local                                                                                                             | Status                                 |
+| :----------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- | :------------------------------------- |
+| Utilitários puros determinísticos                | `src/utils/` (`uuid`, `text`, `numbers`, `dates`, `sha256`, `stableStringify`, `csv`)                                       | Concluído                              |
+| Entidades, erros e contratos de domínio          | `src/domain/` (`entities/types.ts`, `errors/codes.ts`, `repositories/contracts.ts`, `backup/types.ts`)                      | Concluído                              |
+| Infraestrutura SQLite e migração `0001`          | `src/database/` (`expoSqliteDriver`, `AsyncMutex`, `errors`, `SqliteTransactionManager`, `MigrationRunner`, `0001_initial`) | Concluído (`12 tabelas`, `17 índices`) |
+| 9 Repositórios obrigatórios + 3 de apoio         | `src/repositories/` (`Sqlite*Repository`, `createSqliteUnitOfWork.ts`)                                                      | Concluído                              |
+| Serviços transacionais e Backup JSON/CSV         | `src/services/` (`WorkoutPersistenceService`, `BackupValidator`, `BackupService`)                                           | Concluído                              |
+| Testes unitários e de integração em SQLite real  | `tests/helpers/`, `tests/unit/`, `tests/integration/persistence/` (5 suítes)                                                | Concluído (`12/12 suítes`, `34/34`)    |
+| Verificação mobile e compatibilidade Expo SDK 58 | `expo-doctor` (`20/20`) + `expo export` Android/iOS (`.hbc` Hermes)                                                         | Concluído                              |
+
+> **Nota sobre validação na raiz:** `npx prettier --check src tests`, `npx eslint src tests`, `npm run test:ci`, `expo-doctor` e `expo export` passaram com zero erros/warnings. A execução global de `npm run validate` (`prettier --check .`, `eslint .`, `tsc --noEmit`) reporta apenas erros provenientes da pasta externa não rastreada `pixel-perfect-screenshot-main/` presente no diretório raiz (mantida intocada).
+
+---
+
+## Entregáveis da Missão 005 (Preservados)
 
 | Entregável                                         | Arquivo / Local                                                                                                            | Status                   |
 | :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- | :----------------------- |
@@ -102,4 +118,4 @@ A base mobile multiplataforma do **AcadMarjor** foi inicializada na **Missão 00
 
 ## Próximo Passo
 
-Aguardando instruções da **Missão 006** (ex.: camada de banco `expo-sqlite` com migração `0001_initial_schema` e testes de integridade, ou especificação/implementação do Módulo 1 — Exercícios).
+Aguardando instruções da **Missão 007** (ex.: interface/telas e casos de uso do Módulo 1 — Exercícios ou Módulo 2 — Criação de Modelos, integrados à camada de persistência da Missão 006).

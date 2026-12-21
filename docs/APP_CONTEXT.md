@@ -77,9 +77,11 @@ O projeto adota **arquitetura modular orientada a funcionalidades (`src/features
 
 Um Composition Root único (`src/bootstrap/`) conecta `Database` → `Repositories` → `Application Services` → `Presentation`. Detalhes completos em [ARCHITECTURE.md](./ARCHITECTURE.md) e [DIAGRAMS.md](./DIAGRAMS.md).
 
-### Base Física Inicializada (Missão 005)
+### Base Física Inicializada (Missão 005) e Persistência Local (Missão 006)
 
-Na Missão 005 a base Expo SDK 58 foi inicializada em `src/` com os diretórios: `src/app/`, `src/components/`, `src/features/`, `src/domain/`, `src/database/`, `src/repositories/`, `src/services/`, `src/hooks/`, `src/theme/` e `src/utils/` (além de `tests/unit/`, `tests/integration/` e `assets/images/`). Os módulos de negócio continuam pendentes para as próximas missões. Detalhes em [SETUP_AND_CONFIGURATION.md](./SETUP_AND_CONFIGURATION.md).
+Na Missão 005 a base Expo SDK 58 foi inicializada em `src/` com os diretórios: `src/app/`, `src/components/`, `src/features/`, `src/domain/`, `src/database/`, `src/repositories/`, `src/services/`, `src/hooks/`, `src/theme/` e `src/utils/` (além de `tests/unit/`, `tests/integration/` e `assets/images/`).
+
+Na **Missão 006** foi implementada a **camada de persistência local SQLite** (`expo-sqlite`), incluindo migração versionada `0001_initial_schema` (12 tabelas, 17 índices, FKs `ON DELETE RESTRICT` e `CHECK` constraints), os 9 repositórios obrigatórios (+ 3 repositórios de apoio), transações `BEGIN IMMEDIATE` + `SAVEPOINT`, preservação estrita de prescrição/referência/planejado/executado, `WorkoutPersistenceService` (`TX-03`, `TX-05`, `TX-06`, `TX-07`, `TX-08`, `TX-09`), `BackupService` (JSON versionado com validação/deduplicação/`MERGE`/`REPLACE` confirmado e CSV RFC 4180 anti-injection) e testes de integração sobre SQLite real (`node:sqlite` em `tests/helpers/`). As telas dos módulos de negócio continuam pendentes para as próximas missões. Detalhes em [SETUP_AND_CONFIGURATION.md](./SETUP_AND_CONFIGURATION.md).
 
 ---
 

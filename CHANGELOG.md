@@ -2,6 +2,27 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 006] — 2026-12-21
+
+### Adicionado
+
+- **Utilitários puros (`src/utils/`):** `uuid.ts`, `text.ts` (`normalizeSearchText`), `numbers.ts` (validação de carga/reps e volume em centésimos), `dates.ts` (datas civis, bissextos, horário local, ISO UTC), `sha256.ts` (FIPS 180-4 em TS puro), `stableStringify.ts` e `csv.ts` (RFC 4180 + neutralização anti-injection).
+- **Domínio (`src/domain/`):** `entities/types.ts` (12 entidades 1:1 com `DATA_DICTIONARY.md`), `errors/codes.ts` (catálogo `ERR-*`), `repositories/contracts.ts` (`UnitOfWork`, `TransactionScope`, 9 repositórios obrigatórios + 3 de apoio) e `backup/types.ts`.
+- **Infraestrutura SQLite (`src/database/`):** `types.ts`, `errors.ts` (mapeamento cross-realm de erros SQLite para `AppError`), `AsyncMutex.ts`, `expoSqliteDriver.ts` (`BEGIN IMMEDIATE` na mesma conexão com `PRAGMA foreign_keys = ON`), `transactions/SqliteTransactionManager.ts` (`BEGIN IMMEDIATE` + `SAVEPOINT`), `migrations/0001_initial_schema.ts` (12 tabelas e 17 índices, sendo 7 únicos parciais), `migrations/MigrationRunner.ts` (checksum SHA-256 + `PRAGMA foreign_key_check` + `user_version`) e `initializeDatabase.ts`.
+- **Repositórios (`src/repositories/`):** `SqliteExerciseRepository`, `SqliteWorkoutTemplateRepository`, `SqliteWorkoutTemplateExerciseRepository`, `SqliteWorkoutTemplateSetRepository`, `SqliteTemplateSetLatestReferenceRepository` (query canônica `TX-06`), `SqliteWeeklyScheduleRepository`, `SqliteWorkoutSessionRepository`, `SqliteSessionExerciseRepository`, `SqliteSessionSetRepository`, além de `SqliteCalendarDayOverrideRepository`, `SqliteBackupAuditLogRepository`, `SqliteDatabaseMaintenanceRepository` e `createSqliteUnitOfWork.ts`.
+- **Serviços transacionais e Backup (`src/services/`):** `WorkoutPersistenceService` (`TX-03`, `TX-05`, `TX-06`, `TX-07`, `TX-08`, `TX-09`), `BackupValidator` (validação integral em memória: `ERR-BKP-001..004`) e `BackupService` (exportação JSON determinística com `quick_check`/`foreign_key_check`, exportação CSV de 3 datasets, importação `MERGE` com deduplicação/remapeamento FK/guarda de `IN_PROGRESS` e `REPLACE` com confirmação explícita obrigatória e auditoria).
+- **Testes:** `tests/helpers/nodeSqliteTestDriver.ts` (`node:sqlite` real), `tests/unit/utils/persistence-utils.unit.test.ts`, `tests/unit/backup/backup-validator.unit.test.ts` e 5 suítes em `tests/integration/persistence/` (`migrations`, `referential-integrity`, `repositories-and-preservation`, `backup-import-export`, `transactional-failures`). Total: **12 suítes / 34 testes aprovados**.
+
+### Alterado
+
+- `tests/setup/jest.setup.ts` (mock centralizado de `expo-sqlite` para evitar erro de `expo-asset` no Jest).
+- [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
+### Restrições Cumpridas
+
+- Nenhum pacote npm novo instalado; zero serviços pagos ou nuvem.
+- Nenhuma tela de módulo de negócio criada.
+
 ## [Missão 005] — 2026-12-21
 
 ### Notas

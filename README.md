@@ -2,7 +2,7 @@
 
 Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
 
-> **Status Atual:** Missão 005 concluída — base mobile inicializada com Expo SDK 58 estável, TypeScript `strict`, Expo Router (`src/app/`), `expo-sqlite`, `react-native-svg`, Jest + RNTL, ESLint, Prettier, tratamento global de erros e Harness Engineering (`npm run validate`). _(Nota: a Missão 004 foi reservada ao Lovable)._
+> **Status Atual:** Missão 006 concluída — camada de persistência local SQLite (`expo-sqlite`) implementada com migração versionada `0001_initial_schema` (12 tabelas, 17 índices), os 9 repositórios obrigatórios (+ 3 de apoio), transações `BEGIN IMMEDIATE` + `SAVEPOINT`, `WorkoutPersistenceService`, backup JSON versionado (`MERGE`/`REPLACE` confirmado) e exportação CSV segura, validados por testes unitários e de integração em SQLite real. _(Nota: a Missão 004 foi reservada ao Lovable)._
 
 ---
 

@@ -1,8 +1,8 @@
 # DATABASE_SCHEMA — Esquema SQLite Completo e Estratégia de Consistência
 
 > **Projeto:** AcadMarjor
-> **Missão:** Missão 003 (Arquitetura Modular e Modelo de Dados Completo)
-> **Status:** Especificação completa (nenhum banco ou arquivo `.sql` implementado ainda)
+> **Missão:** Missão 003 (especificação) · Missão 006 (implementação SQLite e migração `0001_initial_schema`)
+> **Status:** Implementado na Missão 006 (`src/database/migrations/0001_initial_schema.ts`, 12 tabelas e 17 índices, sendo 7 únicos parciais)
 > **Motor:** SQLite via `expo-sqlite` (100% local e offline-first)
 > **Documentos relacionados:** [ARCHITECTURE.md](./ARCHITECTURE.md) · [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) · [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) · [DIAGRAMS.md](./DIAGRAMS.md) · [ADR-0009](./decisions/0009-consistencia-sqlite-transacoes-migracoes-e-exclusao-logica.md)
 
