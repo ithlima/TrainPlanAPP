@@ -1,6 +1,6 @@
 # Spec 003 — Módulo 3: Modelos Salvos
 
-- **Status:** Aprovada (Missão 002 — Especificação)
+- **Status:** Implementada na Missão 007 (especificada na Missão 002)
 - **Missão:** Missão 002
 - **Requisitos Relacionados:** `RF-02`, `RF-08`, `RF-09`, `RF-13`, `RF-14`, `REQ-MS-01`..`REQ-MS-08`, `RNF-01`..`RNF-08`
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`

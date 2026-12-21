@@ -1,9 +1,11 @@
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, radii, spacing, typography } from '@/theme';
 
 import { BrandMarkSvg } from '../BrandMarkSvg';
+import { AppButton } from '../ui/AppButton';
 
 const CHECK_BADGES = [
   'Modo 100% Offline',
@@ -31,6 +33,26 @@ export function HomeBootstrapScreen() {
               </View>
             ))}
           </View>
+        </View>
+
+        <View style={styles.navCard}>
+          <AppButton
+            label="Criar treino"
+            onPress={() => router.push('/templates/create')}
+            fullWidth
+          />
+          <AppButton
+            label="Modelos de Treino"
+            variant="secondary"
+            onPress={() => router.push('/templates')}
+            fullWidth
+          />
+          <AppButton
+            label="Exercícios"
+            variant="secondary"
+            onPress={() => router.push('/exercises')}
+            fullWidth
+          />
         </View>
       </View>
     </SafeAreaView>
@@ -91,5 +113,11 @@ const styles = StyleSheet.create({
     color: colors.success,
     fontSize: typography.captionSize,
     fontWeight: '600',
+  },
+  navCard: {
+    width: '100%',
+    maxWidth: 360,
+    gap: spacing.sm,
+    marginTop: spacing.xs,
   },
 });

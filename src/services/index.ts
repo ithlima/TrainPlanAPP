@@ -20,3 +20,10 @@ export type {
   SessionRectificationChanges,
   StartSessionFromTemplateInput,
 } from './persistence/WorkoutPersistenceService';
+export { ExerciseService } from './exercises/ExerciseService';
+export {
+  TemplateBuilderService,
+  templateStructureToDraft,
+} from './templates/TemplateBuilderService';
+export type { SaveTemplateOptions, TemplateSaveResult } from './templates/TemplateBuilderService';
+export { TemplateLibraryService } from './templates/TemplateLibraryService';

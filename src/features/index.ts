@@ -1,7 +1,3 @@
-/**
- * Registro reservado para os 9 módulos funcionais especificados na Missão 002.
- * Nenhum módulo de negócio é implementado na Missão 005.
- */
 export const RESERVED_FEATURE_MODULES = [
   'exercises',
   'templates',
@@ -11,4 +7,23 @@ export const RESERVED_FEATURE_MODULES = [
   'backup',
 ] as const;
 
-export type ReservedFeatureModule = (typeof RESERVED_FEATURE_MODULES)[number];
+export type FeatureModuleName = (typeof RESERVED_FEATURE_MODULES)[number];
+
+export { ExerciseFormModal } from './exercises/ExerciseFormModal';
+export type { ExerciseFormModalProps } from './exercises/ExerciseFormModal';
+export { ExercisePickerModal } from './exercises/ExercisePickerModal';
+export type { ExercisePickerModalProps } from './exercises/ExercisePickerModal';
+export { ExercisesScreen } from './exercises/ExercisesScreen';
+export type { ExercisesScreenProps } from './exercises/ExercisesScreen';
+
+export { TemplateBuilderScreen } from './templates/builder/TemplateBuilderScreen';
+export type { TemplateBuilderScreenProps } from './templates/builder/TemplateBuilderScreen';
+export { TemplateExerciseSetsEditor } from './templates/builder/TemplateExerciseSetsEditor';
+export type { TemplateExerciseSetsEditorProps } from './templates/builder/TemplateExerciseSetsEditor';
+export { TemplateSummaryStep } from './templates/builder/TemplateSummaryStep';
+export type { TemplateSummaryStepProps } from './templates/builder/TemplateSummaryStep';
+
+export { TemplateDetailScreen } from './templates/library/TemplateDetailScreen';
+export type { TemplateDetailScreenProps } from './templates/library/TemplateDetailScreen';
+export { TemplatesLibraryScreen } from './templates/library/TemplatesLibraryScreen';
+export type { TemplatesLibraryScreenProps } from './templates/library/TemplatesLibraryScreen';

@@ -1,13 +1,18 @@
 export const colors = {
   background: '#0F172A',
   surface: '#1E293B',
+  surfaceElevated: '#273549',
   surfaceBorder: '#334155',
+  inputBackground: '#0B1220',
   primary: '#38BDF8',
   primaryText: '#0F172A',
+  accentSoft: '#0C4A6E',
   textPrimary: '#F8FAFC',
   textSecondary: '#94A3B8',
   success: '#22C55E',
   successSurface: '#052E16',
+  warning: '#FBBF24',
+  warningSurface: '#451A03',
   danger: '#F87171',
   dangerSurface: '#450A0A',
 } as const;

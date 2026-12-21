@@ -7,3 +7,7 @@ export type { Result } from './result/Result';
 export * from './entities/types';
 export type * from './repositories/contracts';
 export * from './backup/types';
+export * from './exercises/catalog';
+export type * from './templates/types';
+export * from './templates/validation';
+export { analyzeTemplateDiff } from './templates/versioning';

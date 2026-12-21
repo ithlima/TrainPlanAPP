@@ -1,19 +1,34 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Missão concluída:** Missão 006 (Camada de Persistência Local SQLite, 9 Repositórios e Backup JSON/CSV Versionado)
+> **Missão concluída:** Missão 007 (Cadastro de Exercícios, Criação de Modelos em 4 Etapas, Biblioteca, Referências e Versionamento)
 > **Nota:** Missão 004 reservada ao Lovable.
-> **Estado atual:** Pronto — **aguardando a Missão 007**
+> **Estado atual:** Pronto — **aguardando a Missão 008**
 
 ---
 
 ## Resumo Executivo
 
-A camada de persistência local do **AcadMarjor** foi implementada na **Missão 006** sobre `expo-sqlite` (sem novos pacotes npm, custo zero e 100% offline), contendo migração versionada `0001_initial_schema` (12 tabelas, 17 índices, FKs `ON DELETE RESTRICT`, `CHECK` constraints), os 9 repositórios obrigatórios (+ 3 de apoio), transações `BEGIN IMMEDIATE` + `SAVEPOINT`, preservação rigorosa entre prescrição inicial / última referência / planejado / executado, `WorkoutPersistenceService`, `BackupValidator` e `BackupService` (JSON versionado com `MERGE`/`REPLACE` confirmado e CSV seguro). Todas as **12 suítes (34 testes)**, ESLint em `src tests`, `expo-doctor` (20/20) e `expo export` Android/iOS passaram.
+Os módulos de **Exercícios**, **Criação de Modelos (4 etapas)**, **Biblioteca de Modelos**, **Referências de Desempenho** (separadas da prescrição inicial) e **Edição/Versionamento** foram implementados na **Missão 007**, integrados à persistência local SQLite da Missão 006 via Composition Root (`src/bootstrap/`), mantendo custo zero, 100% offline, zero `any` e todas as fronteiras de camadas (`eslint.config.js`). Todas as **17 suítes (42 testes)**, ESLint em `src tests`, TypeScript em arquivos do AcadMarjor, `expo-doctor` e `expo export` Android/iOS passaram.
 
 ---
 
-## Entregáveis da Missão 006
+## Entregáveis da Missão 007
+
+| Entregável                                          | Arquivo / Local                                                                                  | Status                              |
+| :-------------------------------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------------- |
+| Domínio de Exercícios, Modelos e Diff/Versionamento | `src/domain/exercises/catalog.ts`, `src/domain/templates/`                                       | Concluído                           |
+| Serviços de aplicação (`MOD-01`..`MOD-05`)          | `ExerciseService`, `TemplateBuilderService`, `TemplateLibraryService`                            | Concluído                           |
+| Composition Root e primitivos UI acessíveis         | `src/bootstrap/`, `src/components/ui/`, `src/theme/tokens.ts`                                    | Concluído                           |
+| Telas e rotas finas (Exercícios, Builder, Library)  | `src/features/exercises/`, `src/features/templates/`, `src/app/exercises/`, `src/app/templates/` | Concluído                           |
+| Testes unitários, integração e UI (RNTL + SQLite)   | `tests/unit/domain/`, `tests/integration/features/`, `tests/integration/ui/`                     | Concluído (`17/17 suítes`, `42/42`) |
+| Compatibilidade mobile Expo SDK 58                  | `expo-doctor` (`20/20`) + `expo export` Android/iOS (`.hbc` Hermes)                              | Concluído                           |
+
+> **Nota sobre validação na raiz:** `npx prettier --check`, `npx eslint src tests`, `tsc --noEmit` (filtrado fora da pasta externa), `npm run test:ci`, `expo-doctor` e `expo export` passaram com zero erros/warnings. A execução global de `npm run validate` reporta erros apenas da pasta externa não rastreada `pixel-perfect-screenshot-main/` na raiz (mantida intocada).
+
+---
+
+## Entregáveis da Missão 006 (Preservados)
 
 | Entregável                                       | Arquivo / Local                                                                                                             | Status                                 |
 | :----------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- | :------------------------------------- |
@@ -118,4 +133,4 @@ A camada de persistência local do **AcadMarjor** foi implementada na **Missão 
 
 ## Próximo Passo
 
-Aguardando instruções da **Missão 007** (ex.: interface/telas e casos de uso do Módulo 1 — Exercícios ou Módulo 2 — Criação de Modelos, integrados à camada de persistência da Missão 006).
+Aguardando instruções da **Missão 008** (ex.: registro de treinos livre/a partir de modelo, execução série a série com auto-save e tela de Check-in atômico sobre `WorkoutPersistenceService`).

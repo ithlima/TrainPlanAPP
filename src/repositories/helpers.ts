@@ -209,6 +209,10 @@ export async function bumpTemplateVersionIfNeeded(
     return;
   }
   assertStructuralConfirmation(options);
+  if (options.skipVersionBump === true) {
+    await tx.run('UPDATE workout_templates SET updated_at = ? WHERE id = ?;', [now, templateId]);
+    return;
+  }
   await tx.run(
     'UPDATE workout_templates SET structural_version = structural_version + 1, updated_at = ? WHERE id = ?;',
     [now, templateId],

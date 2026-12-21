@@ -32,6 +32,8 @@ import type {
 /** Confirmação explícita exigida para mudanças estruturais em modelos não-rascunho (TX-02). */
 export interface StructuralChangeOptions {
   readonly confirmStructuralChange: boolean;
+  /** Quando `true`, evita múltiplos incrementos intermediários em uma edição composta (o serviço incrementa 1 vez ao final). */
+  readonly skipVersionBump?: boolean;
 }
 
 /** Confirmação explícita exigida para retificação/exclusão de sessão concluída (TX-07). */

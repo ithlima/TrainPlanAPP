@@ -2,7 +2,7 @@
 
 > **Projeto:** AcadMarjor
 > **Missão:** Missão 003 (Arquitetura Modular e Modelo de Dados Completo)
-> **Status:** Definida na Missão 003; esqueleto físico inicializado na Missão 005 em `src/`; **camada de persistência local (`src/utils/`, `src/domain/`, `src/database/`, `src/repositories/` e serviços transacionais/backup em `src/services/`) implementada na Missão 006**. Nenhuma tela de módulo de negócio implementada ainda.
+> **Status:** Definida na Missão 003; esqueleto físico inicializado na Missão 005 em `src/`; camada de persistência local implementada na Missão 006; **Composition Root (`src/bootstrap/`), primitivos UI (`src/components/ui/`), serviços e telas de Exercícios, Criação de Modelos (4 etapas), Biblioteca, Referências e Versionamento implementados na Missão 007**.
 > **Documentos relacionados:** [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) · [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) · [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) · [DIAGRAMS.md](./DIAGRAMS.md) · [ADR-0006](./decisions/0006-arquitetura-modular-orientada-a-funcionalidades.md)
 
 ---

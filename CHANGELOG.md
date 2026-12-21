@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 007] — 2026-12-21
+
+### Adicionado
+
+- **Domínio de Exercícios e Modelos (`src/domain/`):** `exercises/catalog.ts` (sugestões abertas, rótulos de modalidade e validação), `templates/types.ts` (builder, biblioteca, detalhe e diff), `templates/validation.ts` (parsing decimal `,`/`.`, repetições inteiras positivas, renumeração contínua, validação `ACTIVE` vs `DRAFT`) e `templates/versioning.ts` (`analyzeTemplateDiff` detectando título, ordem, exercícios, séries e prescrição preservando IDs estáveis).
+- **Serviços de aplicação (`src/services/`):** `ExerciseService`, `TemplateBuilderService` (`saveDraft`, `saveTemplate`, `templateStructureToDraft`, versionamento único por edição preservando IDs estáveis e referências das séries mantidas) e `TemplateLibraryService` (listagem, detalhe separado de referências, duplicação limpa `(cópia)`, arquivamento `TX-09`, reativação e descarte de rascunho).
+- **Composition Root (`src/bootstrap/`):** `createAppServices.ts` e `AppServicesProvider.tsx` (inicialização offline do SQLite + injeção de serviços em testes).
+- **Componentes UI compartilhados (`src/components/ui/`):** `AppButton`, `AppCard`, `AppInput`, `ChipSelector`, `EmptyState`, `ScreenHeader` e navegação rápida em `HomeBootstrapScreen`.
+- **Telas e Rotas (Módulos 1 a 5):**
+  - Exercícios: `ExerciseFormModal`, `ExercisePickerModal` (com cadastro inline sem perda do formulário) e `ExercisesScreen` (`src/app/exercises/index.tsx`).
+  - Criação/Edição de Modelos (4 etapas): `TemplateBuilderScreen`, `TemplateExerciseSetsEditor`, `TemplateSummaryStep` (`src/app/templates/create.tsx` e `src/app/templates/[id]/edit.tsx`).
+  - Biblioteca e Detalhes com Referências: `TemplatesLibraryScreen` e `TemplateDetailScreen` (`src/app/templates/index.tsx` e `src/app/templates/[id]/index.tsx`).
+- **Testes:** `tests/unit/domain/exercises-and-templates.unit.test.ts`, `tests/integration/features/exercises-service.integration.test.ts`, `tests/integration/features/templates-builder-and-versioning.integration.test.ts`, `tests/integration/ui/exercises-screen.integration.test.tsx` e `tests/integration/ui/template-builder-and-library.integration.test.tsx`. Total: **17 suítes / 42 testes aprovados**.
+
+### Alterado
+
+- `src/domain/repositories/contracts.ts` e `src/repositories/helpers.ts`: suporte opcional a `skipVersionBump` para incrementar `structural_version` exatamente uma vez por edição composta.
+- `src/app/_layout.tsx` (envolvido com `AppServicesProvider`), `src/theme/tokens.ts`, `src/components/index.ts`, `src/features/index.ts`, `src/services/index.ts`, `src/domain/index.ts`.
+- [docs/specs/001-modulo-exercicios.md](./docs/specs/001-modulo-exercicios.md), [docs/specs/002-modulo-criacao-modelos.md](./docs/specs/002-modulo-criacao-modelos.md), [docs/specs/003-modulo-modelos-salvos.md](./docs/specs/003-modulo-modelos-salvos.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
 ## [Missão 006] — 2026-12-21
 
 ### Adicionado
