@@ -14,7 +14,8 @@ Antes de iniciar qualquer missão ou alteração, leia nesta ordem:
 2. `docs/APP_CONTEXT.md` — identidade do produto, linguagem ubíqua, stack, arquitetura e invariantes de dados.
 3. `docs/PRODUCT_SPEC.md` — requisitos funcionais (`RF-01` a `RF-18`), regras de negócio e requisitos não-funcionais.
 4. `docs/decisions/README.md` — índice de ADRs (leia os ADRs relevantes à tarefa).
-5. `docs/REQUIREMENTS.md`, `docs/BUSINESS_RULES.md`, `docs/ACCEPTANCE_CRITERIA.md` e a spec correspondente em `docs/specs/<NNN>-<slug>.md` (ao trabalhar em qualquer módulo ou funcionalidade).
+5. `docs/ARCHITECTURE.md` e `docs/DATABASE_SCHEMA.md` — arquitetura modular, entidades, DDL e transações.
+6. `docs/REQUIREMENTS.md`, `docs/BUSINESS_RULES.md`, `docs/ACCEPTANCE_CRITERIA.md` e a spec correspondente em `docs/specs/<NNN>-<slug>.md` (ao trabalhar em qualquer módulo ou funcionalidade).
 
 > Nunca presuma o estado do repositório nem antecipe decisões sem ler os documentos acima.
 
@@ -32,7 +33,7 @@ Consulte a skill correspondente antes de executar a atividade:
 2. **100% Offline-First:** o funcionamento principal não pode depender de internet.
 3. **Identidade do Produto:** o AcadMarjor é um diário pessoal de musculação (inspirado no calendário e check-ins do GymRats com foco na evolução dos exercícios). **Não** é um gerador automático de fichas.
 4. **Disciplina de Missão:** execute estritamente o escopo da missão atual. Não antecipe telas, banco de dados, dependências ou funcionalidades de missões futuras.
-5. **Arquitetura em 4 Camadas:** `app/` + `src/ui/` (Interface) → `src/services/` (Serviços) → `src/domain/` (Domínio puro) ← `src/persistence/` (Repositórios `expo-sqlite`). Regras de negócio ficam fora dos componentes visuais; acesso ao banco fica restrito aos repositórios.
+5. **Arquitetura Modular (7 áreas):** `Presentation` → `Application Services` → `Domain` ← `Repositories` → `Database` (`expo-sqlite`), apoiadas por `Shared Components` e `Utilities` (`ADR-0003`, `ADR-0006`). Componentes visuais nunca executam SQL nem acessam `expo-sqlite`; regras de negócio ficam no Domínio.
 6. **Imutabilidade e Integridade:** nenhum histórico pode ser sobrescrito; nenhuma edição de modelo pode alterar sessões antigas; resultados planejados/sugeridos nunca podem ser confundidos com resultados executados; a Referência Mais Recente só atualiza no Check-in.
 7. **Stack Oficial:** React Native, TypeScript `strict` (zero `any`), Expo SDK 58 estável (ou versão estável oficialmente verificada em revisão futura), Expo Router, `expo-sqlite`, `react-native-svg`, Jest, React Native Testing Library e Git.
 8. **Idioma:** toda documentação, mensagens de status, especificações e respostas ao usuário devem ser em **Português (pt-BR)**.

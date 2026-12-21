@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 003] — 2026-12-21
+### Adicionado
+- **Arquitetura modular e modelo de dados completo:**
+  - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): arquitetura modular orientada a funcionalidades com 7 áreas (`Presentation`, `Domain`, `Application Services`, `Repositories`, `Database`, `Shared Components`, `Utilities`), Composition Root e matriz de dependências.
+  - [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md): DDL SQLite completo para 12 tabelas (9 entidades nucleares + 3 complementares), `PRAGMAs`, FKs `ON DELETE RESTRICT`, índices únicos parciais, exclusão lógica, migrações versionadas e recuperação de falhas.
+  - [docs/DATA_DICTIONARY.md](./docs/DATA_DICTIONARY.md): dicionário exaustivo de colunas, tipos SQLite/TypeScript, nulabilidade e restrições.
+  - [docs/TRANSACTIONAL_OPERATIONS.md](./docs/TRANSACTIONAL_OPERATIONS.md): 10 operações transacionais (`TX-01` a `TX-10`), incluindo algoritmo determinístico cronológico de `TemplateSetLatestReference`, retificação/exclusão lógica de sessão antiga e promoção de treino livre para novo modelo.
+  - [docs/DIAGRAMS.md](./docs/DIAGRAMS.md): 8 diagramas Mermaid (arquitetura, DER completo, separação prescrição/referência/sessão, sequências transacionais, algoritmo determinístico, promoção de treino livre, máquinas de estado e recovery).
+- **Novos ADRs em `docs/decisions/`:**
+  - [ADR-0006](./docs/decisions/0006-arquitetura-modular-orientada-a-funcionalidades.md) (refina `ADR-0003`).
+  - [ADR-0007](./docs/decisions/0007-versionamento-estrutural-e-separacao-prescricao-vs-referencia.md) (refina `ADR-0004`).
+  - [ADR-0008](./docs/decisions/0008-fotografia-de-sessao-recalculo-cronologico-e-promocao-treino-livre.md) (refina `ADR-0004`).
+  - [ADR-0009](./docs/decisions/0009-consistencia-sqlite-transacoes-migracoes-e-exclusao-logica.md).
+
+### Alterado
+- [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [AGENTS.md](./AGENTS.md), [README.md](./README.md), [docs/decisions/README.md](./docs/decisions/README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md): atualizados com a arquitetura modular, modelo de dados e `ADR-0006` a `ADR-0009`.
+
+### Restrições Cumpridas
+- Nenhuma tela, funcionalidade, arquivo de código (`.ts`/`.tsx`/`.sql`) ou banco de dados físico criado.
+
 ## [Missão 002] — 2026-12-21
 ### Adicionado
 - **Especificação funcional completa dos 9 módulos (`MOD-01` a `MOD-09`):**

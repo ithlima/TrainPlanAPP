@@ -61,52 +61,37 @@ Versão estável do Expo SDK oficialmente verificada em **21/12/2026**: **Expo S
 
 ---
 
-## 5. Arquitetura em Camadas
+## 5. Arquitetura Modular Orientada a Funcionalidades (Definida na Missão 003)
 
-O projeto adota separação estrita em **quatro camadas**, com direção de dependência controlada:
+O projeto adota **arquitetura modular orientada a funcionalidades (`src/features/<feature>/`)** refinando as fronteiras unidirecionais do `ADR-0003` em **7 separações de responsabilidade** ([ADR-0006](./decisions/0006-arquitetura-modular-orientada-a-funcionalidades.md)):
 
-```text
-app/  +  src/ui/          -> Interface (Expo Router, telas, componentes visuais, gráficos SVG)
-         │
-         ▼
-src/services/             -> Serviços / Casos de Uso (orquestração, transações, analytics, backup)
-         │
-         ▼
-src/domain/               -> Domínio (entidades, value objects, regras, validações, contratos de repositório)
-         ▲
-         │ (implementa contratos)
-src/persistence/          -> Persistência (expo-sqlite, migrations SQL, mapeadores, repositórios concretos)
-```
+1. **Presentation** (`app/` + `src/features/<feature>/presentation/`): rotas finas Expo Router, telas, formulários, hooks e componentes locais. **Zero SQL e zero import de `expo-sqlite`.**
+2. **Domain** (`src/features/<feature>/domain/` + `src/shared/domain/`): entidades, value objects, regras puras, algoritmos determinísticos e contratos (interfaces) de repositório. **Zero React, Expo ou SQLite.**
+3. **Application Services** (`src/features/<feature>/application/`): casos de uso, comandos/DTOs e orquestração transacional via `UnitOfWork`. **Zero SQL inline e zero UI.**
+4. **Repositories** (`src/features/<feature>/infrastructure/repositories/`): implementações concretas dos contratos de repositório e queries parametrizadas sobre `SqlExecutor`.
+5. **Database** (`src/database/`): única camada autorizada a importar `expo-sqlite` (conexão, PRAGMAs, migrações versionadas, `SqliteUnitOfWork` e recuperação de falhas).
+6. **Shared Components** (`src/shared/components/`): primitivos visuais acessíveis e componentes base `react-native-svg` sem regra de negócio.
+7. **Utilities** (`src/shared/utils/`): funções puras determinísticas (UUID offline, datas civis `YYYY-MM-DD`, aritmética decimal em centésimos, hash SHA-256, escape CSV RFC 4180).
 
-### Responsabilidades por Camada
-
-1. **Interface (`app/` e `src/ui/`)**
-   - Rotas do Expo Router, telas, formulários, componentes reutilizáveis e visualização gráfica com `react-native-svg`.
-   - **Proibido**: conter regras de negócio, executar SQL, importar `expo-sqlite` ou calcular métricas de progressão dentro de componentes.
-
-2. **Domínio (`src/domain/`)**
-   - Entidades de negócio, tipos/Value Objects (ex.: carga, repetições, data local `YYYY-MM-DD`), validações puras, motores de cálculo de evolução/PR/volume e **interfaces (contratos) de repositórios**.
-   - **Proibido**: depender de React, React Native, Expo, `expo-sqlite` ou qualquer biblioteca de UI. Deve ser TypeScript puro e facilmente testável.
-
-3. **Serviços / Casos de Uso (`src/services/`)**
-   - Orquestra operações entre domínio e contratos de repositório.
-   - Controla fronteiras transacionais (ex.: concluir sessão/check-in e atualizar a Referência Mais Recente de forma atômica; gerar snapshot da sessão; exportar e importar backup; montar séries de dados para gráficos e calendário).
-   - **Proibido**: conter componentes visuais ou SQL inline.
-
-4. **Persistência (`src/persistence/`)**
-   - Única camada autorizada a importar e usar `expo-sqlite`.
-   - Responsável por inicialização da conexão, `PRAGMA foreign_keys = ON`, sistema de migrações SQL versionadas, mapeadores linha <-> domínio e implementações concretas dos repositórios.
-   - **Proibido**: conter regras de negócio de interface ou acoplar-se ao Expo Router.
+Um Composition Root único (`src/bootstrap/`) conecta `Database` → `Repositories` → `Application Services` → `Presentation`. Detalhes completos em [ARCHITECTURE.md](./ARCHITECTURE.md) e [DIAGRAMS.md](./DIAGRAMS.md).
 
 ---
 
-## 6. Invariantes Inegociáveis de Dados
+## 6. Modelo de Dados e Invariantes Inegociáveis
 
-1. **Imutabilidade do Histórico**: nenhuma sessão concluída (com check-in) pode ter seus dados executados sobrescritos por operações futuras.
-2. **Isolamento de Modelos**: nenhuma alteração ou exclusão de um Modelo de Treino pode modificar sessões antigas. Ao criar/concluir uma sessão, ela preserva snapshots próprios dos exercícios, nomes, ordem e séries executadas (mantendo apenas vínculo referencial opcional ao modelo de origem).
-3. **Separação Planejado vs. Executado**: dados configurados no modelo ou pré-preenchidos a partir da Referência Mais Recente são **planejados/sugeridos**; somente os dados efetivamente confirmados na execução e consolidados no Check-in são **executados**. Os dois conceitos nunca podem compartilhar o mesmo campo ambíguo nem ser misturados em relatórios de evolução.
-4. **Atualização Controlada da Referência Mais Recente**: as referências de um modelo só são atualizadas automaticamente no momento atômico do **Check-in** de uma sessão baseada naquele modelo. Rascunhos ou sessões abandonadas não atualizam referências.
-5. **Distinção Temporal**: usar data civil local (`YYYY-MM-DD`) para organização do calendário e agrupamento de treinos do dia, e timestamps ISO-8601 UTC para auditoria técnica (`createdAt`, `completedAt`).
+O esquema SQLite completo (12 tabelas — **9 entidades nucleares** + 3 complementares) está especificado em [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) e [DATA_DICTIONARY.md](./DATA_DICTIONARY.md):
+- **9 entidades nucleares:** `Exercise`, `WorkoutTemplate` (`structural_version`), `WorkoutTemplateExercise` (ID estável + fotografia), `WorkoutTemplateSet` (`initial_load`/`initial_reps`), `TemplateSetLatestReference` (tabela fisicamente separada), `WeeklySchedule`, `WorkoutSession` (snapshot + `FREE`/`TEMPLATE_BASED`), `SessionExercise` (fotografia) e `SessionSet` (`planned_*` separado de `executed_*`).
+- **3 tabelas complementares:** `CalendarDayOverride`, `SchemaMigration` e `BackupAuditLog`.
+
+### Invariantes e Garantias de Consistência
+1. **Imutabilidade do Histórico**: nenhuma sessão concluída (`COMPLETED`) é sobrescrita por novas sessões ou edições de modelo.
+2. **Isolamento de Modelos**: sessões guardam snapshots próprios; alterar ou arquivar um modelo nunca altera sessões antigas.
+3. **Separação Prescrição vs. Referência vs. Executado**: `workout_template_sets` preserva sempre `initial_load`/`initial_reps`; `template_set_latest_references` guarda a última execução separadamente; `session_sets` separa `planned_*` de `executed_*`.
+4. **Atualização Determinística Cronológica (`TX-06`)**: referências vêm sempre da sessão `COMPLETED` cronologicamente mais recente (`session_date DESC, completed_at DESC, started_at DESC, updated_at DESC, id DESC`). Editar ou excluir logicamente uma sessão antiga recalcula as referências; sessões `IN_PROGRESS`/`INTERRUPTED` nunca substituem referências.
+5. **Isolamento Estrutural & Confirmação Explícita**: séries extras na execução nascem com `source_template_set_id = NULL` e não alteram o modelo; mudar estrutura do modelo exige confirmação explícita e incrementa `structural_version`.
+6. **Promoção de Treino Livre (`TX-08`)**: salvar uma sessão `FREE` como modelo cria um novo `WorkoutTemplate` copiando resultados executados como valores iniciais e preservando a sessão livre original intacta.
+7. **Consistência SQLite (`ADR-0009`)**: `WAL`, `foreign_keys = ON`, `BEGIN IMMEDIATE`, `ON DELETE RESTRICT`, exclusão lógica (`deleted_at`), migrações com checksum e `PRAGMA foreign_key_check`.
+8. **Distinção Temporal**: data civil local (`YYYY-MM-DD`) e `local_start_time` para calendário/cronologia; timestamps ISO-8601 UTC + `timezone_offset_minutes` para auditoria técnica.
 
 ---
 
@@ -153,6 +138,11 @@ O escopo funcional completo do AcadMarjor está organizado em **9 módulos integ
 | [USER_FLOWS.md](./USER_FLOWS.md) | 14 Fluxos de Usuário completos com critérios Given/When/Then. |
 | [ACCEPTANCE_CRITERIA.md](./ACCEPTANCE_CRITERIA.md) | Catálogo mestre de 59 Critérios de Aceitação (`Dado/Quando/Então`). |
 | [TRACEABILITY_MATRIX.md](./TRACEABILITY_MATRIX.md) | Matriz bidirecional ligando Módulos, Specs, `RF`, `REQ`, `US`, `RN`, `FL` e `CA`. |
-| [decisions/README.md](./decisions/README.md) | Índice e histórico de Decisões Arquiteturais (ADRs). |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | Arquitetura modular orientada a funcionalidades (7 áreas) e entidades. |
+| [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) | DDL SQLite completo (12 tabelas), FKs, índices, migrações e recovery. |
+| [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) | Dicionário de dados de todas as colunas, tipos e restrições. |
+| [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) | 10 operações transacionais (`TX-01..10`) e algoritmo cronológico determinístico. |
+| [DIAGRAMS.md](./DIAGRAMS.md) | 8 diagramas Mermaid (arquitetura, DER, fluxos, estados e recovery). |
+| [decisions/README.md](./decisions/README.md) | Índice e histórico de Decisões Arquiteturais (`ADR-0001` a `ADR-0009`). |
 | [specs/README.md](./specs/README.md) | Índice das 9 especificações SDD individuais (`001` a `009`). |
 | [CHANGELOG.md](../CHANGELOG.md) | Registro cronológico de entregas por missão. |

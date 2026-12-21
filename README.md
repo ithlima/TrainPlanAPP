@@ -2,7 +2,7 @@
 
 Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
 
-> **Status Atual:** Missão 002 concluída — especificação funcional completa dos 9 módulos (`REQUIREMENTS`, `BUSINESS_RULES`, `USER_STORIES`, `USER_FLOWS`, `ACCEPTANCE_CRITERIA`, `TRACEABILITY_MATRIX` e specs SDD `001` a `009`). Nenhuma tela, banco de dados ou código de aplicação foi implementado ainda.
+> **Status Atual:** Missão 003 concluída — arquitetura modular orientada a funcionalidades e modelo de dados SQLite completo (`ARCHITECTURE`, `DATABASE_SCHEMA`, `DATA_DICTIONARY`, `TRANSACTIONAL_OPERATIONS`, `DIAGRAMS` e `ADR-0006` a `ADR-0009`). Nenhuma tela, banco ou código de aplicação foi implementado ainda.
 
 ---
 
@@ -40,25 +40,21 @@ O **AcadMarjor** é um **diário pessoal de musculação**, inspirado na experi�
 
 ---
 
-## Arquitetura em Camadas
+## Arquitetura Modular Orientada a Funcionalidades
 
-```text
-app/ + src/ui/     -> Interface (telas, formulários, navegação, gráficos SVG)
-       │
-       ▼
-src/services/      -> Serviços / Casos de uso (orquestração, transações, analytics, backup)
-       │
-       ▼
-src/domain/        -> Domínio (entidades, regras puras, validações, contratos de repositório)
-       ▲
-       │
-src/persistence/   -> Persistência (expo-sqlite, migrations SQL, repositórios)
-```
+Separação estrita em **7 áreas** (refinando `ADR-0003` via `ADR-0006`):
+- **Presentation** (`app/` + `src/features/*/presentation/`) — telas, hooks e rotas (zero SQL)
+- **Application Services** (`src/features/*/application/`) — casos de uso e `UnitOfWork`
+- **Domain** (`src/features/*/domain/` + `src/shared/domain/`) — entidades, regras puras e contratos
+- **Repositories** (`src/features/*/infrastructure/repositories/`) — queries parametrizadas
+- **Database** (`src/database/`) — única área que importa `expo-sqlite`, migrações e recovery
+- **Shared Components** (`src/shared/components/`) — primitivos acessíveis e base SVG
+- **Utilities** (`src/shared/utils/`) — funções puras determinísticas
 
 Invariantes obrigatórias:
 - Nenhum histórico pode ser sobrescrito.
 - Nenhuma alteração de modelo pode alterar sessões antigas.
-- Nenhum resultado planejado pode ser confundido com resultado executado.
+- Prescrição inicial (`WorkoutTemplateSet`), referência executada (`TemplateSetLatestReference`) e execução (`SessionSet`) são armazenadas separadamente.
 
 ---
 
@@ -85,7 +81,12 @@ Invariantes obrigatórias:
 | [docs/USER_FLOWS.md](./docs/USER_FLOWS.md) | 14 fluxos de usuário com critérios Given/When/Then. |
 | [docs/ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md) | Catálogo mestre de 59 critérios de aceitação (`Dado/Quando/Então`). |
 | [docs/TRACEABILITY_MATRIX.md](./docs/TRACEABILITY_MATRIX.md) | Matriz bidirecional de rastreabilidade dos 9 módulos. |
-| [docs/decisions/README.md](./docs/decisions/README.md) | Decisões Arquiteturais (ADRs `0001` a `0005`). |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Arquitetura modular (7 áreas) e entidades do domínio. |
+| [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md) | Esquema SQLite completo (12 tabelas), índices, migrações e recovery. |
+| [docs/DATA_DICTIONARY.md](./docs/DATA_DICTIONARY.md) | Dicionário completo de colunas, tipos e restrições. |
+| [docs/TRANSACTIONAL_OPERATIONS.md](./docs/TRANSACTIONAL_OPERATIONS.md) | 10 operações transacionais (`TX-01..10`) e algoritmo determinístico de referências. |
+| [docs/DIAGRAMS.md](./docs/DIAGRAMS.md) | 8 diagramas Mermaid (arquitetura, DER, fluxos e estados). |
+| [docs/decisions/README.md](./docs/decisions/README.md) | Decisões Arquiteturais (`ADR-0001` a `ADR-0009`). |
 | [docs/specs/README.md](./docs/specs/README.md) | Índice das 9 especificações SDD individuais (`001` a `009`). |
 | [.agents/rules/](./.agents/rules/) | Regras sempre ativas de contexto, custo zero, arquitetura, SDD e Harness. |
 | [.agents/skills/sdd/SKILL.md](./.agents/skills/sdd/SKILL.md) | Skill de Spec-Driven Development (SDD). |
