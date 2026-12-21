@@ -2,7 +2,7 @@
 
 Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
 
-> **Status Atual:** Missão 007 concluída — cadastro de exercícios (com suporte personalizado e cadastro inline), formulário de criação de modelos em 4 etapas (título, lista numerada/ordenável, séries individuais com carga decimal/unidade e resumo), biblioteca de modelos (busca, duplicação, arquivamento, rascunhos), exibição separada de referências de desempenho e versionamento estrutural (`structural_version`) com IDs estáveis implementados sobre a camada SQLite local da Missão 006. _(Nota: a Missão 004 foi reservada ao Lovable)._
+> **Status Atual:** Missão 008 concluída — fluxos completos de registro de treino (**Fluxo A: Adicionar novo treino livre** com `"Salvar como modelo"` e **Fluxo B: Adicionar treino a partir de modelo** exibindo `Inicial`, `Último` e `Atual`), execução série a série com auto-save e séries extras isoladas, conclusão/Check-in atômico idempotente, interrupção, edição posterior com recálculo cronológico, recuperação após fechamento inesperado e projeções de histórico/gráficos/calendário/indicadores. `npm run validate` 100% aprovado (20/20 suítes, 50/50 testes). _(Nota: a Missão 004 foi reservada ao Lovable; `pixel-perfect-screenshot-main/` é referência visual do Lovable para integração futura)._
 
 ---
 

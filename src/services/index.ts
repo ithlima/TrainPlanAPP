@@ -27,3 +27,11 @@ export {
 } from './templates/TemplateBuilderService';
 export type { SaveTemplateOptions, TemplateSaveResult } from './templates/TemplateBuilderService';
 export { TemplateLibraryService } from './templates/TemplateLibraryService';
+export { SessionReadModelService } from './sessions/SessionReadModelService';
+export { WorkoutSessionService } from './sessions/WorkoutSessionService';
+export type {
+  SessionCheckInOutcome,
+  SessionRectificationOutcome,
+  StartFreeSessionInput,
+  StartTemplateSessionInput,
+} from './sessions/WorkoutSessionService';

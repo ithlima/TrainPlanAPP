@@ -11,6 +11,7 @@ import { colors, radii, spacing, typography } from '@/theme';
 export interface TemplateDetailScreenProps {
   readonly templateId: string;
   readonly onEdit: (templateId: string) => void;
+  readonly onStartSession?: (templateId: string) => void;
   readonly onDuplicated?: (newTemplateId: string) => void;
   readonly onBack?: () => void;
 }
@@ -18,6 +19,7 @@ export interface TemplateDetailScreenProps {
 export function TemplateDetailScreen({
   templateId,
   onEdit,
+  onStartSession,
   onDuplicated,
   onBack,
 }: TemplateDetailScreenProps) {
@@ -194,7 +196,19 @@ export function TemplateDetailScreen({
         ))}
 
         <View style={styles.actions}>
-          <AppButton label="Editar modelo" onPress={() => onEdit(templateId)} fullWidth />
+          {detail.template.status === 'ACTIVE' && onStartSession ? (
+            <AppButton
+              label="Iniciar treino"
+              onPress={() => onStartSession(templateId)}
+              fullWidth
+            />
+          ) : null}
+          <AppButton
+            label="Editar modelo"
+            variant={onStartSession ? 'secondary' : 'primary'}
+            onPress={() => onEdit(templateId)}
+            fullWidth
+          />
           <AppButton
             label="Duplicar modelo"
             variant="secondary"

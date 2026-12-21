@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 008] — 2026-12-21
+
+### Adicionado
+
+- **Domínio de Sessões e Projeções (`src/domain/sessions/`):** `types.ts` (`SessionSetComparisonView`, `SessionExecutionView`, `SessionHistoryEntry`, `ExerciseProgressPoint`, `CalendarDayStatus`, `DashboardIndicators`) e `rules.ts` (`buildDefaultFreeSessionTitle`, `resolveSessionDateAndTime`, `calculateSessionMetrics` em centésimos, `validateCheckInReadiness`).
+- **Serviços de Sessão e Read Models (`src/services/sessions/`):**
+  - `WorkoutSessionService`: Fluxo A (`startFreeSession`), Fluxo B (`startSessionFromTemplate`), leitura enriquecida (`Inicial` / `Último` / `Atual`), auto-save por série/exercício, séries extras isoladas (`sourceTemplateSetId = null`), interrupção (`INTERRUPTED`), Check-in atômico idempotente com guarda single-flight contra duplo clique, promoção de sessão livre para modelo (`saveFreeSessionAsTemplate`) e edição posterior cronológica (`rectifyCompletedSession`).
+  - `SessionReadModelService`: `listHistory`, `getExerciseProgress` (somente `COMPLETED`), `getCalendarDayStatus` e `getDashboardIndicators`.
+- **Telas e Rotas (`src/features/sessions/` e `src/app/sessions/`):** `StartWorkoutScreen` (com detecção e recuperação de sessão `IN_PROGRESS`), `ActiveSessionScreen` (auto-save, `"Salvar progresso"`, decisões de séries pendentes, Check-in e interrupção), `SessionDetailScreen` (`"Salvar como modelo"` para treinos livres e `"Editar sessão concluída"` com recálculo cronológico) e `SessionsHistoryScreen` (indicadores e filtros).
+- **Testes:** `tests/unit/domain/sessions-domain.unit.test.ts`, `tests/integration/features/sessions-and-references.integration.test.ts` (cobrindo os 13 cenários incluindo recuperação em arquivo `.db` temporário) e `tests/integration/ui/sessions-flows.integration.test.tsx`. Total: **20 suítes / 50 testes aprovados**.
+
+### Alterado
+
+- `eslint.config.js`, `.prettierignore` e `tsconfig.json`: isolada a pasta externa de referência do Lovable (`pixel-perfect-screenshot-main/`) para que `npm run validate` execute limpo em todo o projeto.
+- `src/bootstrap/createAppServices.ts`, `src/services/index.ts`, `src/domain/index.ts`, `src/features/index.ts`, `src/components/bootstrap/HomeBootstrapScreen.tsx`, `TemplatesLibraryScreen.tsx`, `TemplateDetailScreen.tsx`, `src/app/templates/index.tsx` e `src/app/templates/[id]/index.tsx` (atalho `"Iniciar treino"`).
+- [docs/specs/004-modulo-registro-treinos.md](./docs/specs/004-modulo-registro-treinos.md), [docs/specs/005-modulo-execucao-sessao.md](./docs/specs/005-modulo-execucao-sessao.md), [docs/specs/006-modulo-checkin.md](./docs/specs/006-modulo-checkin.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
 ## [Missão 007] — 2026-12-21
 
 ### Adicionado

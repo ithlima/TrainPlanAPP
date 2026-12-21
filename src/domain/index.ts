@@ -11,3 +11,5 @@ export * from './exercises/catalog';
 export type * from './templates/types';
 export * from './templates/validation';
 export { analyzeTemplateDiff } from './templates/versioning';
+export type * from './sessions/types';
+export * from './sessions/rules';

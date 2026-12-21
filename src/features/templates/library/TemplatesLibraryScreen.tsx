@@ -18,6 +18,7 @@ export interface TemplatesLibraryScreenProps {
   readonly onCreateTemplate: () => void;
   readonly onOpenTemplate: (templateId: string) => void;
   readonly onEditTemplate: (templateId: string) => void;
+  readonly onStartSession?: (templateId: string) => void;
   readonly onBack?: () => void;
 }
 
@@ -25,6 +26,7 @@ export function TemplatesLibraryScreen({
   onCreateTemplate,
   onOpenTemplate,
   onEditTemplate,
+  onStartSession,
   onBack,
 }: TemplatesLibraryScreenProps) {
   const { templateLibraryService } = useAppServices();
@@ -190,11 +192,20 @@ export function TemplatesLibraryScreen({
               </Text>
 
               <View style={styles.actionsRow}>
+                {item.template.status === 'ACTIVE' && onStartSession ? (
+                  <AppButton
+                    label="Iniciar treino"
+                    accessibilityLabel={`Iniciar treino ${item.template.title}`}
+                    variant="primary"
+                    compact
+                    onPress={() => onStartSession(item.template.id)}
+                  />
+                ) : null}
                 {item.template.status !== 'DRAFT' ? (
                   <AppButton
                     label="Ver detalhes"
                     accessibilityLabel={`Ver detalhes de ${item.template.title}`}
-                    variant="primary"
+                    variant={onStartSession ? 'secondary' : 'primary'}
                     compact
                     onPress={() => onOpenTemplate(item.template.id)}
                   />

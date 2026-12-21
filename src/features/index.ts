@@ -27,3 +27,12 @@ export { TemplateDetailScreen } from './templates/library/TemplateDetailScreen';
 export type { TemplateDetailScreenProps } from './templates/library/TemplateDetailScreen';
 export { TemplatesLibraryScreen } from './templates/library/TemplatesLibraryScreen';
 export type { TemplatesLibraryScreenProps } from './templates/library/TemplatesLibraryScreen';
+
+export { ActiveSessionScreen } from './sessions/ActiveSessionScreen';
+export type { ActiveSessionScreenProps } from './sessions/ActiveSessionScreen';
+export { SessionDetailScreen } from './sessions/SessionDetailScreen';
+export type { SessionDetailScreenProps } from './sessions/SessionDetailScreen';
+export { SessionsHistoryScreen } from './sessions/SessionsHistoryScreen';
+export type { SessionsHistoryScreenProps } from './sessions/SessionsHistoryScreen';
+export { StartWorkoutScreen } from './sessions/StartWorkoutScreen';
+export type { StartWorkoutScreenProps } from './sessions/StartWorkoutScreen';

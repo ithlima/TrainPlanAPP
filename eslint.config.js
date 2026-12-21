@@ -13,6 +13,7 @@ module.exports = defineConfig([
       'coverage/*',
       'node_modules/*',
       'expo-env.d.ts',
+      'pixel-perfect-screenshot-main/**',
     ],
   },
   {

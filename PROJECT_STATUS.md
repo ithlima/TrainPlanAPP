@@ -1,19 +1,32 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Missão concluída:** Missão 007 (Cadastro de Exercícios, Criação de Modelos em 4 Etapas, Biblioteca, Referências e Versionamento)
-> **Nota:** Missão 004 reservada ao Lovable.
-> **Estado atual:** Pronto — **aguardando a Missão 008**
+> **Missão concluída:** Missão 008 (Fluxos A e B de Registro de Treinos, Execução com Auto-Save, Check-in Atômico, Recálculo Cronológico e Recuperação)
+> **Nota:** Missão 004 reservada ao Lovable (`pixel-perfect-screenshot-main/` é referência visual para integração futura).
+> **Estado atual:** Pronto — **aguardando a Missão 009**
 
 ---
 
 ## Resumo Executivo
 
-Os módulos de **Exercícios**, **Criação de Modelos (4 etapas)**, **Biblioteca de Modelos**, **Referências de Desempenho** (separadas da prescrição inicial) e **Edição/Versionamento** foram implementados na **Missão 007**, integrados à persistência local SQLite da Missão 006 via Composition Root (`src/bootstrap/`), mantendo custo zero, 100% offline, zero `any` e todas as fronteiras de camadas (`eslint.config.js`). Todas as **17 suítes (42 testes)**, ESLint em `src tests`, TypeScript em arquivos do AcadMarjor, `expo-doctor` e `expo export` Android/iOS passaram.
+Os dois caminhos obrigatórios de registro de treino (**Fluxo A: Adicionar novo treino livre** com opção `"Salvar como modelo"` e **Fluxo B: Adicionar treino a partir de modelo salvo** com pré-preenchimento pelas últimas referências ou valores iniciais), execução série a série com auto-save e séries extras isoladas, conclusão/Check-in atômico idempotente, interrupção segura, edição posterior com recálculo cronológico real e recuperação de sessão após fechamento inesperado foram implementados na **Missão 008**. O comando mestre **`npm run validate`** passou **100%** (Prettier + ESLint + `tsc --noEmit` + **20/20 suítes / 50/50 testes** + `expo-doctor` 20/20).
 
 ---
 
-## Entregáveis da Missão 007
+## Entregáveis da Missão 008
+
+| Entregável                                         | Arquivo / Local                                                                                                      | Status                              |
+| :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |
+| Domínio de sessões, métricas e prontidão Check-in  | `src/domain/sessions/` (`types.ts`, `rules.ts`)                                                                      | Concluído                           |
+| Serviços de sessão e read models                   | `WorkoutSessionService` (single-flight idempotente), `SessionReadModelService`                                       | Concluído                           |
+| Telas e rotas finas (`MOD-04`, `MOD-05`, `MOD-06`) | `StartWorkoutScreen`, `ActiveSessionScreen`, `SessionDetailScreen`, `SessionsHistoryScreen`, `src/app/sessions/`     | Concluído                           |
+| Isolamento da pasta de referência do Lovable       | `eslint.config.js`, `.prettierignore`, `tsconfig.json` (`pixel-perfect-screenshot-main/`)                            | Concluído                           |
+| Testes unitários, integração e UI (RNTL + SQLite)  | `sessions-domain.unit.test.ts`, `sessions-and-references.integration.test.ts`, `sessions-flows.integration.test.tsx` | Concluído (`20/20 suítes`, `50/50`) |
+| Validação completa (`npm run validate` + export)   | Prettier + ESLint + `tsc` + Jest + `expo-doctor` (`20/20`) + `expo export` Android/iOS                               | Concluído                           |
+
+---
+
+## Entregáveis da Missão 007 (Preservados)
 
 | Entregável                                          | Arquivo / Local                                                                                  | Status                              |
 | :-------------------------------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------------- |
@@ -133,4 +146,4 @@ Os módulos de **Exercícios**, **Criação de Modelos (4 etapas)**, **Bibliotec
 
 ## Próximo Passo
 
-Aguardando instruções da **Missão 008** (ex.: registro de treinos livre/a partir de modelo, execução série a série com auto-save e tela de Check-in atômico sobre `WorkoutPersistenceService`).
+Aguardando instruções da **Missão 009** (ex.: interface de Calendário mensal/semanal, Gráficos SVG de evolução/análise de desempenho, Backup/Restauração UI ou integração do front-end de referência `pixel-perfect-screenshot-main/`).
