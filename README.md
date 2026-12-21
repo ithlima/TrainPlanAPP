@@ -2,7 +2,7 @@
 
 Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
 
-> **Status Atual:** Missão 001 concluída — fundação arquitetural, documentação persistente, ADRs, regras e skills configuradas. Nenhuma tela, banco de dados ou funcionalidade foi implementada ainda.
+> **Status Atual:** Missão 002 concluída — especificação funcional completa dos 9 módulos (`REQUIREMENTS`, `BUSINESS_RULES`, `USER_STORIES`, `USER_FLOWS`, `ACCEPTANCE_CRITERIA`, `TRACEABILITY_MATRIX` e specs SDD `001` a `009`). Nenhuma tela, banco de dados ou código de aplicação foi implementado ainda.
 
 ---
 
@@ -78,9 +78,15 @@ Invariantes obrigatórias:
 | [PROJECT_STATUS.md](./PROJECT_STATUS.md) | Estado atual, entregas concluídas e próxima missão esperada. |
 | [CHANGELOG.md](./CHANGELOG.md) | Histórico cronológico de entregas por missão. |
 | [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md) | Contexto funcional e técnico completo do projeto. |
-| [docs/PRODUCT_SPEC.md](./docs/PRODUCT_SPEC.md) | Requisitos funcionais (`RF-01` a `RF-18`), regras de negócio e RNFs. |
+| [docs/PRODUCT_SPEC.md](./docs/PRODUCT_SPEC.md) | Requisitos macro (`RF-01` a `RF-18`), regras de negócio e RNFs. |
+| [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md) | Requisitos funcionais granulares dos 9 módulos e `RNF-01..08`. |
+| [docs/BUSINESS_RULES.md](./docs/BUSINESS_RULES.md) | Regras de negócio globais e por módulo, casos extremos e erros. |
+| [docs/USER_STORIES.md](./docs/USER_STORIES.md) | Histórias de usuário organizadas pelos 9 módulos. |
+| [docs/USER_FLOWS.md](./docs/USER_FLOWS.md) | 14 fluxos de usuário com critérios Given/When/Then. |
+| [docs/ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md) | Catálogo mestre de 59 critérios de aceitação (`Dado/Quando/Então`). |
+| [docs/TRACEABILITY_MATRIX.md](./docs/TRACEABILITY_MATRIX.md) | Matriz bidirecional de rastreabilidade dos 9 módulos. |
 | [docs/decisions/README.md](./docs/decisions/README.md) | Decisões Arquiteturais (ADRs `0001` a `0005`). |
-| [docs/specs/README.md](./docs/specs/README.md) | Padrão das especificações SDD por funcionalidade. |
+| [docs/specs/README.md](./docs/specs/README.md) | Índice das 9 especificações SDD individuais (`001` a `009`). |
 | [.agents/rules/](./.agents/rules/) | Regras sempre ativas de contexto, custo zero, arquitetura, SDD e Harness. |
 | [.agents/skills/sdd/SKILL.md](./.agents/skills/sdd/SKILL.md) | Skill de Spec-Driven Development (SDD). |
 | [.agents/skills/harness/SKILL.md](./.agents/skills/harness/SKILL.md) | Skill dos 6 portões do Harness Engineering. |

@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 002] — 2026-12-21
+### Adicionado
+- **Especificação funcional completa dos 9 módulos (`MOD-01` a `MOD-09`):**
+  - [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md): 68 requisitos funcionais granulares (`REQ-EX-*` a `REQ-BKP-*`) e `RNF-01` a `RNF-08`.
+  - [docs/BUSINESS_RULES.md](./docs/BUSINESS_RULES.md): invariantes globais (`RN-GLB-01..08`), regras por módulo (`RN-M01..09`), casos extremos e catálogo de 25 códigos de erro (`ERR-VAL-*`, `ERR-DOM-*`, `ERR-INT-*`, `ERR-BKP-*`).
+  - [docs/USER_STORIES.md](./docs/USER_STORIES.md): 35 histórias de usuário (`US-01.1` a `US-09.4`).
+  - [docs/USER_FLOWS.md](./docs/USER_FLOWS.md): 14 fluxos de usuário (`FL-01` a `FL-14`) todos com critérios **Given / When / Then**, casos extremos e comportamentos de erro (incluindo os 12 passos obrigatórios de criação de modelos e o exemplo canônico `Treino 1 — Quadríceps`).
+  - [docs/ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md): 59 critérios de aceitação consolidados (`CA-M01-01` a `CA-M09-07`) em formato `Dado / Quando / Então`.
+  - [docs/TRACEABILITY_MATRIX.md](./docs/TRACEABILITY_MATRIX.md): matriz bidirecional ligando Módulos, Specs, `RF`, `REQ`, `US`, `RN`, `FL`, `CA` e Portões do Harness.
+- **9 Especificações SDD individuais em `docs/specs/`:**
+  - `001-modulo-exercicios.md` até `009-modulo-backup.md`, com índice atualizado em [docs/specs/README.md](./docs/specs/README.md).
+
+### Alterado
+- [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md): adicionada visão consolidada dos 9 módulos, refinamentos de domínio e mapa completo de documentos.
+- [AGENTS.md](./AGENTS.md): sequência obrigatória de leitura atualizada para incluir os novos documentos de especificação.
+- [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md): atualizados para refletir a conclusão da Missão 002.
+
+### Restrições Cumpridas
+- Missão exclusivamente de especificação: nenhum código implementado, nenhuma tela ou banco de dados criado.
+
 ## [Missão 001] — 2026-12-21
 ### Adicionado
 - **Controle de versão:** inicialização do repositório Git na branch `main` e criação de [.gitignore](./.gitignore) preventivo para ecossistema Node/Expo/SQLite.

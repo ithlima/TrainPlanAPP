@@ -122,13 +122,37 @@ O desenvolvimento segue cinco pilares contínuos:
 
 ---
 
-## 8. Mapa de Documentos Essenciais
+## 8. Arquitetura Funcional em 9 Módulos (Definida na Missão 002)
+
+O escopo funcional completo do AcadMarjor está organizado em **9 módulos integrados**:
+
+| Módulo | Nome | Resumo Funcional e Refinamentos de Domínio | Spec SDD |
+| :--- | :--- | :--- | :--- |
+| `MOD-01` | Exercícios | Catálogo aberto (sem lista fechada obrigatória), grupo muscular e equipamento sugeridos/livres, 5 modalidades de carga, unidade padrão (`kg`/`lb`), edição, arquivamento lógico, pesquisa e cadastro inline. | [001](./specs/001-modulo-exercicios.md) |
+| `MOD-02` | Criação de Modelos | Formulário obrigatório de 12 passos, lista numerada/ordenável de exercícios e séries individuais (repetições inteiras `>= 1`, cargas decimais `>= 0`, unidade identificável), quantidades heterogêneas e rascunho seguro (`DRAFT` → `ACTIVE`). | [002](./specs/002-modulo-criacao-modelos.md) |
+| `MOD-03` | Modelos Salvos | Biblioteca (`Ativos`, `Rascunhos`, `Arquivados`), pesquisa por título/exercício, edição isolada do histórico, duplicação limpa, arquivamento, reutilização e visualização dos últimos resultados executados separados dos planejados. | [003](./specs/003-modulo-modelos-salvos.md) |
+| `MOD-04` | Registro de Treinos | Duas entradas obrigatórias: **Opção A `Adicionar novo treino`** (do zero, `sourceTemplateId = null`) e **Opção B `Adicionar treino`** (a partir de modelo ativo, pré-preenchido pela `Referência Mais Recente` ou pelo planejado), com proteção contra sessão `IN_PROGRESS` aberta. | [004](./specs/004-modulo-registro-treinos.md) |
+| `MOD-05` | Execução | Edição livre durante a sessão (carga, repetições, quantidade/ordem de séries e exercícios), marcação explícita de séries concluídas, observações e `auto-save` local contínuo sem contaminar histórico ou gráficos. | [005](./specs/005-modulo-execucao-sessao.md) |
+| `MOD-06` | Check-in | Conclusão atômica (`COMPLETED`) registrando data civil local, horário, snapshot de exercícios, séries executadas, cargas, repetições e modelo de origem; tratamento explícito de séries pendentes e atualização automática da `Referência Mais Recente` apenas para check-ins não retroativos. | [006](./specs/006-modulo-checkin.md) |
+| `MOD-07` | Calendário | Visões mensal e semanal, treinos programados (data única ou recorrência), treinos realizados, dias de descanso (com convivência segura caso haja check-in) e acesso direto ao histórico imutável por data. | [007](./specs/007-modulo-calendario.md) |
+| `MOD-08` | Análise | Evolução por exercício, gráficos vetoriais `react-native-svg` (cargas, repetições e volume — com destaque em reps para peso corporal), comparação entre sessões, PRs e estimativa determinística de progressão (1RM Epley para `1..12 reps`). | [008](./specs/008-modulo-analise-desempenho.md) |
+| `MOD-09` | Backup | Exportação completa lossless em **JSON** versionado (com hash e contagens), exportação analítica em **CSV** (RFC 4180 + anti-CSV Injection), importação JSON validada em memória, deduplicação (`Mesclar sem duplicar`) e transação atômica com rollback total. | [009](./specs/009-modulo-backup.md) |
+
+---
+
+## 9. Mapa de Documentos Essenciais
 
 | Documento | Finalidade |
 | :--- | :--- |
 | [AGENTS.md](../AGENTS.md) | Contrato obrigatório de leitura, regras e skills para todo agente. |
 | [PROJECT_STATUS.md](../PROJECT_STATUS.md) | Estado atual, missão vigente, entregáveis concluídos e próximos passos. |
-| [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) | Requisitos funcionais, não-funcionais, regras de negócio e critérios macro. |
+| [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) | Requisitos macro (`RF-01` a `RF-18`), regras transversais e RNFs. |
+| [REQUIREMENTS.md](./REQUIREMENTS.md) | Requisitos funcionais granulares dos 9 módulos (`REQ-*`) e `RNF-01..08`. |
+| [BUSINESS_RULES.md](./BUSINESS_RULES.md) | Invariantes globais, regras por módulo (`RN-M01..09`), casos extremos e códigos de erro (`ERR-*`). |
+| [USER_STORIES.md](./USER_STORIES.md) | 35 Histórias de Usuário cobrindo os 9 módulos. |
+| [USER_FLOWS.md](./USER_FLOWS.md) | 14 Fluxos de Usuário completos com critérios Given/When/Then. |
+| [ACCEPTANCE_CRITERIA.md](./ACCEPTANCE_CRITERIA.md) | Catálogo mestre de 59 Critérios de Aceitação (`Dado/Quando/Então`). |
+| [TRACEABILITY_MATRIX.md](./TRACEABILITY_MATRIX.md) | Matriz bidirecional ligando Módulos, Specs, `RF`, `REQ`, `US`, `RN`, `FL` e `CA`. |
 | [decisions/README.md](./decisions/README.md) | Índice e histórico de Decisões Arquiteturais (ADRs). |
-| [specs/README.md](./specs/README.md) | Padrão e índice das especificações SDD por funcionalidade. |
+| [specs/README.md](./specs/README.md) | Índice das 9 especificações SDD individuais (`001` a `009`). |
 | [CHANGELOG.md](../CHANGELOG.md) | Registro cronológico de entregas por missão. |

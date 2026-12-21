@@ -14,7 +14,7 @@ Antes de iniciar qualquer missão ou alteração, leia nesta ordem:
 2. `docs/APP_CONTEXT.md` — identidade do produto, linguagem ubíqua, stack, arquitetura e invariantes de dados.
 3. `docs/PRODUCT_SPEC.md` — requisitos funcionais (`RF-01` a `RF-18`), regras de negócio e requisitos não-funcionais.
 4. `docs/decisions/README.md` — índice de ADRs (leia os ADRs relevantes à tarefa).
-5. `docs/specs/<NNN>-<slug>.md` — especificação SDD correspondente ao trabalhar em qualquer funcionalidade.
+5. `docs/REQUIREMENTS.md`, `docs/BUSINESS_RULES.md`, `docs/ACCEPTANCE_CRITERIA.md` e a spec correspondente em `docs/specs/<NNN>-<slug>.md` (ao trabalhar em qualquer módulo ou funcionalidade).
 
 > Nunca presuma o estado do repositório nem antecipe decisões sem ler os documentos acima.
 
