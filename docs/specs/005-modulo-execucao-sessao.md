@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Permitir que o usuário edite livremente cada série durante a execução da sessão — carga, repetições, quantidade/ordem de séries, marcação de conclusão e observações — com auto-save local contínuo e isolamento total em relação ao modelo de origem e ao histórico consolidado.
 - **Escopo incluído:**
   - Edição individual de **carga** e **repetições** de cada série.
@@ -24,9 +25,11 @@
   - `app/` e `src/ui/`: tela de execução com lista de exercícios, grade clara de séries (`Sugestão`, `Carga`, `Reps`, `Feito`), campo de observações, indicador de progresso e atalho para `Concluir / Check-in`.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-EXS-01` a `REQ-EXS-06` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 
 ## 3. Regras de Negócio
+
 - `RN-M05-01` a `RN-M05-05` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: nenhuma operação de execução é permitida em sessões `COMPLETED` (`ERR-INT-002`).
@@ -41,12 +44,14 @@
   - Remoção de todas as séries de um exercício ou de todos os exercícios: permitida na execução, mas bloqueada no Check-in (`ERR-DOM-004`).
 
 ## 4. Critérios de Aceitação
+
 - `CA-M05-01` a `CA-M05-06` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxo `FL-08` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Mutações puras de `WorkoutSession` | Individualidade de série, renumeração, validação carga/reps, contador | `RN-M05-01..03`, `ERR-VAL-003..004` |
-| Serviço (integração) | `SessionExecutionService` | Auto-save local, bloqueio em `COMPLETED`, descarte seguro | `RN-M05-04..05`, `ERR-INT-002` |
-| Persistência / Integridade | Repositório de execução | Recuperação após reinício, isolamento total do modelo de origem | `CA-M05-01..04` |
-| Interface (RNTL) | Tela de Execução | Edição de carga/reps, adicionar/remover série, observações e check de série | `CA-M05-01..03`, `CA-M05-06` |
+
+| Tipo                       | Escopo Planejado                   | O que valida                                                                | Critério / Regra                    |
+| :------------------------- | :--------------------------------- | :-------------------------------------------------------------------------- | :---------------------------------- |
+| Domínio (unitário)         | Mutações puras de `WorkoutSession` | Individualidade de série, renumeração, validação carga/reps, contador       | `RN-M05-01..03`, `ERR-VAL-003..004` |
+| Serviço (integração)       | `SessionExecutionService`          | Auto-save local, bloqueio em `COMPLETED`, descarte seguro                   | `RN-M05-04..05`, `ERR-INT-002`      |
+| Persistência / Integridade | Repositório de execução            | Recuperação após reinício, isolamento total do modelo de origem             | `CA-M05-01..04`                     |
+| Interface (RNTL)           | Tela de Execução                   | Edição de carga/reps, adicionar/remover série, observações e check de série | `CA-M05-01..03`, `CA-M05-06`        |

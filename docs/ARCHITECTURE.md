@@ -2,7 +2,7 @@
 
 > **Projeto:** AcadMarjor
 > **Missão:** Missão 003 (Arquitetura Modular e Modelo de Dados Completo)
-> **Status:** Definida e aprovada (nenhuma tela, código ou banco implementado ainda)
+> **Status:** Definida na Missão 003; esqueleto físico inicializado na Missão 005 em `src/` (`src/app/`, `src/components/`, `src/features/`, `src/domain/`, `src/database/`, `src/repositories/`, `src/services/`, `src/hooks/`, `src/theme/`, `src/utils/`). Nenhum módulo de negócio implementado ainda.
 > **Documentos relacionados:** [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) · [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) · [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) · [DIAGRAMS.md](./DIAGRAMS.md) · [ADR-0006](./decisions/0006-arquitetura-modular-orientada-a-funcionalidades.md)
 
 ---
@@ -14,6 +14,7 @@ O AcadMarjor adota uma **Arquitetura Modular Orientada a Funcionalidades (Featur
 > **Os componentes visuais (`app/` e `Presentation`) nunca realizam operações SQL diretamente, nunca importam `expo-sqlite` e nunca contêm regras de negócio.**
 
 A arquitetura preserva integralmente:
+
 - **Custo Zero e 100% Offline-First** ([ADR-0001](./decisions/0001-custo-zero-e-operacao-offline-first.md)).
 - **Stack Oficial** Expo SDK 58 estável + React Native 0.88 + TypeScript `strict` (zero `any`) + Expo Router + `expo-sqlite` + `react-native-svg` + Jest/RNTL ([ADR-0002](./decisions/0002-stack-mobile-expo-sdk-58-typescript-strict.md)).
 - **Imutabilidade do histórico**, **fotografia (snapshot) por sessão** e **separação física entre prescrição inicial e resultados executados** ([ADR-0004](./decisions/0004-imutabilidade-do-historico-e-separacao-planejado-vs-executado.md), [ADR-0007](./decisions/0007-versionamento-estrutural-e-separacao-prescricao-vs-referencia.md), [ADR-0008](./decisions/0008-fotografia-de-sessao-recalculo-cronologico-e-promocao-treino-livre.md)).
@@ -22,15 +23,15 @@ A arquitetura preserva integralmente:
 
 ## 2. As 7 Separações Obrigatórias de Responsabilidade
 
-| # | Camada / Módulo | Caminho Alvo (Futuro) | Responsabilidade Principal | Proibições Absolutas |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | **Presentation** | `app/` + `src/features/<feature>/presentation/` | Rotas finas Expo Router, telas, formulários, estado de apresentação (hooks/view-models) e componentes locais da feature. | Executar SQL, importar `expo-sqlite`, `src/database/` ou repositórios concretos; implementar fórmulas/regras de negócio. |
-| 2 | **Domain** | `src/features/<feature>/domain/` + `src/shared/domain/` | Entidades, Value Objects, enums, erros tipados, validações puras, algoritmos determinísticos (análise, comparação, seleção cronológica) e **interfaces (contratos) de repositório**. | Importar React, React Native, Expo, `expo-sqlite`, `Application`, `Repositories` ou `Database`. |
-| 3 | **Application Services** | `src/features/<feature>/application/` | Casos de uso, comandos/DTOs, coordenação entre múltiplos repositórios e abertura de transações via abstração `UnitOfWork` / `TransactionRunner`. | SQL inline, import direto de `expo-sqlite` e componentes visuais. |
-| 4 | **Repositories** | `src/features/<feature>/infrastructure/repositories/` | Implementação concreta dos contratos de repositório definidos no Domínio, mapeadores `Row <-> Domain` e queries SQL parametrizadas sobre `SqlExecutor`. | Conter lógica de navegação/UI ou abrir conexões globais diretamente fora do `Database`. |
-| 5 | **Database** | `src/database/` | Única área autorizada a importar `expo-sqlite`. Gerencia conexão singleton, `PRAGMA` obrigatórios, `MigrationRunner`, `SqliteUnitOfWork`, health-check (`foreign_key_check`) e rotinas de recuperação. | Conter regras de negócio específicas de UI ou conhecer componentes React. |
-| 6 | **Shared Components** | `src/shared/components/` | Componentes visuais reutilizáveis e acessíveis (botões, cards, inputs numéricos de carga/repetições, modais de confirmação, primitivos `react-native-svg`, estados vazios/erro). | Regra de negócio, acesso a banco ou dependência de features específicas. |
-| 7 | **Utilities** | `src/shared/utils/` | Funções puras determinísticas sem estado (UUID offline, normalização textual sem acentos, datas civis `YYYY-MM-DD`, aritmética decimal exata em centésimos, checksum/SHA-256, escape CSV RFC 4180). | Acesso a SQLite, rede, estado global mutável ou componentes React. |
+| #   | Camada / Módulo          | Caminho Alvo (Futuro)                                   | Responsabilidade Principal                                                                                                                                                                             | Proibições Absolutas                                                                                                     |
+| :-- | :----------------------- | :------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Presentation**         | `app/` + `src/features/<feature>/presentation/`         | Rotas finas Expo Router, telas, formulários, estado de apresentação (hooks/view-models) e componentes locais da feature.                                                                               | Executar SQL, importar `expo-sqlite`, `src/database/` ou repositórios concretos; implementar fórmulas/regras de negócio. |
+| 2   | **Domain**               | `src/features/<feature>/domain/` + `src/shared/domain/` | Entidades, Value Objects, enums, erros tipados, validações puras, algoritmos determinísticos (análise, comparação, seleção cronológica) e **interfaces (contratos) de repositório**.                   | Importar React, React Native, Expo, `expo-sqlite`, `Application`, `Repositories` ou `Database`.                          |
+| 3   | **Application Services** | `src/features/<feature>/application/`                   | Casos de uso, comandos/DTOs, coordenação entre múltiplos repositórios e abertura de transações via abstração `UnitOfWork` / `TransactionRunner`.                                                       | SQL inline, import direto de `expo-sqlite` e componentes visuais.                                                        |
+| 4   | **Repositories**         | `src/features/<feature>/infrastructure/repositories/`   | Implementação concreta dos contratos de repositório definidos no Domínio, mapeadores `Row <-> Domain` e queries SQL parametrizadas sobre `SqlExecutor`.                                                | Conter lógica de navegação/UI ou abrir conexões globais diretamente fora do `Database`.                                  |
+| 5   | **Database**             | `src/database/`                                         | Única área autorizada a importar `expo-sqlite`. Gerencia conexão singleton, `PRAGMA` obrigatórios, `MigrationRunner`, `SqliteUnitOfWork`, health-check (`foreign_key_check`) e rotinas de recuperação. | Conter regras de negócio específicas de UI ou conhecer componentes React.                                                |
+| 6   | **Shared Components**    | `src/shared/components/`                                | Componentes visuais reutilizáveis e acessíveis (botões, cards, inputs numéricos de carga/repetições, modais de confirmação, primitivos `react-native-svg`, estados vazios/erro).                       | Regra de negócio, acesso a banco ou dependência de features específicas.                                                 |
+| 7   | **Utilities**            | `src/shared/utils/`                                     | Funções puras determinísticas sem estado (UUID offline, normalização textual sem acentos, datas civis `YYYY-MM-DD`, aritmética decimal exata em centésimos, checksum/SHA-256, escape CSV RFC 4180).    | Acesso a SQLite, rede, estado global mutável ou componentes React.                                                       |
 
 Além das 7 áreas, existe o **Composition Root (`src/bootstrap/`)**, ponto único que instancia `Database` → `Repositories` → `Application Services` e expõe apenas os serviços via provedor React para a camada `Presentation`.
 
@@ -110,16 +111,16 @@ src/
 
 ## 4. Matriz de Dependências Permitidas
 
-| Origem \ Destino | `Presentation` | `Application` | `Domain` | `Repositories` | `Database` | `Shared Components` | `Utilities` | `Bootstrap` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Presentation`** | ✅ | ✅ | ✅ (tipos/erros) | ❌ | ❌ | ✅ | ✅ | ❌ |
-| **`Application`** | ❌ | ✅ | ✅ | ❌ (só contrato) | ❌ (só `UnitOfWork`) | ❌ | ✅ | ❌ |
-| **`Domain`** | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ (puras) | ❌ |
-| **`Repositories`** | ❌ | ❌ | ✅ | ✅ | ✅ (`SqlExecutor`) | ❌ | ✅ | ❌ |
-| **`Database`** | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
-| **`Shared Components`** | ❌ | ❌ | ✅ (tipos simples) | ❌ | ❌ | ✅ | ✅ | ❌ |
-| **`Utilities`** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| **`Bootstrap`** | ✅ (provider) | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
+| Origem \ Destino        | `Presentation` | `Application` |      `Domain`      |  `Repositories`  |      `Database`      | `Shared Components` | `Utilities` | `Bootstrap` |
+| :---------------------- | :------------: | :-----------: | :----------------: | :--------------: | :------------------: | :-----------------: | :---------: | :---------: |
+| **`Presentation`**      |       ✅       |      ✅       |  ✅ (tipos/erros)  |        ❌        |          ❌          |         ✅          |     ✅      |     ❌      |
+| **`Application`**       |       ❌       |      ✅       |         ✅         | ❌ (só contrato) | ❌ (só `UnitOfWork`) |         ❌          |     ✅      |     ❌      |
+| **`Domain`**            |       ❌       |      ❌       |         ✅         |        ❌        |          ❌          |         ❌          | ✅ (puras)  |     ❌      |
+| **`Repositories`**      |       ❌       |      ❌       |         ✅         |        ✅        |  ✅ (`SqlExecutor`)  |         ❌          |     ✅      |     ❌      |
+| **`Database`**          |       ❌       |      ❌       |         ❌         |        ❌        |          ✅          |         ❌          |     ✅      |     ❌      |
+| **`Shared Components`** |       ❌       |      ❌       | ✅ (tipos simples) |        ❌        |          ❌          |         ✅          |     ✅      |     ❌      |
+| **`Utilities`**         |       ❌       |      ❌       |         ❌         |        ❌        |          ❌          |         ❌          |     ✅      |     ❌      |
+| **`Bootstrap`**         | ✅ (provider)  |      ✅       |         ✅         |        ✅        |          ✅          |         ❌          |     ✅      |     ✅      |
 
 > **Fiscalização automatizada (Portão 2 do Harness):** ao iniciar a codificação em missões futuras, regras ESLint (`no-restricted-imports` / `boundaries`) bloquearão automaticamente violações desta matriz.
 
@@ -129,39 +130,42 @@ src/
 
 ### 5.1 As 9 Entidades Nucleares Obrigatórias
 
-| Entidade | Tabela SQLite | Responsabilidade | Relacionamentos Principais |
-| :--- | :--- | :--- | :--- |
-| **`Exercise`** | `exercises` | Movimento individual do catálogo aberto do usuário (nome, grupo muscular, equipamento, modalidade de carga, unidade padrão, status ativo/arquivado). | `1:N` com `WorkoutTemplateExercise`; `1:N` com `SessionExercise`. |
-| **`WorkoutTemplate`** | `workout_templates` | Ficha reutilizável criada pelo usuário (título, **versão estrutural**, timestamps, estado `DRAFT`/`ACTIVE`/`ARCHIVED` e origem opcional quando promovida de treino livre). | `1:N` com `WorkoutTemplateExercise`; `0..1:N` com `WorkoutSession`; `1:N` com `WeeklySchedule`. |
-| **`WorkoutTemplateExercise`** | `workout_template_exercises` | Exercício dentro de um modelo, com **ID estável**, vínculo ao modelo e ao exercício original, **fotografia histórica** (nome/metadados) e ordem de exibição. | `N:1` com `WorkoutTemplate`; `N:1` com `Exercise`; `1:N` com `WorkoutTemplateSet`. |
-| **`WorkoutTemplateSet`** | `workout_template_sets` | Série configurada dentro de um exercício do modelo, com **ID estável**, ordem, **carga inicial** (`initial_load`) e **repetições iniciais** (`initial_reps`) — prescrição original preservada. | `N:1` com `WorkoutTemplateExercise`; `1:0..1` com `TemplateSetLatestReference`; `0..1:N` com `SessionSet`. |
-| **`TemplateSetLatestReference`** | `template_set_latest_references` | **Último resultado executado** de uma série do modelo, armazenado **separadamente** da prescrição inicial: `latest_load`, `latest_reps`, `execution_date`, `source_session_id` e `source_session_set_id`. | `1:1` com `WorkoutTemplateSet`; `N:1` com `WorkoutSession`; `N:1` com `SessionSet`. |
-| **`WeeklySchedule`** | `weekly_schedules` | Planejamento semanal recorrente (dia da semana `0..6`, tipo `WORKOUT` ou `REST`, modelo associado quando `WORKOUT`, ordem e ativação). | `N:0..1` com `WorkoutTemplate`. |
-| **`WorkoutSession`** | `workout_sessions` | Execução em data/horário específicos, status (`IN_PROGRESS`, `COMPLETED`, `INTERRUPTED`), tipo de criação (`FREE` ou `TEMPLATE_BASED`), modelo/versão de origem e **nome fotografado do treino**. | `N:0..1` com `WorkoutTemplate`; `1:N` com `SessionExercise`. |
-| **`SessionExercise`** | `session_exercises` | Fotografia do exercício na sessão (exercício original, nome/metadados fotografados no momento da sessão, ordem e referência opcional ao `WorkoutTemplateExercise`). | `N:1` com `WorkoutSession`; `N:1` com `Exercise`; `N:0..1` com `WorkoutTemplateExercise`; `1:N` com `SessionSet`. |
-| **`SessionSet`** | `session_sets` | Série da sessão com número, **planejado** (`planned_load`, `planned_reps`, `planned_source`), **executado** (`executed_load`, `executed_reps`), ID opcional da série de origem do modelo e estado de conclusão (`PENDING`, `COMPLETED`, `SKIPPED`). | `N:1` com `SessionExercise`; `N:0..1` com `WorkoutTemplateSet`. |
+| Entidade                         | Tabela SQLite                    | Responsabilidade                                                                                                                                                                                                                                    | Relacionamentos Principais                                                                                        |
+| :------------------------------- | :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| **`Exercise`**                   | `exercises`                      | Movimento individual do catálogo aberto do usuário (nome, grupo muscular, equipamento, modalidade de carga, unidade padrão, status ativo/arquivado).                                                                                                | `1:N` com `WorkoutTemplateExercise`; `1:N` com `SessionExercise`.                                                 |
+| **`WorkoutTemplate`**            | `workout_templates`              | Ficha reutilizável criada pelo usuário (título, **versão estrutural**, timestamps, estado `DRAFT`/`ACTIVE`/`ARCHIVED` e origem opcional quando promovida de treino livre).                                                                          | `1:N` com `WorkoutTemplateExercise`; `0..1:N` com `WorkoutSession`; `1:N` com `WeeklySchedule`.                   |
+| **`WorkoutTemplateExercise`**    | `workout_template_exercises`     | Exercício dentro de um modelo, com **ID estável**, vínculo ao modelo e ao exercício original, **fotografia histórica** (nome/metadados) e ordem de exibição.                                                                                        | `N:1` com `WorkoutTemplate`; `N:1` com `Exercise`; `1:N` com `WorkoutTemplateSet`.                                |
+| **`WorkoutTemplateSet`**         | `workout_template_sets`          | Série configurada dentro de um exercício do modelo, com **ID estável**, ordem, **carga inicial** (`initial_load`) e **repetições iniciais** (`initial_reps`) — prescrição original preservada.                                                      | `N:1` com `WorkoutTemplateExercise`; `1:0..1` com `TemplateSetLatestReference`; `0..1:N` com `SessionSet`.        |
+| **`TemplateSetLatestReference`** | `template_set_latest_references` | **Último resultado executado** de uma série do modelo, armazenado **separadamente** da prescrição inicial: `latest_load`, `latest_reps`, `execution_date`, `source_session_id` e `source_session_set_id`.                                           | `1:1` com `WorkoutTemplateSet`; `N:1` com `WorkoutSession`; `N:1` com `SessionSet`.                               |
+| **`WeeklySchedule`**             | `weekly_schedules`               | Planejamento semanal recorrente (dia da semana `0..6`, tipo `WORKOUT` ou `REST`, modelo associado quando `WORKOUT`, ordem e ativação).                                                                                                              | `N:0..1` com `WorkoutTemplate`.                                                                                   |
+| **`WorkoutSession`**             | `workout_sessions`               | Execução em data/horário específicos, status (`IN_PROGRESS`, `COMPLETED`, `INTERRUPTED`), tipo de criação (`FREE` ou `TEMPLATE_BASED`), modelo/versão de origem e **nome fotografado do treino**.                                                   | `N:0..1` com `WorkoutTemplate`; `1:N` com `SessionExercise`.                                                      |
+| **`SessionExercise`**            | `session_exercises`              | Fotografia do exercício na sessão (exercício original, nome/metadados fotografados no momento da sessão, ordem e referência opcional ao `WorkoutTemplateExercise`).                                                                                 | `N:1` com `WorkoutSession`; `N:1` com `Exercise`; `N:0..1` com `WorkoutTemplateExercise`; `1:N` com `SessionSet`. |
+| **`SessionSet`**                 | `session_sets`                   | Série da sessão com número, **planejado** (`planned_load`, `planned_reps`, `planned_source`), **executado** (`executed_load`, `executed_reps`), ID opcional da série de origem do modelo e estado de conclusão (`PENDING`, `COMPLETED`, `SKIPPED`). | `N:1` com `SessionExercise`; `N:0..1` com `WorkoutTemplateSet`.                                                   |
 
 ### 5.2 Entidades Complementares de Infraestrutura e Calendário
 
-| Entidade | Tabela SQLite | Responsabilidade |
-| :--- | :--- | :--- |
+| Entidade                  | Tabela SQLite            | Responsabilidade                                                                                                                                                        |
+| :------------------------ | :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`CalendarDayOverride`** | `calendar_day_overrides` | Exceções e agendamentos em data civil específica (`YYYY-MM-DD`): treino programado avulso ou dia de descanso pontual (complementa `WeeklySchedule` sem poluir sessões). |
-| **`SchemaMigration`** | `schema_migrations` | Controle auditável das migrações SQL aplicadas (versão, nome, checksum SHA-256, data e duração). |
-| **`BackupAuditLog`** | `backup_audit_logs` | Registro local de exportações/importações (JSON/CSV), status, hash de integridade e código de erro quando rejeitado ou revertido. |
+| **`SchemaMigration`**     | `schema_migrations`      | Controle auditável das migrações SQL aplicadas (versão, nome, checksum SHA-256, data e duração).                                                                        |
+| **`BackupAuditLog`**      | `backup_audit_logs`      | Registro local de exportações/importações (JSON/CSV), status, hash de integridade e código de erro quando rejeitado ou revertido.                                       |
 
 ---
 
 ## 6. Padrões Arquiteturais Transversais
 
 ### 6.1 Injeção de Dependências (Composition Root)
+
 - `src/bootstrap/` cria uma única instância do banco SQLite, executa migrações e health-check na inicialização, constrói repositórios e serviços e injeta os serviços na árvore React via Contexto.
 - Testes unitários e de integração substituem facilmente repositórios por fakes/in-memory ou SQLite temporário em memória sem acoplar telas.
 
 ### 6.2 Tratamento de Erros Tipados
+
 - Operações de domínio e aplicação retornam resultados estruturados (`Result<T, DomainError>`) usando os códigos padronizados em [BUSINESS_RULES.md](./BUSINESS_RULES.md) (`ERR-VAL-*`, `ERR-DOM-*`, `ERR-INT-*`, `ERR-BKP-*`).
 - Erros de infraestrutura SQLite são capturados na camada `Database`/`Repositories`, nunca vazando stack traces crus para a UI.
 
 ### 6.3 Precisão Numérica e Temporal
+
 - **Cargas:** armazenadas em `REAL` no SQLite com validação `>= 0` e normalização para até 2 casas decimais (`Math.round(valor * 100) / 100`). Cálculos de volume, delta e 1RM operam com inteiros escalados (centésimos) em `Utilities` para evitar artefatos de ponto flutuante (ex.: `0.1 + 0.2`).
 - **Datas e Horários:**
   - `session_date` / `execution_date` / `calendar_date`: string civil local **`YYYY-MM-DD`** (evita troca de dia por UTC).
@@ -170,6 +174,7 @@ src/
   - `timezone_offset_minutes`: offset local em minutos registrado junto à sessão para rastreabilidade histórica.
 
 ### 6.4 Estratégia de Referências e Promoção de Treino Livre
+
 - A separação física entre `workout_template_sets` (prescrição inicial) e `template_set_latest_references` (último executado) garante que a referência mais recente **jamais** apague a configuração original.
 - Alterar a estrutura de um modelo (quantidade ou ordem de exercícios/séries) exige confirmação explícita e incrementa `structural_version`. Séries extras adicionadas na execução não alteram o modelo.
 - Salvar um treino livre (`FREE`) como modelo cria um novo `WorkoutTemplate` usando os resultados executados como `initial_load` / `initial_reps`, preservando a sessão livre original completamente intacta.

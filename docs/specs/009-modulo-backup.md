@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Permitir **exportar JSON** (backup completo lossless), **exportar CSV** (quando apropriado para análise em planilhas) e **importar backups JSON** com validação rigorosa, prevenção de duplicações e preservação integral da integridade do banco local — tudo 100% offline e sem nuvem paga.
 - **Escopo incluído:**
   - Exportação **JSON versionado** (`app`, `backupVersion`, `schemaVersion`, `exportedAt`, `counts`, `integrityHash`, todas as tabelas de domínio e histórico).
@@ -24,9 +25,11 @@
   - `app/` e `src/ui/`: tela `Backup e Dados` com ações separadas para JSON e CSV, aviso sobre finalidade do CSV, prévia de duplicados, escolha de modo (`Mesclar` vs `Substituir` com dupla confirmação) e resumo final.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-BKP-01` a `REQ-BKP-07` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 
 ## 3. Regras de Negócio
+
 - `RN-M09-01` a `RN-M09-06` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: no modo `Mesclar`, check-ins existentes nunca são sobrescritos.
@@ -44,12 +47,14 @@
   - Banco vazio: exporta JSON estruturalmente válido.
 
 ## 4. Critérios de Aceitação
+
 - `CA-M09-01` a `CA-M09-07` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxos `FL-13` e `FL-14` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Validador JSON, hash, deduplicação e serializador CSV | Schema, FK internas, CSV injection, assinatura canônica | `RN-M09-01..04`, `ERR-BKP-001..004` |
-| Serviço (integração) | `BackupService` | Ciclo completo `export -> import`, mesclagem idempotente, recomputação de referência | `CA-M09-01`, `CA-M09-04`, `CA-M09-07` |
-| Persistência / Integridade | Transação SQLite de importação | Rollback integral em erro simulado, `Substituir` atômico, preservação de snapshots | `CA-M09-03`, `CA-M09-05..06`, `ERR-INT-001` |
-| Interface (RNTL) | Tela de Backup e Dados | Aviso do CSV, prévia de duplicados, dupla confirmação no modo `Substituir` | `CA-M09-01..02`, `CA-M09-06` |
+
+| Tipo                       | Escopo Planejado                                      | O que valida                                                                         | Critério / Regra                            |
+| :------------------------- | :---------------------------------------------------- | :----------------------------------------------------------------------------------- | :------------------------------------------ |
+| Domínio (unitário)         | Validador JSON, hash, deduplicação e serializador CSV | Schema, FK internas, CSV injection, assinatura canônica                              | `RN-M09-01..04`, `ERR-BKP-001..004`         |
+| Serviço (integração)       | `BackupService`                                       | Ciclo completo `export -> import`, mesclagem idempotente, recomputação de referência | `CA-M09-01`, `CA-M09-04`, `CA-M09-07`       |
+| Persistência / Integridade | Transação SQLite de importação                        | Rollback integral em erro simulado, `Substituir` atômico, preservação de snapshots   | `CA-M09-03`, `CA-M09-05..06`, `ERR-INT-001` |
+| Interface (RNTL)           | Tela de Backup e Dados                                | Aviso do CSV, prévia de duplicados, dupla confirmação no modo `Substituir`           | `CA-M09-01..02`, `CA-M09-06`                |

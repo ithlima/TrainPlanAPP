@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Consolidar formalmente a conclusão de uma sessão de treino via **Check-in atômico**, registrando de modo imutável data, horário, exercícios, séries executadas, cargas, repetições e modelo de origem (quando houver), além de atualizar automaticamente a **Referência Mais Recente** do modelo vinculado.
 - **Escopo incluído:**
   - Resumo de confirmação pré-check-in (data, horário, exercícios, séries executadas, volume e pendências).
@@ -23,9 +24,11 @@
   - `app/` e `src/ui/`: diálogo de séries pendentes (`ERR-DOM-005`), resumo final de check-in, botão protegido contra duplo toque (`ERR-DOM-007`) e confirmação visual de conclusão.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-CHK-01` a `REQ-CHK-07` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 
 ## 3. Regras de Negócio
+
 - `RN-M06-01` a `RN-M06-06` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: após `COMPLETED`, a sessão torna-se estritamente somente leitura (`ERR-INT-002`).
@@ -42,12 +45,14 @@
   - Sessão avulsa (`sourceTemplateId = null`): conclui normalmente sem atualizar nenhum modelo.
 
 ## 4. Critérios de Aceitação
+
 - `CA-M06-01` a `CA-M06-07` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxo `FL-09` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Validação de check-in e regra temporal de referência | Mínimo de 1 série executada, check-in retroativo, sessão avulsa | `RN-M06-01..04`, `ERR-DOM-004`, `ERR-DOM-006` |
-| Serviço (integração) | `CheckInService` | Atomicidade completa, rollback em falha simulada, idempotência | `RN-M06-05..06`, `ERR-INT-001`, `ERR-DOM-007` |
-| Persistência / Integridade | Transação SQLite de Check-in | Sessão congelada, referência atualizada só no commit, histórico intacto | `CA-M06-01`, `CA-M06-05..07` |
-| Interface (RNTL) | Fluxo de Check-in e modal de pendentes | 3 escolhas de pendências, resumo final e botão desabilitado durante gravação | `CA-M06-03..04` |
+
+| Tipo                       | Escopo Planejado                                     | O que valida                                                                 | Critério / Regra                              |
+| :------------------------- | :--------------------------------------------------- | :--------------------------------------------------------------------------- | :-------------------------------------------- |
+| Domínio (unitário)         | Validação de check-in e regra temporal de referência | Mínimo de 1 série executada, check-in retroativo, sessão avulsa              | `RN-M06-01..04`, `ERR-DOM-004`, `ERR-DOM-006` |
+| Serviço (integração)       | `CheckInService`                                     | Atomicidade completa, rollback em falha simulada, idempotência               | `RN-M06-05..06`, `ERR-INT-001`, `ERR-DOM-007` |
+| Persistência / Integridade | Transação SQLite de Check-in                         | Sessão congelada, referência atualizada só no commit, histórico intacto      | `CA-M06-01`, `CA-M06-05..07`                  |
+| Interface (RNTL)           | Fluxo de Check-in e modal de pendentes               | 3 escolhas de pendências, resumo final e botão desabilitado durante gravação | `CA-M06-03..04`                               |

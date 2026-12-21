@@ -2,8 +2,37 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
-## [Missão 003] — 2026-12-21
+## [Missão 005] — 2026-12-21
+
+### Notas
+
+- A **Missão 004** foi reservada para execução no Lovable.
+
 ### Adicionado
+
+- **Base mobile Expo SDK 58 estável** (`expo@~58.1.4`, `react@19.3.0`, `react-native@0.88.2`, `expo-router@~58.1.1`, `expo-sqlite@~58.0.19`, `react-native-svg@15.16.0`):
+  - `package.json`, `package-lock.json`, `app.json` (Android & iOS configurados, plugins `expo-router` e `expo-sqlite`, `typedRoutes`), `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `types: ["jest"]`), `eslint.config.js` (ESLint 9 Flat Config + fronteiras arquiteturais), `.prettierrc.json`, `.prettierignore`, `jest.config.js`.
+  - Ícones locais `1024x1024` em `assets/images/icon.png` e `assets/images/adaptive-icon.png`.
+- **Estrutura modular em `src/` (10 pastas):**
+  - `src/app/` (`_layout.tsx`, `index.tsx`, `+not-found.tsx`), `src/components/` (`BrandMarkSvg`, `ErrorFallbackView`, `GlobalErrorBoundary`, `RouteErrorBoundary`, `HomeBootstrapScreen`), `src/features/`, `src/domain/` (`AppError`, `Result`), `src/database/` (`config.ts` isolando `expo-sqlite`), `src/repositories/`, `src/services/` (`GlobalErrorReporter`), `src/hooks/` (`useAppBootstrap`), `src/theme/` (`tokens.ts`), `src/utils/` (`normalizeUnknownError`).
+- **Harness Engineering e testes iniciais:**
+  - Script mestre `npm run validate` (`format:check` + `lint` + `typecheck` + `test:ci` + `doctor`) e scripts separados (`test:unit`, `test:integration`, `typecheck`, `android`, `ios`, `doctor`).
+  - `tests/setup/jest.setup.ts`, 3 suítes unitárias (`tests/unit/`) e 2 suítes de integração RNTL (`tests/integration/`).
+- **Documentação:** [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md).
+
+### Alterado
+
+- [README.md](./README.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [.agents/skills/harness/SKILL.md](./.agents/skills/harness/SKILL.md), [.agents/skills/expo-mobile/SKILL.md](./.agents/skills/expo-mobile/SKILL.md), [.gitignore](./.gitignore) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
+### Restrições Cumpridas
+
+- Nenhum serviço pago ou backend criado.
+- Nenhum módulo de negócio nem tabela SQLite de negócio implementado antecipadamente.
+
+## [Missão 003] — 2026-12-21
+
+### Adicionado
+
 - **Arquitetura modular e modelo de dados completo:**
   - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): arquitetura modular orientada a funcionalidades com 7 áreas (`Presentation`, `Domain`, `Application Services`, `Repositories`, `Database`, `Shared Components`, `Utilities`), Composition Root e matriz de dependências.
   - [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md): DDL SQLite completo para 12 tabelas (9 entidades nucleares + 3 complementares), `PRAGMAs`, FKs `ON DELETE RESTRICT`, índices únicos parciais, exclusão lógica, migrações versionadas e recuperação de falhas.
@@ -17,13 +46,17 @@ Todas as mudanças relevantes do projeto são registradas por missão neste arqu
   - [ADR-0009](./docs/decisions/0009-consistencia-sqlite-transacoes-migracoes-e-exclusao-logica.md).
 
 ### Alterado
+
 - [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [AGENTS.md](./AGENTS.md), [README.md](./README.md), [docs/decisions/README.md](./docs/decisions/README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md): atualizados com a arquitetura modular, modelo de dados e `ADR-0006` a `ADR-0009`.
 
 ### Restrições Cumpridas
+
 - Nenhuma tela, funcionalidade, arquivo de código (`.ts`/`.tsx`/`.sql`) ou banco de dados físico criado.
 
 ## [Missão 002] — 2026-12-21
+
 ### Adicionado
+
 - **Especificação funcional completa dos 9 módulos (`MOD-01` a `MOD-09`):**
   - [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md): 68 requisitos funcionais granulares (`REQ-EX-*` a `REQ-BKP-*`) e `RNF-01` a `RNF-08`.
   - [docs/BUSINESS_RULES.md](./docs/BUSINESS_RULES.md): invariantes globais (`RN-GLB-01..08`), regras por módulo (`RN-M01..09`), casos extremos e catálogo de 25 códigos de erro (`ERR-VAL-*`, `ERR-DOM-*`, `ERR-INT-*`, `ERR-BKP-*`).
@@ -35,15 +68,19 @@ Todas as mudanças relevantes do projeto são registradas por missão neste arqu
   - `001-modulo-exercicios.md` até `009-modulo-backup.md`, com índice atualizado em [docs/specs/README.md](./docs/specs/README.md).
 
 ### Alterado
+
 - [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md): adicionada visão consolidada dos 9 módulos, refinamentos de domínio e mapa completo de documentos.
 - [AGENTS.md](./AGENTS.md): sequência obrigatória de leitura atualizada para incluir os novos documentos de especificação.
 - [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md): atualizados para refletir a conclusão da Missão 002.
 
 ### Restrições Cumpridas
+
 - Missão exclusivamente de especificação: nenhum código implementado, nenhuma tela ou banco de dados criado.
 
 ## [Missão 001] — 2026-12-21
+
 ### Adicionado
+
 - **Controle de versão:** inicialização do repositório Git na branch `main` e criação de [.gitignore](./.gitignore) preventivo para ecossistema Node/Expo/SQLite.
 - **Contexto persistente e especificações mestre:**
   - [AGENTS.md](./AGENTS.md) obrigando leitura prévia dos documentos essenciais, ativação de skills e respeito às regras invioláveis.
@@ -69,6 +106,7 @@ Todas as mudanças relevantes do projeto são registradas por missão neste arqu
   - `.agents/skills/expo-mobile/SKILL.md`
 
 ### Restrições Cumpridas
+
 - Nenhuma tela desenvolvida.
 - Nenhum banco de dados SQLite implementado.
 - Nenhuma funcionalidade ou projeto Expo inicializado antecipadamente.

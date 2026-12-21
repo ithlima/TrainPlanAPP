@@ -8,6 +8,7 @@
 ---
 
 ## `FL-01` — Cadastro, Pesquisa, Edição e Arquivamento de Exercício (`MOD-01`)
+
 - **Pré-condições:** App aberto offline em qualquer estado do catálogo (vazio ou populado).
 - **Passo a passo:**
   1. Usuário acessa `Exercícios`.
@@ -30,6 +31,7 @@
 ---
 
 ## `FL-02` — Criação Completa de Modelo de Treino por Formulário (`MOD-02`)
+
 - **Pré-condições:** Usuário está na aba/tela de `Modelos de Treino` ou `Início`.
 - **Passo a passo obrigatório (12 etapas):**
   1. O usuário seleciona **"Criar treino"**.
@@ -62,6 +64,7 @@
 ---
 
 ## `FL-03` — Cadastro Inline de Novo Exercício Durante a Montagem (`MOD-01`, `MOD-02`, `MOD-04`)
+
 - **Pré-condições:** Usuário está no seletor de exercícios aberto a partir de um modelo (`FL-02`) ou de uma sessão (`FL-06`/`FL-08`).
 - **Passo a passo:**
   1. Usuário pesquisa o exercício desejado (ex.: `"Cadeira extensora"`).
@@ -80,6 +83,7 @@
 ---
 
 ## `FL-04` — Salvamento e Retomada de Rascunho de Modelo (`MOD-02`)
+
 - **Pré-condições:** Usuário iniciou `"Criar treino"` e preencheu dados parciais.
 - **Passo a passo:**
   1. Usuário toca em **"Salvar rascunho"** (ou decide sair do formulário com alterações pendentes e escolhe `"Salvar como rascunho"`).
@@ -96,6 +100,7 @@
 ---
 
 ## `FL-05` — Gestão da Biblioteca de Modelos Salvos (`MOD-03`)
+
 - **Pré-condições:** Usuário possui modelos salvos (ex.: `Treino 1 — Quadríceps`, `Treino 2 — Costas`, `Treino 3 — Peito e Tríceps`).
 - **Passo a passo:**
   1. Usuário abre `Modelos Salvos`.
@@ -115,6 +120,7 @@
 ---
 
 ## `FL-06` — Registro de Treino — Opção A: `Adicionar novo treino` (`MOD-04`)
+
 - **Pré-condições:** Usuário acessa a ação de registro de treino (a partir de `Início` ou `Calendário`).
 - **Passo a passo:**
   1. Usuário seleciona **"Adicionar novo treino"** (montar do zero).
@@ -131,6 +137,7 @@
 ---
 
 ## `FL-07` — Registro de Treino — Opção B: `Adicionar treino` a partir de Modelo (`MOD-04`)
+
 - **Pré-condições:** Existe ao menos um modelo `ACTIVE` (ex.: `Treino 1 — Quadríceps`).
 - **Passo a passo:**
   1. Usuário seleciona **"Adicionar treino"**.
@@ -151,6 +158,7 @@
 ---
 
 ## `FL-08` — Execução de Sessão com Edição Livre e Auto-Save (`MOD-05`)
+
 - **Pré-condições:** Existe uma sessão `IN_PROGRESS` iniciada por `FL-06` ou `FL-07`.
 - **Passo a passo:**
   1. Usuário visualiza lista de exercícios e séries da sessão.
@@ -170,6 +178,7 @@
 ---
 
 ## `FL-09` — Conclusão de Sessão via Check-in Atômico (`MOD-06`)
+
 - **Pré-condições:** Sessão `IN_PROGRESS` aberta (`FL-08`).
 - **Passo a passo:**
   1. Usuário toca em **"Concluir treino / Check-in"**.
@@ -191,6 +200,7 @@
 ---
 
 ## `FL-10` — Organização do Calendário (Mensal/Semanal), Programações e Descanso (`MOD-07`)
+
 - **Pré-condições:** Usuário acessa a aba `Calendário`.
 - **Passo a passo:**
   1. Usuário visualiza o **calendário mensal** por padrão (com navegação entre meses e botão "Hoje").
@@ -208,6 +218,7 @@
 ---
 
 ## `FL-11` — Consulta de Histórico por Data no Calendário (`MOD-07`)
+
 - **Pré-condições:** Existem sessões `COMPLETED` registradas em datas anteriores.
 - **Passo a passo:**
   1. Na visão mensal ou semanal, o usuário toca em uma data com indicador de treino realizado.
@@ -223,6 +234,7 @@
 ---
 
 ## `FL-12` — Análise de Evolução, Gráficos, Comparação e Progressão (`MOD-08`)
+
 - **Pré-condições:** Usuário acessa `Análise` (offline).
 - **Passo a passo:**
   1. Usuário seleciona um exercício (ex.: `Elevação pélvica`).
@@ -241,6 +253,7 @@
 ---
 
 ## `FL-13` — Exportação de Backup Completo (JSON) e Exportação Analítica (CSV) (`MOD-09`)
+
 - **Pré-condições:** Usuário acessa `Backup e Dados` (offline).
 - **Passo a passo:**
   1. Para proteção total/migração, escolhe **"Exportar Backup Completo (JSON)"**.
@@ -258,6 +271,7 @@
 ---
 
 ## `FL-14` — Importação de Backup JSON com Validação e Prevenção de Duplicações (`MOD-09`)
+
 - **Pré-condições:** Usuário possui um arquivo `.json` de backup no dispositivo e acessa `Backup e Dados`.
 - **Passo a passo:**
   1. Usuário toca em **"Importar Backup (JSON)"** e seleciona o arquivo local.

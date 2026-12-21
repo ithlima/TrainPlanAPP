@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Fornecer a experiência de calendário e consistência inspirada no GymRats, com **calendário mensal**, **calendário semanal**, **treinos programados**, **treinos realizados**, **dias de descanso** e acesso direto ao **histórico completo por data**.
 - **Escopo incluído:**
   - Visão **mensal** e visão **semanal** alternáveis, com navegação entre períodos e atalho `"Hoje"`.
@@ -24,9 +25,11 @@
   - `app/` e `src/ui/`: alternador `Mensal | Semanal`, grade acessível com indicadores visuais distintos (`Programado`, `Realizado`, `Descanso`, `Misto`), painel de dia e tela de detalhe histórico somente leitura.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-CAL-01` a `REQ-CAL-07` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 
 ## 3. Regras de Negócio
+
 - `RN-M07-01` a `RN-M07-07` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: editar/remover programações ou dias de descanso nunca apaga check-ins realizados.
@@ -40,12 +43,14 @@
   - Data vazia sem registros: exibe estado limpo com ações rápidas.
 
 ## 4. Critérios de Aceitação
+
 - `CA-M07-01` a `CA-M07-06` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxos `FL-10` e `FL-11` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Expansão de recorrência e datas civis | `YYYY-MM-DD`, semana seg–dom, ano bissexto, sobreposição descanso+realizado | `RN-M07-01..06` |
-| Serviço (integração) | `CalendarService` | Separação programado vs realizado, múltiplos treinos/dia, resumo do período | `CA-M07-01..05` |
-| Persistência / Integridade | Repositórios de calendário + leitura de sessões | Exclusão de recorrência futura preserva check-ins passados | `RN-M07-06..07` |
-| Interface (RNTL) | Telas Mensal, Semanal e Detalhe do Dia | Alternância de visão, programação de modelo, abertura de histórico por data | `CA-M07-01`, `CA-M07-04`, `CA-M07-06` |
+
+| Tipo                       | Escopo Planejado                                | O que valida                                                                | Critério / Regra                      |
+| :------------------------- | :---------------------------------------------- | :-------------------------------------------------------------------------- | :------------------------------------ |
+| Domínio (unitário)         | Expansão de recorrência e datas civis           | `YYYY-MM-DD`, semana seg–dom, ano bissexto, sobreposição descanso+realizado | `RN-M07-01..06`                       |
+| Serviço (integração)       | `CalendarService`                               | Separação programado vs realizado, múltiplos treinos/dia, resumo do período | `CA-M07-01..05`                       |
+| Persistência / Integridade | Repositórios de calendário + leitura de sessões | Exclusão de recorrência futura preserva check-ins passados                  | `RN-M07-06..07`                       |
+| Interface (RNTL)           | Telas Mensal, Semanal e Detalhe do Dia          | Alternância de visão, programação de modelo, abertura de histórico por data | `CA-M07-01`, `CA-M07-04`, `CA-M07-06` |

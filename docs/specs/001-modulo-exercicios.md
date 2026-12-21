@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Permitir que o usuário gerencie seu catálogo pessoal e aberto de exercícios de musculação, com suporte a nome, grupo muscular, equipamento, modalidade de carga, unidade padrão, edição, arquivamento/reativação, pesquisa e seleção (inclusive cadastro inline) durante a montagem de treinos.
 - **Escopo incluído:**
   - Cadastro livre de exercícios (não exigir apenas lista pré-cadastrada).
@@ -23,10 +24,12 @@
   - `app/` e `src/ui/`: tela de catálogo com pesquisa/filtros, formulário de criação/edição e modal reutilizável de seleção + criação inline.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-EX-01` a `REQ-EX-09` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 - Requisitos não-funcionais: `RNF-01` (custo zero), `RNF-02` (100% offline), `RNF-03` (integridade), `RNF-04` (camadas e TS strict), `RNF-05` (mobile), `RNF-06` (privacidade), `RNF-07` (acessibilidade), `RNF-08` (performance local).
 
 ## 3. Regras de Negócio
+
 - `RN-M01-01` a `RN-M01-07` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: editar ou arquivar um exercício no catálogo **nunca** altera o nome/metadados congelados em sessões `COMPLETED`.
@@ -41,13 +44,15 @@
   - Cancelar criação inline: não cria registro fantasma e preserva formulário de origem.
 
 ## 4. Critérios de Aceitação
+
 - `CA-M01-01` a `CA-M01-08` (detalhados em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxos `FL-01` e `FL-03` (em [USER_FLOWS.md](../USER_FLOWS.md)).
   - Destaque: **Dado** um exercício vinculado a histórico, **Quando** é editado ou arquivado, **Então** sessões antigas preservam integralmente o snapshot original.
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | `Exercise` / normalização e validações | Nome vazio, acentos/caixa, modalidades de carga e unidade | `RN-M01-01..04`, `ERR-VAL-002` |
-| Serviço (integração) | `ExerciseService` | Criação, edição, duplicidade ativa, conflito ao reativar | `RN-M01-05..07`, `ERR-DOM-001..002` |
-| Persistência / Integridade | `SqliteExerciseRepository` | Pesquisa sem acento, arquivamento lógico sem quebra de histórico | `CA-M01-03..05` |
-| Interface (RNTL) | Telas de Exercícios e Seletor Inline | Fluxo de cadastro, filtros e cadastro inline sem perder formulário | `CA-M01-01`, `CA-M01-06` |
+
+| Tipo                       | Escopo Planejado                       | O que valida                                                       | Critério / Regra                    |
+| :------------------------- | :------------------------------------- | :----------------------------------------------------------------- | :---------------------------------- |
+| Domínio (unitário)         | `Exercise` / normalização e validações | Nome vazio, acentos/caixa, modalidades de carga e unidade          | `RN-M01-01..04`, `ERR-VAL-002`      |
+| Serviço (integração)       | `ExerciseService`                      | Criação, edição, duplicidade ativa, conflito ao reativar           | `RN-M01-05..07`, `ERR-DOM-001..002` |
+| Persistência / Integridade | `SqliteExerciseRepository`             | Pesquisa sem acento, arquivamento lógico sem quebra de histórico   | `CA-M01-03..05`                     |
+| Interface (RNTL)           | Telas de Exercícios e Seletor Inline   | Fluxo de cadastro, filtros e cadastro inline sem perder formulário | `CA-M01-01`, `CA-M01-06`            |

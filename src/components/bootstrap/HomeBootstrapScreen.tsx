@@ -1,0 +1,95 @@
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { colors, radii, spacing, typography } from '@/theme';
+
+import { BrandMarkSvg } from '../BrandMarkSvg';
+
+const CHECK_BADGES = [
+  'Modo 100% Offline',
+  'TypeScript Strict',
+  'Harness Engineering Ativo',
+] as const;
+
+export function HomeBootstrapScreen() {
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <BrandMarkSvg size={80} />
+
+        <Text accessibilityRole="header" style={styles.title}>
+          AcadMarjor
+        </Text>
+        <Text style={styles.subtitle}>Diário pessoal de musculação</Text>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Base inicial verificada</Text>
+          <View style={styles.badges}>
+            {CHECK_BADGES.map((label) => (
+              <View key={label} style={styles.badge}>
+                <Text style={styles.badgeText}>{label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
+  },
+  title: {
+    color: colors.textPrimary,
+    fontSize: typography.titleSize,
+    fontWeight: '700',
+    marginTop: spacing.xs,
+  },
+  subtitle: {
+    color: colors.textSecondary,
+    fontSize: typography.bodySize,
+    textAlign: 'center',
+  },
+  card: {
+    width: '100%',
+    maxWidth: 360,
+    marginTop: spacing.sm,
+    backgroundColor: colors.surface,
+    borderColor: colors.surfaceBorder,
+    borderWidth: 1,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  cardTitle: {
+    color: colors.textPrimary,
+    fontSize: typography.bodySize,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  badges: {
+    gap: spacing.sm,
+  },
+  badge: {
+    backgroundColor: colors.successSurface,
+    borderRadius: radii.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    alignItems: 'center',
+  },
+  badgeText: {
+    color: colors.success,
+    fontSize: typography.captionSize,
+    fontWeight: '600',
+  },
+});

@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Disponibilizar a biblioteca de modelos de treino salvos pelo usuário (exemplos de organização: `Treino 1 — Quadríceps`, `Treino 2 — Costas`, `Treino 3 — Peito e Tríceps`), permitindo consultar, pesquisar, editar, duplicar, arquivar, reutilizar e visualizar os últimos resultados executados.
 - **Escopo incluído:**
   - Segmentação clara entre `Ativos`, `Rascunhos` e `Arquivados`.
@@ -22,9 +23,11 @@
   - `app/` e `src/ui/`: tela de biblioteca com abas/filtros, busca, card com contagem de exercícios/séries/último check-in e tela de detalhe separando `Planejado` vs. `Último Executado`.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-MS-01` a `REQ-MS-08` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 
 ## 3. Regras de Negócio
+
 - `RN-M03-01` a `RN-M03-05` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: nenhuma operação da biblioteca altera sessões `COMPLETED`.
@@ -37,12 +40,14 @@
   - Pesquisa sem resultados: exibe estado vazio claro com opção de limpar filtro ou criar novo treino.
 
 ## 4. Critérios de Aceitação
+
 - `CA-M03-01` a `CA-M03-06` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxo `FL-05` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Duplicação e classificação de status | Novos UUIDs, sufixo `(cópia)`, zero herança de referência | `RN-M03-01..03` |
-| Serviço (integração) | `TemplateLibraryService` | Edição isolada do histórico, arquivamento, filtro por exercício | `CA-M03-01..05` |
-| Persistência / Integridade | Repositórios de modelo e referência | Leitura consistente de `Planejado` vs `Último Executado` | `RN-GLB-02..03` |
-| Interface (RNTL) | Biblioteca e Detalhe de Modelo | Pesquisa, exibição de últimos resultados e ações de card | `CA-M03-01`, `CA-M03-02`, `CA-M03-06` |
+
+| Tipo                       | Escopo Planejado                     | O que valida                                                    | Critério / Regra                      |
+| :------------------------- | :----------------------------------- | :-------------------------------------------------------------- | :------------------------------------ |
+| Domínio (unitário)         | Duplicação e classificação de status | Novos UUIDs, sufixo `(cópia)`, zero herança de referência       | `RN-M03-01..03`                       |
+| Serviço (integração)       | `TemplateLibraryService`             | Edição isolada do histórico, arquivamento, filtro por exercício | `CA-M03-01..05`                       |
+| Persistência / Integridade | Repositórios de modelo e referência  | Leitura consistente de `Planejado` vs `Último Executado`        | `RN-GLB-02..03`                       |
+| Interface (RNTL)           | Biblioteca e Detalhe de Modelo       | Pesquisa, exibição de últimos resultados e ações de card        | `CA-M03-01`, `CA-M03-02`, `CA-M03-06` |

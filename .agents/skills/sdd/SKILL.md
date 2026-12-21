@@ -7,7 +7,9 @@ description: >-
 # Skill: Spec-Driven Development (SDD) — AcadMarjor
 
 ## Quando Usar
+
 Ative esta skill antes de:
+
 - Iniciar qualquer funcionalidade mapeada em `docs/PRODUCT_SPEC.md` (`RF-01` a `RF-18`).
 - Modificar regras de negócio, invariantes de dados ou contratos entre camadas.
 - Criar ou atualizar documentos em `docs/specs/`.
@@ -49,6 +51,7 @@ Ative esta skill antes de:
 - **ADRs Relacionados:** ADR-0001, ADR-0003, ADR-0004
 
 ## 1. Especificação
+
 - **Objetivo:** ...
 - **Escopo incluído:** ...
 - **Fora de escopo:** ...
@@ -59,9 +62,11 @@ Ative esta skill antes de:
   - `app/` e `src/ui/`: rotas, componentes, estados e acessibilidade.
 
 ## 2. Requisitos
+
 - Liste os requisitos funcionais (`RF-*`) e não-funcionais (`RNF-*`) cobertos.
 
 ## 3. Regras de Negócio
+
 - `RN-XX`: ...
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: ...
@@ -71,14 +76,16 @@ Ative esta skill antes de:
 - **Casos de borda:** (ex.: lista vazia, carga zero/decimal, falha no meio da transação, exclusão de modelo referenciado).
 
 ## 4. Critérios de Aceitação
+
 - **CA-01:** Dado ..., quando ..., então ...
 - **CA-02:** Dado ..., quando ..., então ...
 
 ## 5. Testes
-| Tipo | Arquivo / Escopo Planejado | O que valida | Critério/Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | `...` | ... | RN-XX |
-| Serviço (integração) | `...` | ... | CA-01 |
-| Persistência / Integridade | `...` | ... | Invariantes |
-| Interface (RNTL) | `...` | ... | CA-02 |
+
+| Tipo                       | Arquivo / Escopo Planejado | O que valida | Critério/Regra |
+| :------------------------- | :------------------------- | :----------- | :------------- |
+| Domínio (unitário)         | `...`                      | ...          | RN-XX          |
+| Serviço (integração)       | `...`                      | ...          | CA-01          |
+| Persistência / Integridade | `...`                      | ...          | Invariantes    |
+| Interface (RNTL)           | `...`                      | ...          | CA-02          |
 ```

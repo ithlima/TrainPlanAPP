@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Entregar análises determinísticas e gráficos vetoriais 100% locais e offline (`react-native-svg`) para acompanhar **evolução por exercício**, **evolução de cargas**, **repetições**, **volume**, **comparação entre sessões** e **estimativa de progressão**.
 - **Escopo incluído:**
   - Filtro por exercício e janela temporal (`30d`, `90d`, `6m`, `1a`, `Tudo`).
@@ -22,9 +23,11 @@
   - `app/` e `src/ui/`: tela de análise com seletor de exercício/período, componentes SVG declarativos (`react-native-svg`), painel de comparação entre sessões, cartões de PRs/tendência e estados vazios explicativos.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-ANA-01` a `REQ-ANA-07` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 
 ## 3. Regras de Negócio
+
 - `RN-M08-01` a `RN-M08-05` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: análise é estritamente somente leitura sobre dados históricos.
@@ -39,12 +42,14 @@
   - Unidades mistas `kg` e `lb` (`ERR-DOM-010`): não somar diretamente; exigir seleção ou conversão explícita.
 
 ## 4. Critérios de Aceitação
+
 - `CA-M08-01` a `CA-M08-06` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxo `FL-12` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Funções puras de análise | Volume, deltas, divisão por zero, Epley (`1..12` vs `>12`), tendência, PRs, peso corporal | `RN-M08-01..05`, `ERR-DOM-009` |
-| Serviço (integração) | `AnalyticsService` | Exclusão de `IN_PROGRESS`, filtro de período, detecção de unidades mistas | `CA-M08-01`, `CA-M08-05`, `ERR-DOM-010` |
-| Persistência / Integridade | Queries analíticas | Ordenação cronológica correta e uso exclusivo de `COMPLETED` | `RN-GLB-03` |
-| Interface (RNTL) | Tela de Análise e Gráficos SVG | Renderização com 0, 1 e N sessões, troca de comparação entre sessões | `CA-M08-01..04`, `CA-M08-06` |
+
+| Tipo                       | Escopo Planejado               | O que valida                                                                              | Critério / Regra                        |
+| :------------------------- | :----------------------------- | :---------------------------------------------------------------------------------------- | :-------------------------------------- |
+| Domínio (unitário)         | Funções puras de análise       | Volume, deltas, divisão por zero, Epley (`1..12` vs `>12`), tendência, PRs, peso corporal | `RN-M08-01..05`, `ERR-DOM-009`          |
+| Serviço (integração)       | `AnalyticsService`             | Exclusão de `IN_PROGRESS`, filtro de período, detecção de unidades mistas                 | `CA-M08-01`, `CA-M08-05`, `ERR-DOM-010` |
+| Persistência / Integridade | Queries analíticas             | Ordenação cronológica correta e uso exclusivo de `COMPLETED`                              | `RN-GLB-03`                             |
+| Interface (RNTL)           | Tela de Análise e Gráficos SVG | Renderização com 0, 1 e N sessões, troca de comparação entre sessões                      | `CA-M08-01..04`, `CA-M08-06`            |

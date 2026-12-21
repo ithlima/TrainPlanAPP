@@ -7,7 +7,9 @@ description: >-
 # Skill: Harness Engineering — AcadMarjor
 
 ## Quando Usar
+
 Ative esta skill para:
+
 - Validar qualquer entrega antes de encerrar uma missão.
 - Configurar os scripts de verificação quando o projeto Expo for inicializado (Missões futuras).
 - Diagnosticar falhas de qualidade, tipagem, integridade SQLite ou compatibilidade mobile.
@@ -16,34 +18,43 @@ Ative esta skill para:
 
 Toda implementação deve passar integralmente pelos seis portões abaixo:
 
+### Comando Mestre
+
+- `npm run validate`: executa `format:check` → `lint` → `typecheck` → `test:ci` → `doctor`.
+- Comandos individuais: `npm run format`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:ci`, `npm run test:unit`, `npm run test:integration`, `npm run doctor`.
+
 ### 1. Formatação
+
 - **Objetivo:** estilo consistente em todo o repositório.
-- **Verificação (quando configurado):** `npm run format:check` (Prettier).
+- **Verificação:** `npm run format:check` (Prettier).
 - **Regra:** não misturar formatação não relacionada com a missão atual.
 
 ### 2. Lint e Fronteiras de Camadas
+
 - **Objetivo:** prevenir bugs, código morto e violações arquiteturais.
-- **Verificação (quando configurado):** `npm run lint` (ESLint).
+- **Verificação:** `npm run lint` (ESLint v9 Flat Config com `eslint-config-expo/flat`).
 - **Regras obrigatórias de fronteira:**
-  - `src/domain/` **não** importa `react`, `react-native`, `expo`, `expo-sqlite`, `src/ui/` ou `src/persistence/`.
-  - `app/` e `src/ui/` **não** importam `expo-sqlite` nem implementações de `src/persistence/`.
-  - `src/services/` **não** importa componentes visuais de `app/` ou `src/ui/`.
+  - `src/**/*.{ts,tsx}` (exceto `src/database/`): proibido importar `expo-sqlite`.
+  - `src/domain/` e `src/utils/`: **não** importam `react`, `react-native`, `expo`, `expo-router`, `expo-sqlite` ou `react-native-svg`.
+  - `src/app/`, `src/components/` e `src/hooks/`: **não** importam `src/database` nem `src/repositories` diretamente.
   - Proibição de `any`, `@ts-ignore` e supressões injustificadas.
 
 ### 3. Tipagem Estrita
+
 - **Objetivo:** segurança estática total em TypeScript.
-- **Verificação (quando configurado):** `npm run typecheck` (`tsc --noEmit` com `strict: true`).
+- **Verificação:** `npm run typecheck` (`tsc --noEmit` com `strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`).
 - **Regra:** zero erros de tipo; sem casts inseguros para mascarar contratos quebrados.
 
 ### 4. Testes Automatizados
+
 - **Objetivo:** validar regras de negócio, fluxos de serviço e interface.
-- **Verificação (quando configurado):** `npm test` (Jest + React Native Testing Library).
+- **Verificação:** `npm run test:unit`, `npm run test:integration` e `npm run test:ci` (Jest 30 + `jest-expo` + React Native Testing Library v14).
 - **Cobertura esperada:**
-  - Testes unitários puros para entidades, validações e cálculos de análise em `src/domain/`.
-  - Testes de casos de uso em `src/services/`.
-  - Testes de componentes/formulários/fluxos críticos em `src/ui/` com RNTL.
+  - Testes unitários puros em `tests/unit/` para domínio, utilitários e serviços.
+  - Testes de integração/UI em `tests/integration/` com RNTL.
 
 ### 5. Integridade dos Dados
+
 - **Objetivo:** comprovar tecnicamente as invariantes de `ADR-0004`.
 - **Verificação obrigatória em suíte automatizada de persistência/serviços:**
   - `PRAGMA foreign_keys = ON` ativo na conexão SQLite.
@@ -55,6 +66,7 @@ Toda implementação deve passar integralmente pelos seis portões abaixo:
   - **Backup seguro:** importação de arquivo inválido/corrompido falha sem alterar os dados existentes; ciclo export -> import preserva todos os registros.
 
 ### 6. Compatibilidade Mobile
+
 - **Objetivo:** garantir execução confiável em iOS e Android no Expo SDK 58.
 - **Verificações (quando o app existir):**
   - `npx expo install --check` (dependências alinhadas ao SDK 58 estável).
@@ -64,7 +76,9 @@ Toda implementação deve passar integralmente pelos seis portões abaixo:
   - Compatibilidade com motor **Hermes** e `react-native-svg`.
 
 ## Harness Documental (Missões sem Código)
+
 Em missões exclusivamente documentais (como a Missão 001), valide:
+
 - Existência e não-vacuidade de todos os arquivos exigidos.
 - Regras em `AGENTS.md` e `.agents/rules/*.md` abaixo de 24.000 bytes.
 - Frontmatter YAML válido (`name` e `description`) em todas as `SKILL.md`.
@@ -72,6 +86,7 @@ Em missões exclusivamente documentais (como a Missão 001), valide:
 - Estado limpo e rastreável no Git (`git status`).
 
 ## Protocolo em Caso de Falha
+
 1. Leia a mensagem completa do erro e corrija a causa raiz.
 2. Nunca desabilite regras de lint, testes, foreign keys ou strict mode para contornar falhas.
 3. Reexecute o portão que falhou e reporte exatamente o que foi verificado e o resultado obtido.

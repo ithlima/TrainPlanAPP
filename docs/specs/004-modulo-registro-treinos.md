@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Oferecer as duas entradas obrigatórias para iniciar o registro de uma sessão de treino — **Opção A: `Adicionar novo treino`** (montar do zero sem modelo) e **Opção B: `Adicionar treino`** (selecionar modelo salvo já pré-preenchido) — com proteção contra colisão com sessão já em andamento.
 - **Escopo incluído:**
   - **Opção A — `Adicionar novo treino`:** inicia sessão `IN_PROGRESS` com `sourceTemplateId = null`, título opcional/padrão com data e lista vazia pronta para receber exercícios.
@@ -22,9 +23,11 @@
   - `app/` e `src/ui/`: ações claras `Adicionar novo treino` e `Adicionar treino`, seletor de modelos ativos, ajuste opcional de data e modal de conflito de sessão em andamento (`ERR-DOM-003`).
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-RT-01` a `REQ-RT-05` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 
 ## 3. Regras de Negócio
+
 - `RN-M04-01` a `RN-M04-04` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: iniciar nova sessão nunca altera sessões `COMPLETED`.
@@ -38,12 +41,14 @@
   - Data retroativa definida pelo usuário (`YYYY-MM-DD`).
 
 ## 4. Critérios de Aceitação
+
 - `CA-M04-01` a `CA-M04-05` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxos `FL-06` e `FL-07` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Builder de snapshot de sessão | Precedência `LATEST_REFERENCE` > `TEMPLATE`, `isCompleted = false` | `RN-M04-01..02` |
-| Serviço (integração) | `StartSessionService` | Sessão do zero vs. por modelo, conflito de sessão em andamento | `CA-M04-01..04`, `ERR-DOM-003` |
-| Persistência / Integridade | `SqliteWorkoutSessionRepository` | Snapshot isolado, `sessionDate` local `YYYY-MM-DD` | `RN-M04-04`, `CA-M04-05` |
-| Interface (RNTL) | Tela de Registro de Treinos | Opções `Adicionar novo treino` e `Adicionar treino`, diálogo de conflito | `CA-M04-01..04` |
+
+| Tipo                       | Escopo Planejado                 | O que valida                                                             | Critério / Regra               |
+| :------------------------- | :------------------------------- | :----------------------------------------------------------------------- | :----------------------------- |
+| Domínio (unitário)         | Builder de snapshot de sessão    | Precedência `LATEST_REFERENCE` > `TEMPLATE`, `isCompleted = false`       | `RN-M04-01..02`                |
+| Serviço (integração)       | `StartSessionService`            | Sessão do zero vs. por modelo, conflito de sessão em andamento           | `CA-M04-01..04`, `ERR-DOM-003` |
+| Persistência / Integridade | `SqliteWorkoutSessionRepository` | Snapshot isolado, `sessionDate` local `YYYY-MM-DD`                       | `RN-M04-04`, `CA-M04-05`       |
+| Interface (RNTL)           | Tela de Registro de Treinos      | Opções `Adicionar novo treino` e `Adicionar treino`, diálogo de conflito | `CA-M04-01..04`                |

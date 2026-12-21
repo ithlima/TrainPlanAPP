@@ -6,6 +6,7 @@
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
 ## 1. Especificação
+
 - **Objetivo:** Permitir que o usuário monte modelos reutilizáveis de treino por meio de formulário estruturado em 12 passos, com exercícios e séries totalmente configuráveis, preservando ordem e permitindo rascunho seguro antes da validação final.
 - **Fluxo obrigatório de 12 passos:**
   1. Selecionar **"Criar treino"**.
@@ -35,10 +36,12 @@
   - `app/` e `src/ui/`: formulário principal (`Criar treino`), lista ordenável numerada, tela/painel de configuração de séries por exercício, feedback de erros campo a campo e ação `"Salvar rascunho"` / `"Salvar treino"`.
 
 ## 2. Requisitos
+
 - Cobertura integral de `REQ-CM-01` a `REQ-CM-12` (ver [REQUIREMENTS.md](../REQUIREMENTS.md)).
 - Atende às regras do formulário: título obrigatório, `>= 1` exercício, `>= 1` série por exercício, repetições inteiras positivas, cargas decimais não negativas, unidade identificável, quantidades distintas permitidas, ordem preservada, rascunho sem perda de dados e validação pré-salvamento.
 
 ## 3. Regras de Negócio
+
 - `RN-M02-01` a `RN-M02-09` (ver [BUSINESS_RULES.md](../BUSINESS_RULES.md)).
 - **Invariantes verificadas:**
   - Imutabilidade do histórico: salvar ou editar um modelo não toca em tabelas de histórico/sessão.
@@ -54,12 +57,14 @@
   - Falha SQLite ao salvar (`ERR-INT-001`): rollback integral e preservação dos dados no formulário.
 
 ## 4. Critérios de Aceitação
+
 - `CA-M02-01` a `CA-M02-08` (em [ACCEPTANCE_CRITERIA.md](../ACCEPTANCE_CRITERIA.md)) e fluxos `FL-02`, `FL-03` e `FL-04` (em [USER_FLOWS.md](../USER_FLOWS.md)).
 
 ## 5. Testes
-| Tipo | Escopo Planejado | O que valida | Critério / Regra |
-| :--- | :--- | :--- | :--- |
-| Domínio (unitário) | Validadores de `WorkoutTemplate` | Título, mínimo de exercícios/séries, reps inteiras, cargas decimais/zero, renumeração | `RN-M02-01..07`, `ERR-VAL-001..005` |
-| Serviço (integração) | `TemplateBuilderService` | Salvar exemplo canônico `Treino 1 — Quadríceps`, salvar `DRAFT` e promover a `ACTIVE` | `CA-M02-01`, `CA-M02-04` |
-| Persistência / Integridade | `SqliteWorkoutTemplateRepository` | Transação atômica, ordem persistida de exercícios/séries e rollback em falha | `RN-GLB-06`, `ERR-INT-001` |
-| Interface (RNTL) | Formulário de 12 passos e tela de séries | Navegação lista <-> detalhe do exercício, reordenação, validação sem perda de dados | `CA-M02-02..08` |
+
+| Tipo                       | Escopo Planejado                         | O que valida                                                                          | Critério / Regra                    |
+| :------------------------- | :--------------------------------------- | :------------------------------------------------------------------------------------ | :---------------------------------- |
+| Domínio (unitário)         | Validadores de `WorkoutTemplate`         | Título, mínimo de exercícios/séries, reps inteiras, cargas decimais/zero, renumeração | `RN-M02-01..07`, `ERR-VAL-001..005` |
+| Serviço (integração)       | `TemplateBuilderService`                 | Salvar exemplo canônico `Treino 1 — Quadríceps`, salvar `DRAFT` e promover a `ACTIVE` | `CA-M02-01`, `CA-M02-04`            |
+| Persistência / Integridade | `SqliteWorkoutTemplateRepository`        | Transação atômica, ordem persistida de exercícios/séries e rollback em falha          | `RN-GLB-06`, `ERR-INT-001`          |
+| Interface (RNTL)           | Formulário de 12 passos e tela de séries | Navegação lista <-> detalhe do exercício, reordenação, validação sem perda de dados   | `CA-M02-02..08`                     |

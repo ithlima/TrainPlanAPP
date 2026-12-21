@@ -4,6 +4,8 @@ node_modules/
 # Expo / React Native
 .expo/
 .expo-shared/
+.expo-verify-dist/
+expo-env.d.ts
 dist/
 web-build/
 android/

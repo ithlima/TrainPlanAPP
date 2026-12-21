@@ -361,15 +361,16 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_calendar_day_overrides_single_rest
 ## 4. Integridade Referencial e Estratégia de Exclusões Lógicas
 
 ### 4.1 Por que `ON DELETE RESTRICT` em todas as FKs?
+
 - Impede que qualquer remoção acidental apague em cascata sessões antigas, snapshots ou referências.
 - Qualquer tentativa de apagar fisicamente um `Exercise`, `WorkoutTemplate` ou `WorkoutTemplateSet` referenciado é bloqueada pelo próprio SQLite.
 
 ### 4.2 Diferença entre Arquivamento (`status = 'ARCHIVED'`) e Exclusão Lógica (`deleted_at`)
 
-| Conceito | Quando Usar | Efeito nas Consultas | Efeito no Histórico |
-| :--- | :--- | :--- | :--- |
-| **Arquivamento** (`status = 'ARCHIVED'`, `archived_at` preenchido) | Usuário arquiva exercício ou modelo para não usar mais no dia a dia. | Oculto dos seletores padrão; visível no filtro `Arquivados`; pode ser reativado. | Sessões passadas e referências permanecem 100% intactas. |
-| **Exclusão Lógica** (`deleted_at` ISO-8601 UTC preenchido) | Remoção estrutural confirmada de item de modelo (`WorkoutTemplateExercise`/`Set`), descarte de `DRAFT`, remoção de agendamento ou exclusão lógica excepcional de sessão. | Ignorado por todas as queries de negócio (`WHERE deleted_at IS NULL`). | FKs históricas continuam válidas; no caso de exclusão lógica de sessão `COMPLETED`, dispara recálculo determinístico de `template_set_latest_references`. |
+| Conceito                                                           | Quando Usar                                                                                                                                                              | Efeito nas Consultas                                                             | Efeito no Histórico                                                                                                                                       |
+| :----------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Arquivamento** (`status = 'ARCHIVED'`, `archived_at` preenchido) | Usuário arquiva exercício ou modelo para não usar mais no dia a dia.                                                                                                     | Oculto dos seletores padrão; visível no filtro `Arquivados`; pode ser reativado. | Sessões passadas e referências permanecem 100% intactas.                                                                                                  |
+| **Exclusão Lógica** (`deleted_at` ISO-8601 UTC preenchido)         | Remoção estrutural confirmada de item de modelo (`WorkoutTemplateExercise`/`Set`), descarte de `DRAFT`, remoção de agendamento ou exclusão lógica excepcional de sessão. | Ignorado por todas as queries de negócio (`WHERE deleted_at IS NULL`).           | FKs históricas continuam válidas; no caso de exclusão lógica de sessão `COMPLETED`, dispara recálculo determinístico de `template_set_latest_references`. |
 
 > **Regra para índices de ordem:** ao reordenar itens dentro de uma mesma transação SQLite com índices `UNIQUE` em `(parent_id, order)`, a atualização deve usar o padrão **shift temporário** (ex.: mover ordens para valores negativos ou `+1000000` antes de gravar `1..N`, ou desativar temporariamente apenas o índice se necessário — preferindo sempre shift positivo para evitar violações temporárias em SQLite).
 

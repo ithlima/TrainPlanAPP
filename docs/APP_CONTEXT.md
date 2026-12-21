@@ -10,6 +10,7 @@
 O **AcadMarjor** é um aplicativo multiplataforma (iOS e Android) que funciona como um **diário pessoal de musculação**, inspirado na experiência de **calendário, atividades e check-ins do GymRats**, mas com foco principal no **registro detalhado série a série** e na **análise da evolução dos exercícios ao longo do tempo**.
 
 ### Princípio Central de Produto
+
 - O **AcadMarjor NÃO é um criador automático de fichas**.
 - O aplicativo não prescreve treinos, não usa IA para gerar planilhas e não substitui a decisão do usuário.
 - O **usuário** é o único responsável por cadastrar exercícios, montar seus modelos de treino, organizá-los no calendário e registrar suas execuções.
@@ -28,16 +29,17 @@ O **AcadMarjor** é um aplicativo multiplataforma (iOS e Android) que funciona c
 
 Estes seis conceitos definem o vocabulário oficial do domínio, da documentação, do código e dos testes:
 
-| Conceito | Definição Oficial | Regras Essenciais |
-| :--- | :--- | :--- |
-| **Exercício** | Movimento individual de musculação cadastrado no aplicativo. | Pode ser reutilizado em múltiplos modelos e sessões. Seu vínculo histórico nunca é perdido mesmo que o catálogo mude. |
-| **Modelo de Treino** | Ficha reutilizável criada pelo usuário, contendo título, lista ordenada de exercícios e configuração individual de séries, repetições e cargas. | Representa uma **intenção/planejamento**. Não armazena resultados históricos concluídos. Alterá-lo nunca altera sessões antigas. |
-| **Sessão** | Execução concreta de um treino em uma data específica. | Pode ser iniciada a partir de um **Modelo de Treino** ou **do zero**. Durante a execução, permite alterar livremente cargas, repetições e séries sem afetar o histórico passado nem o modelo original até o check-in. |
-| **Histórico** | Conjunto de todas as sessões concluídas e resultados efetivamente executados, preservados ao longo do tempo. | É **imutável** (append-only por natureza). Nenhum registro histórico pode ser sobrescrito por edições de modelo ou novas sessões. |
-| **Referência Mais Recente** | Últimos resultados efetivamente executados de cada série de um modelo. | Usada exclusivamente para **pré-preencher automaticamente** a próxima utilização daquele modelo. Atualiza-se apenas no **Check-in** de uma sessão vinculada ao modelo. |
-| **Check-in** | Ato formal de conclusão de uma sessão de treino. | Operação **atômica** que consolida a sessão no Histórico, registra a atividade no Calendário e, se houver modelo vinculado, atualiza a Referência Mais Recente desse modelo. |
+| Conceito                    | Definição Oficial                                                                                                                               | Regras Essenciais                                                                                                                                                                                                     |
+| :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Exercício**               | Movimento individual de musculação cadastrado no aplicativo.                                                                                    | Pode ser reutilizado em múltiplos modelos e sessões. Seu vínculo histórico nunca é perdido mesmo que o catálogo mude.                                                                                                 |
+| **Modelo de Treino**        | Ficha reutilizável criada pelo usuário, contendo título, lista ordenada de exercícios e configuração individual de séries, repetições e cargas. | Representa uma **intenção/planejamento**. Não armazena resultados históricos concluídos. Alterá-lo nunca altera sessões antigas.                                                                                      |
+| **Sessão**                  | Execução concreta de um treino em uma data específica.                                                                                          | Pode ser iniciada a partir de um **Modelo de Treino** ou **do zero**. Durante a execução, permite alterar livremente cargas, repetições e séries sem afetar o histórico passado nem o modelo original até o check-in. |
+| **Histórico**               | Conjunto de todas as sessões concluídas e resultados efetivamente executados, preservados ao longo do tempo.                                    | É **imutável** (append-only por natureza). Nenhum registro histórico pode ser sobrescrito por edições de modelo ou novas sessões.                                                                                     |
+| **Referência Mais Recente** | Últimos resultados efetivamente executados de cada série de um modelo.                                                                          | Usada exclusivamente para **pré-preencher automaticamente** a próxima utilização daquele modelo. Atualiza-se apenas no **Check-in** de uma sessão vinculada ao modelo.                                                |
+| **Check-in**                | Ato formal de conclusão de uma sessão de treino.                                                                                                | Operação **atômica** que consolida a sessão no Histórico, registra a atividade no Calendário e, se houver modelo vinculado, atualiza a Referência Mais Recente desse modelo.                                          |
 
 ### Conceitos Complementares
+
 - **Calendário de Treinos**: visão temporal (inspirada no GymRats) que permite organizar modelos nos dias desejados e visualizar dias com check-ins realizados.
 - **Análise de Desempenho**: cálculos determinísticos e locais (sem IA paga e sem rede) sobre o Histórico, como progressão de carga, volume total, recordes pessoais (PRs), frequência e consistência.
 - **Backup Local**: arquivo estruturado e versionado contendo o estado completo do diário para exportação e importação com validação de integridade.
@@ -48,16 +50,16 @@ Estes seis conceitos definem o vocabulário oficial do domínio, da documentaç�
 
 Versão estável do Expo SDK oficialmente verificada em **21/12/2026**: **Expo SDK 58** (`expo@^58.0.0`, SDK 59 ainda em beta público).
 
-| Camada / Necessidade | Tecnologia Oficial | Observações |
-| :--- | :--- | :--- |
-| Framework Mobile | **React Native** (`0.88` via Expo SDK 58) | Multiplataforma iOS e Android. |
-| Linguagem | **TypeScript** (`strict: true`) | Tipagem estrita obrigatória; uso de `any` proibido. |
-| Plataforma | **Expo SDK 58 estável** (`expo@^58.0.0`, React `19.3.0`, Node `>=22.13.x`) | Caso a especificação seja revisada no futuro, revalidar a versão estável oficial antes de atualizar. |
-| Roteamento | **Expo Router** | Navegação declarativa baseada em arquivos em `app/`. |
-| Persistência Local | **SQLite** via `expo-sqlite` | Banco relacional embarcado, transações ACID e migrações versionadas. |
-| Gráficos | **React Native SVG** (`react-native-svg`) | Renderização vetorial nativa 100% offline e gratuita. |
-| Testes Automatizados | **Jest** + **React Native Testing Library** | Testes unitários, de domínio, serviços, repositórios/integridade e interface. |
-| Versionamento | **Git** | Commits organizados por missão na branch `main`. |
+| Camada / Necessidade | Tecnologia Oficial                                                         | Observações                                                                                          |
+| :------------------- | :------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| Framework Mobile     | **React Native** (`0.88` via Expo SDK 58)                                  | Multiplataforma iOS e Android.                                                                       |
+| Linguagem            | **TypeScript** (`strict: true`)                                            | Tipagem estrita obrigatória; uso de `any` proibido.                                                  |
+| Plataforma           | **Expo SDK 58 estável** (`expo@^58.0.0`, React `19.3.0`, Node `>=22.13.x`) | Caso a especificação seja revisada no futuro, revalidar a versão estável oficial antes de atualizar. |
+| Roteamento           | **Expo Router**                                                            | Navegação declarativa baseada em arquivos em `src/app/`.                                             |
+| Persistência Local   | **SQLite** via `expo-sqlite`                                               | Banco relacional embarcado, transações ACID e migrações versionadas.                                 |
+| Gráficos             | **React Native SVG** (`react-native-svg`)                                  | Renderização vetorial nativa 100% offline e gratuita.                                                |
+| Testes Automatizados | **Jest** + **React Native Testing Library**                                | Testes unitários, de domínio, serviços, repositórios/integridade e interface.                        |
+| Versionamento        | **Git**                                                                    | Commits organizados por missão na branch `main`.                                                     |
 
 ---
 
@@ -75,15 +77,21 @@ O projeto adota **arquitetura modular orientada a funcionalidades (`src/features
 
 Um Composition Root único (`src/bootstrap/`) conecta `Database` → `Repositories` → `Application Services` → `Presentation`. Detalhes completos em [ARCHITECTURE.md](./ARCHITECTURE.md) e [DIAGRAMS.md](./DIAGRAMS.md).
 
+### Base Física Inicializada (Missão 005)
+
+Na Missão 005 a base Expo SDK 58 foi inicializada em `src/` com os diretórios: `src/app/`, `src/components/`, `src/features/`, `src/domain/`, `src/database/`, `src/repositories/`, `src/services/`, `src/hooks/`, `src/theme/` e `src/utils/` (além de `tests/unit/`, `tests/integration/` e `assets/images/`). Os módulos de negócio continuam pendentes para as próximas missões. Detalhes em [SETUP_AND_CONFIGURATION.md](./SETUP_AND_CONFIGURATION.md).
+
 ---
 
 ## 6. Modelo de Dados e Invariantes Inegociáveis
 
 O esquema SQLite completo (12 tabelas — **9 entidades nucleares** + 3 complementares) está especificado em [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) e [DATA_DICTIONARY.md](./DATA_DICTIONARY.md):
+
 - **9 entidades nucleares:** `Exercise`, `WorkoutTemplate` (`structural_version`), `WorkoutTemplateExercise` (ID estável + fotografia), `WorkoutTemplateSet` (`initial_load`/`initial_reps`), `TemplateSetLatestReference` (tabela fisicamente separada), `WeeklySchedule`, `WorkoutSession` (snapshot + `FREE`/`TEMPLATE_BASED`), `SessionExercise` (fotografia) e `SessionSet` (`planned_*` separado de `executed_*`).
 - **3 tabelas complementares:** `CalendarDayOverride`, `SchemaMigration` e `BackupAuditLog`.
 
 ### Invariantes e Garantias de Consistência
+
 1. **Imutabilidade do Histórico**: nenhuma sessão concluída (`COMPLETED`) é sobrescrita por novas sessões ou edições de modelo.
 2. **Isolamento de Modelos**: sessões guardam snapshots próprios; alterar ou arquivar um modelo nunca altera sessões antigas.
 3. **Separação Prescrição vs. Referência vs. Executado**: `workout_template_sets` preserva sempre `initial_load`/`initial_reps`; `template_set_latest_references` guarda a última execução separadamente; `session_sets` separa `planned_*` de `executed_*`.
@@ -111,38 +119,39 @@ O desenvolvimento segue cinco pilares contínuos:
 
 O escopo funcional completo do AcadMarjor está organizado em **9 módulos integrados**:
 
-| Módulo | Nome | Resumo Funcional e Refinamentos de Domínio | Spec SDD |
-| :--- | :--- | :--- | :--- |
-| `MOD-01` | Exercícios | Catálogo aberto (sem lista fechada obrigatória), grupo muscular e equipamento sugeridos/livres, 5 modalidades de carga, unidade padrão (`kg`/`lb`), edição, arquivamento lógico, pesquisa e cadastro inline. | [001](./specs/001-modulo-exercicios.md) |
-| `MOD-02` | Criação de Modelos | Formulário obrigatório de 12 passos, lista numerada/ordenável de exercícios e séries individuais (repetições inteiras `>= 1`, cargas decimais `>= 0`, unidade identificável), quantidades heterogêneas e rascunho seguro (`DRAFT` → `ACTIVE`). | [002](./specs/002-modulo-criacao-modelos.md) |
-| `MOD-03` | Modelos Salvos | Biblioteca (`Ativos`, `Rascunhos`, `Arquivados`), pesquisa por título/exercício, edição isolada do histórico, duplicação limpa, arquivamento, reutilização e visualização dos últimos resultados executados separados dos planejados. | [003](./specs/003-modulo-modelos-salvos.md) |
-| `MOD-04` | Registro de Treinos | Duas entradas obrigatórias: **Opção A `Adicionar novo treino`** (do zero, `sourceTemplateId = null`) e **Opção B `Adicionar treino`** (a partir de modelo ativo, pré-preenchido pela `Referência Mais Recente` ou pelo planejado), com proteção contra sessão `IN_PROGRESS` aberta. | [004](./specs/004-modulo-registro-treinos.md) |
-| `MOD-05` | Execução | Edição livre durante a sessão (carga, repetições, quantidade/ordem de séries e exercícios), marcação explícita de séries concluídas, observações e `auto-save` local contínuo sem contaminar histórico ou gráficos. | [005](./specs/005-modulo-execucao-sessao.md) |
-| `MOD-06` | Check-in | Conclusão atômica (`COMPLETED`) registrando data civil local, horário, snapshot de exercícios, séries executadas, cargas, repetições e modelo de origem; tratamento explícito de séries pendentes e atualização automática da `Referência Mais Recente` apenas para check-ins não retroativos. | [006](./specs/006-modulo-checkin.md) |
-| `MOD-07` | Calendário | Visões mensal e semanal, treinos programados (data única ou recorrência), treinos realizados, dias de descanso (com convivência segura caso haja check-in) e acesso direto ao histórico imutável por data. | [007](./specs/007-modulo-calendario.md) |
-| `MOD-08` | Análise | Evolução por exercício, gráficos vetoriais `react-native-svg` (cargas, repetições e volume — com destaque em reps para peso corporal), comparação entre sessões, PRs e estimativa determinística de progressão (1RM Epley para `1..12 reps`). | [008](./specs/008-modulo-analise-desempenho.md) |
-| `MOD-09` | Backup | Exportação completa lossless em **JSON** versionado (com hash e contagens), exportação analítica em **CSV** (RFC 4180 + anti-CSV Injection), importação JSON validada em memória, deduplicação (`Mesclar sem duplicar`) e transação atômica com rollback total. | [009](./specs/009-modulo-backup.md) |
+| Módulo   | Nome                | Resumo Funcional e Refinamentos de Domínio                                                                                                                                                                                                                                                     | Spec SDD                                        |
+| :------- | :------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- |
+| `MOD-01` | Exercícios          | Catálogo aberto (sem lista fechada obrigatória), grupo muscular e equipamento sugeridos/livres, 5 modalidades de carga, unidade padrão (`kg`/`lb`), edição, arquivamento lógico, pesquisa e cadastro inline.                                                                                   | [001](./specs/001-modulo-exercicios.md)         |
+| `MOD-02` | Criação de Modelos  | Formulário obrigatório de 12 passos, lista numerada/ordenável de exercícios e séries individuais (repetições inteiras `>= 1`, cargas decimais `>= 0`, unidade identificável), quantidades heterogêneas e rascunho seguro (`DRAFT` → `ACTIVE`).                                                 | [002](./specs/002-modulo-criacao-modelos.md)    |
+| `MOD-03` | Modelos Salvos      | Biblioteca (`Ativos`, `Rascunhos`, `Arquivados`), pesquisa por título/exercício, edição isolada do histórico, duplicação limpa, arquivamento, reutilização e visualização dos últimos resultados executados separados dos planejados.                                                          | [003](./specs/003-modulo-modelos-salvos.md)     |
+| `MOD-04` | Registro de Treinos | Duas entradas obrigatórias: **Opção A `Adicionar novo treino`** (do zero, `sourceTemplateId = null`) e **Opção B `Adicionar treino`** (a partir de modelo ativo, pré-preenchido pela `Referência Mais Recente` ou pelo planejado), com proteção contra sessão `IN_PROGRESS` aberta.            | [004](./specs/004-modulo-registro-treinos.md)   |
+| `MOD-05` | Execução            | Edição livre durante a sessão (carga, repetições, quantidade/ordem de séries e exercícios), marcação explícita de séries concluídas, observações e `auto-save` local contínuo sem contaminar histórico ou gráficos.                                                                            | [005](./specs/005-modulo-execucao-sessao.md)    |
+| `MOD-06` | Check-in            | Conclusão atômica (`COMPLETED`) registrando data civil local, horário, snapshot de exercícios, séries executadas, cargas, repetições e modelo de origem; tratamento explícito de séries pendentes e atualização automática da `Referência Mais Recente` apenas para check-ins não retroativos. | [006](./specs/006-modulo-checkin.md)            |
+| `MOD-07` | Calendário          | Visões mensal e semanal, treinos programados (data única ou recorrência), treinos realizados, dias de descanso (com convivência segura caso haja check-in) e acesso direto ao histórico imutável por data.                                                                                     | [007](./specs/007-modulo-calendario.md)         |
+| `MOD-08` | Análise             | Evolução por exercício, gráficos vetoriais `react-native-svg` (cargas, repetições e volume — com destaque em reps para peso corporal), comparação entre sessões, PRs e estimativa determinística de progressão (1RM Epley para `1..12 reps`).                                                  | [008](./specs/008-modulo-analise-desempenho.md) |
+| `MOD-09` | Backup              | Exportação completa lossless em **JSON** versionado (com hash e contagens), exportação analítica em **CSV** (RFC 4180 + anti-CSV Injection), importação JSON validada em memória, deduplicação (`Mesclar sem duplicar`) e transação atômica com rollback total.                                | [009](./specs/009-modulo-backup.md)             |
 
 ---
 
 ## 9. Mapa de Documentos Essenciais
 
-| Documento | Finalidade |
-| :--- | :--- |
-| [AGENTS.md](../AGENTS.md) | Contrato obrigatório de leitura, regras e skills para todo agente. |
-| [PROJECT_STATUS.md](../PROJECT_STATUS.md) | Estado atual, missão vigente, entregáveis concluídos e próximos passos. |
-| [PRODUCT_SPEC.md](./PRODUCT_SPEC.md) | Requisitos macro (`RF-01` a `RF-18`), regras transversais e RNFs. |
-| [REQUIREMENTS.md](./REQUIREMENTS.md) | Requisitos funcionais granulares dos 9 módulos (`REQ-*`) e `RNF-01..08`. |
-| [BUSINESS_RULES.md](./BUSINESS_RULES.md) | Invariantes globais, regras por módulo (`RN-M01..09`), casos extremos e códigos de erro (`ERR-*`). |
-| [USER_STORIES.md](./USER_STORIES.md) | 35 Histórias de Usuário cobrindo os 9 módulos. |
-| [USER_FLOWS.md](./USER_FLOWS.md) | 14 Fluxos de Usuário completos com critérios Given/When/Then. |
-| [ACCEPTANCE_CRITERIA.md](./ACCEPTANCE_CRITERIA.md) | Catálogo mestre de 59 Critérios de Aceitação (`Dado/Quando/Então`). |
-| [TRACEABILITY_MATRIX.md](./TRACEABILITY_MATRIX.md) | Matriz bidirecional ligando Módulos, Specs, `RF`, `REQ`, `US`, `RN`, `FL` e `CA`. |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Arquitetura modular orientada a funcionalidades (7 áreas) e entidades. |
-| [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) | DDL SQLite completo (12 tabelas), FKs, índices, migrações e recovery. |
-| [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) | Dicionário de dados de todas as colunas, tipos e restrições. |
-| [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) | 10 operações transacionais (`TX-01..10`) e algoritmo cronológico determinístico. |
-| [DIAGRAMS.md](./DIAGRAMS.md) | 8 diagramas Mermaid (arquitetura, DER, fluxos, estados e recovery). |
-| [decisions/README.md](./decisions/README.md) | Índice e histórico de Decisões Arquiteturais (`ADR-0001` a `ADR-0009`). |
-| [specs/README.md](./specs/README.md) | Índice das 9 especificações SDD individuais (`001` a `009`). |
-| [CHANGELOG.md](../CHANGELOG.md) | Registro cronológico de entregas por missão. |
+| Documento                                                    | Finalidade                                                                                         |
+| :----------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| [AGENTS.md](../AGENTS.md)                                    | Contrato obrigatório de leitura, regras e skills para todo agente.                                 |
+| [PROJECT_STATUS.md](../PROJECT_STATUS.md)                    | Estado atual, missão vigente, entregáveis concluídos e próximos passos.                            |
+| [PRODUCT_SPEC.md](./PRODUCT_SPEC.md)                         | Requisitos macro (`RF-01` a `RF-18`), regras transversais e RNFs.                                  |
+| [REQUIREMENTS.md](./REQUIREMENTS.md)                         | Requisitos funcionais granulares dos 9 módulos (`REQ-*`) e `RNF-01..08`.                           |
+| [BUSINESS_RULES.md](./BUSINESS_RULES.md)                     | Invariantes globais, regras por módulo (`RN-M01..09`), casos extremos e códigos de erro (`ERR-*`). |
+| [USER_STORIES.md](./USER_STORIES.md)                         | 35 Histórias de Usuário cobrindo os 9 módulos.                                                     |
+| [USER_FLOWS.md](./USER_FLOWS.md)                             | 14 Fluxos de Usuário completos com critérios Given/When/Then.                                      |
+| [ACCEPTANCE_CRITERIA.md](./ACCEPTANCE_CRITERIA.md)           | Catálogo mestre de 59 Critérios de Aceitação (`Dado/Quando/Então`).                                |
+| [TRACEABILITY_MATRIX.md](./TRACEABILITY_MATRIX.md)           | Matriz bidirecional ligando Módulos, Specs, `RF`, `REQ`, `US`, `RN`, `FL` e `CA`.                  |
+| [ARCHITECTURE.md](./ARCHITECTURE.md)                         | Arquitetura modular orientada a funcionalidades (7 áreas) e entidades.                             |
+| [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md)                   | DDL SQLite completo (12 tabelas), FKs, índices, migrações e recovery.                              |
+| [DATA_DICTIONARY.md](./DATA_DICTIONARY.md)                   | Dicionário de dados de todas as colunas, tipos e restrições.                                       |
+| [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) | 10 operações transacionais (`TX-01..10`) e algoritmo cronológico determinístico.                   |
+| [SETUP_AND_CONFIGURATION.md](./SETUP_AND_CONFIGURATION.md)   | Guia de instalação, versões verificadas, estrutura `src/` e comandos do Harness.                   |
+| [DIAGRAMS.md](./DIAGRAMS.md)                                 | 8 diagramas Mermaid (arquitetura, DER, fluxos, estados e recovery).                                |
+| [decisions/README.md](./decisions/README.md)                 | Índice e histórico de Decisões Arquiteturais (`ADR-0001` a `ADR-0009`).                            |
+| [specs/README.md](./specs/README.md)                         | Índice das 9 especificações SDD individuais (`001` a `009`).                                       |
+| [CHANGELOG.md](../CHANGELOG.md)                              | Registro cronológico de entregas por missão.                                                       |

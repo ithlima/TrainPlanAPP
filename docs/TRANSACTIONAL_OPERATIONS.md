@@ -23,6 +23,7 @@
 ## 2. Catálogo das 10 Operações Transacionais
 
 ### `TX-01` — Criar e Salvar `WorkoutTemplate` (`DRAFT` ou `ACTIVE`)
+
 - **Pré-condições:** Se `ACTIVE`, título `>= 2` chars, `>= 1` exercício e `>= 1` série por exercício com `initial_reps >= 1` e `initial_load >= 0`.
 - **Passos na transação:**
   1. Inserir linha em `workout_templates` (`structural_version = 1`, `status = 'DRAFT' | 'ACTIVE'`).
@@ -32,6 +33,7 @@
 - **Rollback:** qualquer falha de validação, FK ou disco reverte tudo mantendo os dados no formulário da UI.
 
 ### `TX-02` — Editar `WorkoutTemplate` (Não-Estrutural vs. Estrutural Confirmada)
+
 - **Separação obrigatória:**
   - **Edição não-estrutural** (título, notas, ajuste de `initial_load` / `initial_reps` / `load_unit` em séries existentes): **não** altera `structural_version`, **não** toca em `template_set_latest_references` e **não** altera nenhuma sessão passada.
   - **Edição estrutural** (adicionar/remover/reordenar exercícios ou séries): **exige confirmação explícita** do usuário (`confirmStructuralChange = true`). Sem confirmação, operação é recusada pelo `Application Service`.
@@ -45,6 +47,7 @@
   7. `COMMIT`.
 
 ### `TX-03` — Instanciar `WorkoutSession` (`FREE` ou `TEMPLATE_BASED`)
+
 - **Pré-condições:** Não existir sessão com `status = 'IN_PROGRESS' AND deleted_at IS NULL` (também garantido fisicamente por `uq_workout_sessions_single_in_progress`). Caso exista, retornar `ERR-DOM-003`.
 - **Caso A — Sessão Livre (`creation_type = 'FREE'`):**
   1. Inserir em `workout_sessions` com `source_template_id = NULL`, `source_template_version = NULL`, `status = 'IN_PROGRESS'`, `session_date` local, `local_start_time`, `started_at` UTC e `timezone_offset_minutes`.
@@ -60,6 +63,7 @@
   5. `COMMIT`.
 
 ### `TX-04` — Auto-Save de Execução, Série Extra Isolada e Interrupção
+
 - **Pré-condições:** Sessão alvo deve estar `IN_PROGRESS` (`ERR-INT-002` se `COMPLETED`).
 - **Série extra adicionada na execução:** inserida em `session_sets` com `source_template_set_id = NULL`, `planned_source = 'NONE'`, próximo `set_number`. **Jamais** cria `WorkoutTemplateSet` nem altera `structural_version` do modelo.
 - **Exercício extra adicionado na execução:** inserido em `session_exercises` com `source_template_exercise_id = NULL` e fotografia atual do catálogo.
@@ -67,6 +71,7 @@
 - **Interrupção/descarte:** atualiza `workout_sessions.status = 'INTERRUPTED'` e `updated_at`. **Nunca** aciona `TX-06` e nunca substitui referências de sessões concluídas.
 
 ### `TX-05` — Check-in Atômico (`CompleteWorkoutSession`)
+
 - **Pré-condições:**
   - Sessão existe e está `IN_PROGRESS` (se já `COMPLETED`, retornar resultado idempotente sem duplicar — `ERR-DOM-007`).
   - Se houver séries `PENDING`, exigir decisão explícita do usuário (`MARK_ALL_COMPLETED` ou `SKIP_PENDING` — `ERR-DOM-005`).
@@ -82,6 +87,7 @@
 ### `TX-06` — Algoritmo Determinístico de Atualização e Recálculo de `TemplateSetLatestReference`
 
 Este algoritmo único é utilizado em **todos** os cenários:
+
 - Novo Check-in (`TX-05`);
 - Check-in retroativo (`session_date` anterior ao último registro);
 - Edição/retificação ou exclusão lógica de sessão antiga (`TX-07`);
@@ -146,6 +152,7 @@ PROCEDIMENTO reconcileLatestReferences(tx, affectedTemplateSetIds):
 ```
 
 #### Propriedades Garantidas pelo Algoritmo
+
 1. **Cronologia real:** a referência sempre vem da sessão `COMPLETED` **cronologicamente mais recente**, nunca simplesmente da última sessão editada.
 2. **Sessões interrompidas isoladas:** `IN_PROGRESS` e `INTERRUPTED` nunca são elegíveis (`ws.status = 'COMPLETED'`).
 3. **Preservação da prescrição original:** `workout_template_sets.initial_load` e `initial_reps` nunca são alterados nem apagados.
@@ -153,6 +160,7 @@ PROCEDIMENTO reconcileLatestReferences(tx, affectedTemplateSetIds):
 5. **Determinismo total:** a chave de ordenação termina em `ss.id DESC`, impedindo qualquer resultado ambíguo em empates.
 
 ### `TX-07` — Retificação Auditada ou Exclusão Lógica de Sessão Antiga
+
 - **Objetivo:** embora sessões `COMPLETED` sejam imutáveis para edições normais (`ERR-INT-002`), em fluxos explícitos de correção histórica autorizados pelo usuário (ex.: corrigir erro de digitação de carga/data em sessão antiga ou exclusão lógica):
 - **Passos na transação:**
   1. Ler `beforeTemplateSetIds` = todos os `source_template_set_id` atualmente ligados à sessão alvo.
@@ -162,6 +170,7 @@ PROCEDIMENTO reconcileLatestReferences(tx, affectedTemplateSetIds):
   5. `COMMIT`.
 
 ### `TX-08` — Salvar Treino Livre como Novo Modelo (`PromoteFreeSessionToTemplate`)
+
 - **Pré-condições:** Sessão com `creation_type = 'FREE'`, `deleted_at IS NULL`, contendo ao menos 1 exercício com ao menos 1 série executada (`executed_load != NULL` e `executed_reps != NULL`). Título do novo modelo válido (`>= 2` chars).
 - **Passos na transação:**
   1. Criar **novo** `WorkoutTemplate` (`newTemplateId`, `title`, `structural_version = 1`, `status = 'ACTIVE'`, `created_from_session_id = freeSession.id`).
@@ -174,6 +183,7 @@ PROCEDIMENTO reconcileLatestReferences(tx, affectedTemplateSetIds):
   5. `COMMIT`.
 
 ### `TX-09` — Calendário (`WeeklySchedule`, `CalendarDayOverride`) e Arquivamento de Modelo
+
 - **Ao arquivar um `WorkoutTemplate`:**
   1. Atualizar `workout_templates`: `status = 'ARCHIVED'`, `archived_at = nowUtc`, `updated_at = nowUtc`.
   2. Desativar regras recorrentes ativas: `UPDATE weekly_schedules SET is_active = 0, updated_at = nowUtc WHERE template_id = :id AND deleted_at IS NULL`.
@@ -182,6 +192,7 @@ PROCEDIMENTO reconcileLatestReferences(tx, affectedTemplateSetIds):
   5. `COMMIT`.
 
 ### `TX-10` — Importação Atômica de Backup JSON (`MERGE_SKIP_EXISTING` / `REPLACE_ALL`)
+
 - **Fase 1 (Fora da transação — 100% em memória):**
   - Parse JSON, verificação de `app === 'AcadMarjor'`, compatibilidade de `schemaVersion`, `counts`, `integrityHash`, validação de faixas/enums e verificação completa de foreign keys internas (`ERR-BKP-001..004`).
 - **Fase 2 (Preparação):**
