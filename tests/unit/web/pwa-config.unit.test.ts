@@ -34,8 +34,17 @@ describe('Configuração Web/PWA e Cloudflare Pages', () => {
     expect(headers).toContain('Cross-Origin-Resource-Policy: same-origin');
     expect(headers).toContain('Content-Type: application/wasm');
 
-    const redirects = readFileSync(join(ROOT, 'public', '_redirects'), 'utf8').trim();
-    expect(redirects).toBe('/* /index.html 200');
+    expect(existsSync(join(ROOT, 'public', '_redirects'))).toBe(false);
+
+    const wranglerRaw = readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8').replace(
+      /,(\s*[}\]])/g,
+      '$1',
+    );
+    const wrangler = JSON.parse(wranglerRaw) as {
+      assets: { directory: string; not_found_handling: string };
+    };
+    expect(wrangler.assets.directory).toBe('dist');
+    expect(wrangler.assets.not_found_handling).toBe('single-page-application');
   });
 
   it('configura Service Worker offline-first e Metro com extensão wasm', () => {

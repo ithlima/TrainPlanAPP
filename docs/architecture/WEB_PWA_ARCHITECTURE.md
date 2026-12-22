@@ -111,11 +111,11 @@ Para habilitar `SharedArrayBuffer` exigido pelo `expo-sqlite` na Web (e compatib
   Cache-Control: public, max-age=31536000, immutable
 ```
 
-### `public/_redirects` (Fallback SPA)
+### Fallback SPA (Cloudflare Workers Static Assets e Cloudflare Pages)
 
-```text
-/* /index.html 200
-```
+- **Cloudflare Workers Static Assets (`wrangler.jsonc`):** configurado com `"not_found_handling": "single-page-application"` e `"directory": "dist"`, garantindo fallback SPA para rotas do Expo Router sem executar o wizard interativo do Wrangler nem refazer o build.
+- **Cloudflare Pages:** como não existe `404.html` em `dist/`, o Cloudflare Pages já aplica automaticamente o fallback SPA para `/index.html`.
+- **Importante:** não criar `public/_redirects` com `/* /index.html 200`, pois a Cloudflare rejeita essa regra com o erro `100324` (loop infinito devido à normalização de `.html`/`/index`).
 
 > Todos os arquivos em `public/` são copiados automaticamente para `dist/` pelo `npx expo export --platform web`.
 
