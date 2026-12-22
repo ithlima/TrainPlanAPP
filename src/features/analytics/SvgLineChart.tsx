@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { computeSvgChartGeometry } from '@/domain';
 import type { ChartDataPoint } from '@/domain';
-import { colors, spacing, typography } from '@/theme';
+import { spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 export interface SvgLineChartProps {
   readonly title: string;
@@ -22,12 +24,16 @@ export function SvgLineChart({
   points,
   unitLabel = '',
   referencePoints,
-  strokeColor = colors.primary,
-  referenceColor = colors.success,
+  strokeColor,
+  referenceColor,
   height = 180,
   width = 320,
   testID,
 }: SvgLineChartProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const effectiveStrokeColor = strokeColor ?? colors.primary;
+  const effectiveReferenceColor = referenceColor ?? colors.success;
   const geometry = computeSvgChartGeometry(points, width, height);
   const referenceGeometry =
     referencePoints && referencePoints.length === points.length && points.length > 0
@@ -103,7 +109,7 @@ export function SvgLineChart({
                 <Polyline
                   points={referenceGeometry.polylinePoints}
                   fill="none"
-                  stroke={referenceColor}
+                  stroke={effectiveReferenceColor}
                   strokeWidth={1.5}
                   strokeDasharray="5,3"
                 />
@@ -113,7 +119,7 @@ export function SvgLineChart({
                 <Polyline
                   points={geometry.polylinePoints}
                   fill="none"
-                  stroke={strokeColor}
+                  stroke={effectiveStrokeColor}
                   strokeWidth={2.5}
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -126,7 +132,7 @@ export function SvgLineChart({
                     cx={pt.x}
                     cy={pt.y}
                     r={geometry.points.length === 1 ? 6 : 4}
-                    fill={strokeColor}
+                    fill={effectiveStrokeColor}
                     stroke={colors.background}
                     strokeWidth={1.5}
                   />
@@ -166,35 +172,37 @@ export function SvgLineChart({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    gap: spacing.sm,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  emptyBox: {
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    borderRadius: 10,
-    padding: spacing.md,
-    alignItems: 'center',
-  },
-  emptyText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-    textAlign: 'center',
-  },
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.xs,
-  },
-  metaText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    container: {
+      gap: spacing.sm,
+    },
+    title: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    emptyBox: {
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      borderRadius: 10,
+      padding: spacing.md,
+      alignItems: 'center',
+    },
+    emptyText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+      textAlign: 'center',
+    },
+    footerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginTop: spacing.xs,
+    },
+    metaText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '600',
+    },
+  });
+}

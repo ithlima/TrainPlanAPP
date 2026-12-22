@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,7 +12,8 @@ import {
   parsePositiveIntegerRepsInput,
 } from '@/domain';
 import type { SessionExecutionView } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 export interface SessionDetailScreenProps {
   readonly sessionId: string;
@@ -25,6 +26,8 @@ export function SessionDetailScreen({
   onTemplateCreated,
   onBack,
 }: SessionDetailScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { workoutSessionService } = useAppServices();
 
   const [view, setView] = useState<SessionExecutionView | null>(null);
@@ -354,100 +357,102 @@ export function SessionDetailScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  summaryText: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  summaryMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  hint: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    lineHeight: 18,
-  },
-  exerciseTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  setRow: {
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 2,
-    gap: 2,
-  },
-  setTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    fontWeight: '700',
-  },
-  originLine: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  executedLine: {
-    color: colors.success,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  inputsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  inputCol: {
-    flex: 1,
-  },
-  actions: {
-    gap: spacing.sm,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  infoBanner: {
-    backgroundColor: colors.successSurface,
-    borderColor: colors.success,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  infoText: {
-    color: colors.success,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    summaryText: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    summaryMeta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    hint: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      lineHeight: 18,
+    },
+    exerciseTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    setRow: {
+      backgroundColor: colors.inputBackground,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 2,
+      gap: 2,
+    },
+    setTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      fontWeight: '700',
+    },
+    originLine: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    executedLine: {
+      color: colors.success,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    inputsRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+    inputCol: {
+      flex: 1,
+    },
+    actions: {
+      gap: spacing.sm,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    infoBanner: {
+      backgroundColor: colors.successSurface,
+      borderColor: colors.success,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    infoText: {
+      color: colors.success,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

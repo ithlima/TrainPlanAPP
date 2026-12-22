@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,7 +19,8 @@ import type {
   CalendarMonthView,
   CalendarWeekView,
 } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 import { CalendarDayPanel } from './CalendarDayPanel';
 
@@ -40,6 +41,7 @@ const BADGE_LABEL: Readonly<Record<CalendarDayBadge, string>> = {
 
 export interface CalendarScreenProps {
   readonly initialDate?: string;
+  readonly refreshTick?: number;
   readonly onOpenWeeklySchedule: () => void;
   readonly onAddFreeWorkout: (date: string) => void;
   readonly onAddWorkout: (date: string, suggestedTemplateIds: readonly string[]) => void;
@@ -50,6 +52,7 @@ export interface CalendarScreenProps {
 
 export function CalendarScreen({
   initialDate,
+  refreshTick = 0,
   onOpenWeeklySchedule,
   onAddFreeWorkout,
   onAddWorkout,
@@ -57,6 +60,8 @@ export function CalendarScreen({
   onOpenSession,
   onBack,
 }: CalendarScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { calendarService } = useAppServices();
   const today = toLocalCivilDate();
   const [mode, setMode] = useState<CalendarViewMode>('MONTH');
@@ -121,7 +126,7 @@ export function CalendarScreen({
     return () => {
       active = false;
     };
-  }, [calendarService, mode, cursorYear, cursorMonth, selectedDate]);
+  }, [calendarService, mode, cursorYear, cursorMonth, selectedDate, refreshTick]);
 
   const handleNavigate = (direction: -1 | 1) => {
     setFeedbackError(null);
@@ -341,148 +346,150 @@ export function CalendarScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  topBar: {
-    gap: spacing.sm,
-  },
-  topActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs + 2,
-  },
-  navBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  periodLabel: {
-    flex: 1,
-    textAlign: 'center',
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  summaryTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize + 1,
-    fontWeight: '700',
-  },
-  summaryLine: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  weekdayRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  weekdayLabel: {
-    width: '14.28%',
-    textAlign: 'center',
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '700',
-  },
-  monthGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  dayCell: {
-    width: '14.28%',
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    paddingVertical: 4,
-  },
-  dayCellOutside: {
-    opacity: 0.45,
-  },
-  dayCompleted: {
-    backgroundColor: colors.successSurface,
-  },
-  dayRest: {
-    backgroundColor: colors.warningSurface,
-  },
-  dayPlanned: {
-    backgroundColor: colors.accentSoft,
-  },
-  dayMixed: {
-    backgroundColor: colors.surfaceElevated,
-    borderColor: colors.success,
-  },
-  daySelected: {
-    borderColor: colors.primary,
-    borderWidth: 2,
-  },
-  dayNumber: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    fontWeight: '700',
-  },
-  dimText: {
-    color: colors.textSecondary,
-  },
-  dayBadge: {
-    color: colors.primary,
-    fontSize: 10,
-    fontWeight: '700',
-    minHeight: 12,
-  },
-  weekList: {
-    gap: spacing.xs + 2,
-  },
-  weekRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 2,
-  },
-  weekDate: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize + 1,
-    fontWeight: '600',
-  },
-  weekMeta: {
-    color: colors.primary,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  legend: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm + 4,
-    marginTop: spacing.xs,
-  },
-  legendItem: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 2,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    topBar: {
+      gap: spacing.sm,
+    },
+    topActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs + 2,
+    },
+    navBar: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    periodLabel: {
+      flex: 1,
+      textAlign: 'center',
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    summaryTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize + 1,
+      fontWeight: '700',
+    },
+    summaryLine: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    weekdayRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    weekdayLabel: {
+      width: '14.28%',
+      textAlign: 'center',
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '700',
+    },
+    monthGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+    },
+    dayCell: {
+      width: '14.28%',
+      minHeight: 46,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radii.sm,
+      borderWidth: 1,
+      borderColor: 'transparent',
+      paddingVertical: 4,
+    },
+    dayCellOutside: {
+      opacity: 0.45,
+    },
+    dayCompleted: {
+      backgroundColor: colors.successSurface,
+    },
+    dayRest: {
+      backgroundColor: colors.warningSurface,
+    },
+    dayPlanned: {
+      backgroundColor: colors.accentSoft,
+    },
+    dayMixed: {
+      backgroundColor: colors.surfaceElevated,
+      borderColor: colors.success,
+    },
+    daySelected: {
+      borderColor: colors.primary,
+      borderWidth: 2,
+    },
+    dayNumber: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      fontWeight: '700',
+    },
+    dimText: {
+      color: colors.textSecondary,
+    },
+    dayBadge: {
+      color: colors.primary,
+      fontSize: 10,
+      fontWeight: '700',
+      minHeight: 12,
+    },
+    weekList: {
+      gap: spacing.xs + 2,
+    },
+    weekRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      backgroundColor: colors.inputBackground,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 2,
+    },
+    weekDate: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize + 1,
+      fontWeight: '600',
+    },
+    weekMeta: {
+      color: colors.primary,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    legend: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm + 4,
+      marginTop: spacing.xs,
+    },
+    legendItem: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 2,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

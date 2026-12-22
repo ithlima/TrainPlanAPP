@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,7 +6,8 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppInput, EmptyState, ScreenHeader } from '@/components';
 import { LOAD_MODALITY_LABELS } from '@/domain';
 import type { Exercise } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 import { ExerciseFormModal } from './ExerciseFormModal';
 
@@ -21,6 +22,8 @@ export function ExercisePickerModal({
   onSelectExercise,
   onClose,
 }: ExercisePickerModalProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { exerciseService } = useAppServices();
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Exercise[]>([]);
@@ -123,50 +126,52 @@ export function ExercisePickerModal({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flex: 1,
-    padding: spacing.md,
-    gap: spacing.sm + 4,
-  },
-  list: {
-    gap: spacing.sm,
-    paddingBottom: spacing.xl,
-  },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  itemPressed: {
-    opacity: 0.82,
-  },
-  itemBody: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  itemTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  itemMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  addBadge: {
-    color: colors.primary,
-    fontSize: typography.captionSize,
-    fontWeight: '700',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    container: {
+      flex: 1,
+      padding: spacing.md,
+      gap: spacing.sm + 4,
+    },
+    list: {
+      gap: spacing.sm,
+      paddingBottom: spacing.xl,
+    },
+    item: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.surface,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.md,
+      gap: spacing.sm,
+    },
+    itemPressed: {
+      opacity: 0.82,
+    },
+    itemBody: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    itemTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    itemMeta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    addBadge: {
+      color: colors.primary,
+      fontSize: typography.captionSize,
+      fontWeight: '700',
+    },
+  });
+}

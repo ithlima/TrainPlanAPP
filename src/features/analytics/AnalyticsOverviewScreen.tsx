@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,7 +6,8 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppCard, AppInput, EmptyState, ScreenHeader } from '@/components';
 import { isAppError } from '@/domain';
 import type { ExerciseAnalyticsSummaryItem } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 export interface AnalyticsOverviewScreenProps {
   readonly onBack?: () => void;
@@ -14,6 +15,8 @@ export interface AnalyticsOverviewScreenProps {
 }
 
 export function AnalyticsOverviewScreen({ onBack, onOpenExercise }: AnalyticsOverviewScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { performanceAnalysisService } = useAppServices();
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<ExerciseAnalyticsSummaryItem[]>([]);
@@ -106,52 +109,54 @@ export function AnalyticsOverviewScreen({ onBack, onOpenExercise }: AnalyticsOve
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  cardTitle: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 1,
-    fontWeight: '700',
-  },
-  countBadge: {
-    backgroundColor: colors.accentSoft,
-    color: colors.primary,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  cardMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    cardTitle: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 1,
+      fontWeight: '700',
+    },
+    countBadge: {
+      backgroundColor: colors.accentSoft,
+      color: colors.primary,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.full,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    cardMeta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

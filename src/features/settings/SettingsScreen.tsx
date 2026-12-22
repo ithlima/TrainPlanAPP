@@ -62,6 +62,7 @@ function MenuRow({ icon, label, detail, onPress, first = false }: MenuRowProps) 
 }
 
 export interface SettingsScreenProps {
+  readonly refreshTick?: number;
   readonly onOpenExercises: () => void;
   readonly onOpenTemplates: () => void;
   readonly onOpenWeeklySchedule: () => void;
@@ -70,6 +71,7 @@ export interface SettingsScreenProps {
 }
 
 export function SettingsScreen({
+  refreshTick = 0,
   onOpenExercises,
   onOpenTemplates,
   onOpenWeeklySchedule,
@@ -116,7 +118,7 @@ export function SettingsScreen({
     return () => {
       active = false;
     };
-  }, [exerciseService, templateLibraryService, sessionReadModelService]);
+  }, [exerciseService, templateLibraryService, sessionReadModelService, refreshTick]);
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
@@ -198,7 +200,7 @@ export function SettingsScreen({
             Sobre o aplicativo
           </Text>
           <MenuRow first icon="home" label="Nome" detail="AcadMarjor" />
-          <MenuRow icon="check" label="Versão" detail="0.1.0" />
+          <MenuRow icon="check" label="Versão" detail="1.0.0" />
           <MenuRow icon="moon" label="Operação" detail="100% offline · custo zero" />
         </AppCard>
       </ScrollView>

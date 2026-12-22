@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,13 +6,16 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppCard, EmptyState, ScreenHeader } from '@/components';
 import { WEEKDAY_NAMES_PT_BR, WEEKDAY_ORDER_MON_FIRST, isAppError, moveItem } from '@/domain';
 import type { TemplateLibrarySummary, WeeklyScheduleDayView } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 export interface WeeklyScheduleScreenProps {
   readonly onBack?: () => void;
 }
 
 export function WeeklyScheduleScreen({ onBack }: WeeklyScheduleScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { calendarService, templateLibraryService } = useAppServices();
   const [days, setDays] = useState<WeeklyScheduleDayView[]>([]);
   const [templates, setTemplates] = useState<TemplateLibrarySummary[]>([]);
@@ -325,103 +328,105 @@ export function WeeklyScheduleScreen({ onBack }: WeeklyScheduleScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  dayHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  dayTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 1,
-    fontWeight: '700',
-  },
-  restBadge: {
-    backgroundColor: colors.warningSurface,
-    color: colors.warning,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  emptyText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  entryRow: {
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 2,
-    gap: spacing.xs,
-  },
-  entryTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize + 1,
-    fontWeight: '700',
-  },
-  entryActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  dayActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  modalItem: {
-    backgroundColor: colors.surface,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  modalItemTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  modalItemMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  infoBanner: {
-    backgroundColor: colors.successSurface,
-    borderColor: colors.success,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  infoText: {
-    color: colors.success,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    dayHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    dayTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 1,
+      fontWeight: '700',
+    },
+    restBadge: {
+      backgroundColor: colors.warningSurface,
+      color: colors.warning,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.full,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    emptyText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    entryRow: {
+      backgroundColor: colors.inputBackground,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 2,
+      gap: spacing.xs,
+    },
+    entryTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize + 1,
+      fontWeight: '700',
+    },
+    entryActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs,
+    },
+    dayActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+    modalItem: {
+      backgroundColor: colors.surface,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.md,
+      gap: spacing.xs,
+    },
+    modalItemTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    modalItemMeta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    infoBanner: {
+      backgroundColor: colors.successSurface,
+      borderColor: colors.success,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    infoText: {
+      color: colors.success,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

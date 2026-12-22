@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,7 +12,8 @@ import type {
   MetricDelta,
   UpdateProgressionSettingsInput,
 } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 import { ProgressionCard } from './ProgressionCard';
 import { SvgBarChart } from './SvgBarChart';
@@ -39,6 +40,8 @@ export function ExerciseAnalyticsScreen({
   onBack,
   referenceDate,
 }: ExerciseAnalyticsScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { performanceAnalysisService } = useAppServices();
   const [period, setPeriod] = useState<AnalyticsPeriod>('ALL');
   const [unitMode, setUnitMode] = useState<AnalyticsUnitMode>('CONVERT_TO_DEFAULT');
@@ -438,139 +441,141 @@ export function ExerciseAnalyticsScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.headingSize - 2,
-    fontWeight: '700',
-  },
-  mutedText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  mixedUnitBox: {
-    backgroundColor: colors.warningSurface,
-    borderRadius: radii.md,
-    padding: spacing.sm,
-    gap: spacing.xs,
-    marginTop: spacing.xs,
-  },
-  mixedUnitText: {
-    color: colors.warning,
-    fontSize: typography.captionSize - 1,
-  },
-  kpiGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  kpiCell: {
-    width: '47%',
-    backgroundColor: colors.background,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    padding: spacing.sm,
-    gap: 2,
-  },
-  kpiFull: {
-    width: '100%',
-  },
-  kpiLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  kpiValue: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 2,
-    fontWeight: '700',
-  },
-  kpiSub: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 2,
-  },
-  compareRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
-  compareLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  compareValue: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    fontWeight: '700',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.surfaceBorder,
-    marginVertical: spacing.xs,
-  },
-  chartCaption: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 2,
-    fontStyle: 'italic',
-  },
-  historySession: {
-    borderTopWidth: 1,
-    borderTopColor: colors.surfaceBorder,
-    paddingTop: spacing.sm,
-    gap: 3,
-  },
-  historyHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  historyTitle: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  originBadge: {
-    backgroundColor: colors.accentSoft,
-    color: colors.primary,
-    fontSize: typography.captionSize - 2,
-    fontWeight: '700',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    overflow: 'hidden',
-  },
-  historyMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '600',
-  },
-  setLine: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.headingSize - 2,
+      fontWeight: '700',
+    },
+    mutedText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    mixedUnitBox: {
+      backgroundColor: colors.warningSurface,
+      borderRadius: radii.md,
+      padding: spacing.sm,
+      gap: spacing.xs,
+      marginTop: spacing.xs,
+    },
+    mixedUnitText: {
+      color: colors.warning,
+      fontSize: typography.captionSize - 1,
+    },
+    kpiGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+    kpiCell: {
+      width: '47%',
+      backgroundColor: colors.background,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      padding: spacing.sm,
+      gap: 2,
+    },
+    kpiFull: {
+      width: '100%',
+    },
+    kpiLabel: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    kpiValue: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 2,
+      fontWeight: '700',
+    },
+    kpiSub: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 2,
+    },
+    compareRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+      flexWrap: 'wrap',
+    },
+    compareLabel: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    compareValue: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      fontWeight: '700',
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.surfaceBorder,
+      marginVertical: spacing.xs,
+    },
+    chartCaption: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 2,
+      fontStyle: 'italic',
+    },
+    historySession: {
+      borderTopWidth: 1,
+      borderTopColor: colors.surfaceBorder,
+      paddingTop: spacing.sm,
+      gap: 3,
+    },
+    historyHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    historyTitle: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    originBadge: {
+      backgroundColor: colors.accentSoft,
+      color: colors.primary,
+      fontSize: typography.captionSize - 2,
+      fontWeight: '700',
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.full,
+      overflow: 'hidden',
+    },
+    historyMeta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '600',
+    },
+    setLine: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

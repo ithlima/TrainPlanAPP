@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,7 +10,8 @@ import {
   renumberSets,
 } from '@/domain';
 import type { LoadUnit, TemplateExerciseDraft, TemplateSetDraft } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 interface EditableSetRow {
   readonly key: string;
@@ -50,6 +51,8 @@ export function TemplateExerciseSetsEditor({
   onSave,
   onBack,
 }: TemplateExerciseSetsEditorProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const defaultUnit: LoadUnit = exercise.defaultUnitSnapshot ?? 'kg';
   const [rows, setRows] = useState<EditableSetRow[]>(() => toEditableRows(exercise));
   const [notes, setNotes] = useState(exercise.notes ?? '');
@@ -255,74 +258,76 @@ export function TemplateExerciseSetsEditor({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorBannerText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  emptySetsText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-    textAlign: 'center',
-  },
-  setHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
-  setTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  setControls: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    flexWrap: 'wrap',
-  },
-  inputsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  inputCol: {
-    flex: 1,
-  },
-  unitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  unitLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  inlineError: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-  },
-  footerActions: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorBannerText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    emptySetsText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+      textAlign: 'center',
+    },
+    setHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+      flexWrap: 'wrap',
+    },
+    setTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    setControls: {
+      flexDirection: 'row',
+      gap: spacing.xs,
+      flexWrap: 'wrap',
+    },
+    inputsRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    inputCol: {
+      flex: 1,
+    },
+    unitRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    unitLabel: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    inlineError: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+    },
+    footerActions: {
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+  });
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -23,7 +23,8 @@ import {
 import type { Exercise, SessionExecutionView, SessionSetComparisonView } from '@/domain';
 import { ExercisePickerModal } from '@/features/exercises/ExercisePickerModal';
 import type { SessionCheckInOutcome } from '@/services';
-import { colors, radii, spacing, typography, useThemeColors } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 interface SetInputDraft {
   readonly loadText: string;
@@ -59,8 +60,9 @@ export function ActiveSessionScreen({
   onInterrupted,
   onBack,
 }: ActiveSessionScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { workoutSessionService } = useAppServices();
-  const themeColors = useThemeColors();
 
   const [view, setView] = useState<SessionExecutionView | null>(null);
   const [titleText, setTitleText] = useState('');
@@ -307,7 +309,7 @@ export function ActiveSessionScreen({
     view.totalSetsCount > 0 ? Math.min(1, view.completedSetsCount / view.totalSetsCount) : 0;
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -324,14 +326,14 @@ export function ActiveSessionScreen({
             accessibilityRole="progressbar"
             accessibilityLabel="Progresso geral da sessão"
             accessibilityValue={{ min: 0, max: view.totalSetsCount, now: view.completedSetsCount }}
-            style={[styles.progressTrack, { backgroundColor: themeColors.surfaceElevated }]}
+            style={[styles.progressTrack, { backgroundColor: colors.surfaceElevated }]}
           >
             <View
               style={[
                 styles.progressFill,
                 {
                   width: `${Math.round(progressRatio * 100)}%`,
-                  backgroundColor: themeColors.primary,
+                  backgroundColor: colors.primary,
                 },
               ]}
             />
@@ -600,136 +602,138 @@ export function ActiveSessionScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  progressTrack: {
-    height: 8,
-    borderRadius: radii.full,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: radii.full,
-  },
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  exerciseHeader: {
-    gap: spacing.xs,
-  },
-  exerciseTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 1,
-    fontWeight: '700',
-  },
-  exerciseControls: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  setBox: {
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 2,
-    gap: spacing.xs + 2,
-  },
-  setBoxDone: {
-    borderColor: colors.success,
-  },
-  setHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  setTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  extraBadge: {
-    backgroundColor: colors.warningSurface,
-    color: colors.warning,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    fontSize: typography.captionSize - 2,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  originLines: {
-    gap: 2,
-  },
-  initialText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  lastRefText: {
-    color: colors.primary,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '600',
-  },
-  inputsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  inputCol: {
-    flex: 1,
-  },
-  setActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs + 2,
-  },
-  pendingTitle: {
-    color: colors.warning,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  pendingText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  pendingActions: {
-    gap: spacing.sm,
-  },
-  footerActions: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  infoBanner: {
-    backgroundColor: colors.successSurface,
-    borderColor: colors.success,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  infoText: {
-    color: colors.success,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    progressTrack: {
+      height: 8,
+      borderRadius: radii.full,
+      overflow: 'hidden',
+    },
+    progressFill: {
+      height: '100%',
+      borderRadius: radii.full,
+    },
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    exerciseHeader: {
+      gap: spacing.xs,
+    },
+    exerciseTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 1,
+      fontWeight: '700',
+    },
+    exerciseControls: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs,
+    },
+    setBox: {
+      backgroundColor: colors.inputBackground,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 2,
+      gap: spacing.xs + 2,
+    },
+    setBoxDone: {
+      borderColor: colors.success,
+    },
+    setHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    setTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    extraBadge: {
+      backgroundColor: colors.warningSurface,
+      color: colors.warning,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.full,
+      fontSize: typography.captionSize - 2,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    originLines: {
+      gap: 2,
+    },
+    initialText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    lastRefText: {
+      color: colors.primary,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '600',
+    },
+    inputsRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    inputCol: {
+      flex: 1,
+    },
+    setActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs + 2,
+    },
+    pendingTitle: {
+      color: colors.warning,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    pendingText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    pendingActions: {
+      gap: spacing.sm,
+    },
+    footerActions: {
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    infoBanner: {
+      backgroundColor: colors.successSurface,
+      borderColor: colors.success,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    infoText: {
+      color: colors.success,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

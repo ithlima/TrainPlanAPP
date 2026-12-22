@@ -1,8 +1,7 @@
 # SETUP_AND_CONFIGURATION — Instalação, Configuração e Harness
 
-> **Projeto:** AcadMarjor
-> **Missão:** Missão 005 (Base Mobile Expo SDK 58 + Harness Engineering)
-> **Nota:** A Missão 004 foi destinada ao Lovable.
+> **Projeto:** AcadMarjor (`v1.0.0`)
+> **Missão:** Missão 005 (Base Mobile) · Missão 012 (Auditoria Final e Release `1.0.0`)
 
 ---
 
@@ -139,3 +138,62 @@ assets/
 - `src/domain/` e `src/utils/`: proibido importar `react`, `react-native`, `expo`, `expo-router`, `expo-sqlite` ou `react-native-svg`.
 - `src/app/`, `src/components/` e `src/hooks/`: proibido importar `src/database` ou `src/repositories` diretamente.
 - Global (`**/*.{ts,tsx}`): `@typescript-eslint/no-explicit-any` configurado como `error`.
+
+---
+
+## 8. Procedimento de Backup e Restauração
+
+Disponível diretamente no app em **Perfil → Backup e restauração** (`/backup`), 100% offline:
+
+1. **Exportação JSON completa (`v2`):** gera arquivo versionado contendo todas as 11 coleções de negócio, contagens e hash SHA-256 de integridade (`PRAGMA quick_check` + `PRAGMA foreign_key_check` executados antes da exportação).
+2. **Exportação CSV analítica (RFC 4180):** gera planilhas seguras (com neutralização contra CSV Injection) para histórico de séries, catálogo de exercícios e resumo de modelos. **Importante:** CSV é apenas analítico e não substitui o backup JSON.
+3. **Importação / Restauração JSON:**
+   - Valida **100% em memória** (formato, versão, contagens, foreign keys internas e hash SHA-256) antes de qualquer escrita.
+   - Aceita de forma retrocompatível backups `schemaVersion = 1` e `schemaVersion = 2`.
+   - **Modo `MERGE` (padrão):** mescla novos registros evitando duplicação por ID e por assinatura canônica de sessão concluída.
+   - **Modo `REPLACE` (destrutivo):** exige **confirmação explícita obrigatória** antes de habilitar o botão de restauração e executa em transação única com rollback automático em caso de falha.
+   - Após qualquer importação, recalcula deterministicamente `template_set_latest_references` (`TX-06`).
+
+---
+
+## 9. Procedimento de Compilação (100% Gratuito / Local)
+
+### Validação de Bundles Hermes (Android e iOS)
+
+```bash
+npx expo export --platform android --platform ios --output-dir .expo-verify-dist
+```
+
+### Android (APK / AAB local via Gradle — custo zero)
+
+Pré-requisitos: Android Studio, JDK 17 e Android SDK configurados localmente.
+
+```bash
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease   # Gera APK local (ou bundleRelease para AAB)
+```
+
+> _Nota de ambiente:_ na máquina Windows auditada nesta missão não há emulador Android (`adb`) nem SDK nativo configurado; a validação executada aqui cobriu `expo-doctor` (`20/20`), `expo install --check` e `expo export` Hermes (Android + iOS).
+
+### iOS (IPA local via Xcode — requer macOS)
+
+Pré-requisitos: computador macOS com Xcode instalado e CocoaPods.
+
+```bash
+npx expo prebuild --platform ios
+cd ios
+pod install
+# Abra o arquivo .xcworkspace no Xcode e execute Product → Archive ou simule em um iPhone Simulator.
+```
+
+> _Limitação registrada:_ compilação nativa e execução em simulador iOS **não** puderam ser executadas neste ambiente Windows; apenas o bundle JS/Hermes iOS (`npx expo export --platform ios`) e `expo-doctor` foram validados aqui.
+
+---
+
+## 10. Procedimento de Manutenção
+
+1. **Novas migrações SQLite:** nunca edite `0001_initial_schema.ts` nem `0002_exercise_progression_settings.ts` (protegidas por checksum SHA-256). Sempre crie `000N_<nome>.ts` e registre em `DATABASE_MIGRATIONS`.
+2. **Qualidade obrigatória antes de release:** sempre execute `npm run validate` e `npx expo install --check`.
+3. **Política de tema:** nunca importe `colors` estaticamente em componentes UI; utilize `useThemeColors()` / `useTheme()` / `usePlatePalette()`.
+4. **Política de custo zero:** mantenha o projeto sem serviços pagos, BaaS ou APIs comerciais (`ADR-0001`).

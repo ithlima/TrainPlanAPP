@@ -2,7 +2,7 @@
 
 > **Projeto:** AcadMarjor
 > **Missão:** Missão 003 (especificação) · Missão 006 (migração `0001_initial_schema`) · Missão 010 (migração `0002_exercise_progression_settings`)
-> **Status:** Implementado (`src/database/migrations/`, **13 tabelas** e **17 índices**, sendo 7 únicos parciais, `user_version = 2`)
+> **Status:** Auditado para **`v1.0.0`** na Missão 012 (`src/database/migrations/`, **13 tabelas** e **17 índices**, sendo 7 únicos parciais, `user_version = 2`, `PRAGMA foreign_keys = ON`, `WAL`, `quick_check` e `foreign_key_check` aprovados)
 > **Motor:** SQLite via `expo-sqlite` (100% local e offline-first)
 > **Documentos relacionados:** [ARCHITECTURE.md](./ARCHITECTURE.md) · [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) · [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) · [DIAGRAMS.md](./DIAGRAMS.md) · [ADR-0009](./decisions/0009-consistencia-sqlite-transacoes-migracoes-e-exclusao-logica.md)
 

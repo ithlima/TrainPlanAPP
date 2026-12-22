@@ -1,19 +1,32 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Missão concluída:** Missão 011 (Frontend Definitivo em React Native + Expo, Design System Claro/Escuro, Navegação por 5 Abas e UI de Backup)
+> **Versão:** **`1.0.0`** — Missão 012 Concluída (Auditoria Final e Preparação de Release)
 > **Nota:** `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git.
-> **Estado atual:** Pronto — **aguardando a próxima missão**
+> **Estado atual:** **Aprovado para Release `1.0.0`** (com limitações de ambiente Windows registradas honestamente: ausência de emulador Android `adb` e macOS/Xcode Simulator)
 
 ---
 
 ## Resumo Executivo
 
-O **frontend definitivo do AcadMarjor** foi implementado integralmente na **Missão 011** em React Native + Expo nativo (sem WebView), orientado visualmente pela referência do Lovable ("Ferro, giz e o verde da anilha de 10 kg"), com **tema claro e escuro**, ícones vetoriais `react-native-svg`, **navegação nativa por 5 abas** (`Início`, `Calendário`, `Treinos`, `Histórico`, `Perfil`) + pilha para rotas secundárias, e **todas as 20 telas conectadas aos serviços e repositórios SQLite reais** — incluindo Dashboard real, Hub de Treinos, Configurações/Perfil e Backup JSON/CSV com confirmação explícita para `REPLACE`.
+A **auditoria final e preparação da versão `1.0.0` (Missão 012)** foram concluídas com aprovação integral em todos os portões automatizados: **28/28 suítes / 71/71 testes**, `format:check`, `lint` (0 erros/warnings), `tsc --noEmit` (`strict`), `expo-doctor` (`20/20`), `expo install --check` e `expo export` Hermes (Android e iOS). Durante a auditoria foram encontrados e **corrigidos imediatamente** dois pontos reais: unificação 100% dinâmica do tema claro/escuro nos 24 componentes legados e atualização automática ao focar abas nativas (`useFocusRefreshTick`).
 
 ---
 
-## Entregáveis da Missão 011
+## Entregáveis da Missão 012 (`v1.0.0`)
+
+| Entregável                                                            | Arquivo / Local                                                                                                      | Status                                        |
+| :-------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------- |
+| Unificação dinâmica do tema claro/escuro                              | 24 arquivos em `src/app/`, `src/bootstrap/`, `src/components/` e `src/features/`                                     | Concluído (`0` imports estáticos de `colors`) |
+| Revalidação de foco entre abas e rotas `Stack`                        | `src/hooks/useFocusRefreshTick.ts` + 5 abas em `src/app/(tabs)/`                                                     | Concluído                                     |
+| Auditoria dos 10 cenários críticos dos modelos                        | `tests/integration/audit/release-1.0.0-audit.integration.test.tsx`                                                   | Concluído                                     |
+| Versionamento `1.0.0`                                                 | `package.json`, `package-lock.json`, `app.json`, `SettingsScreen.tsx`                                                | Concluído                                     |
+| Documentação de instalação, backup, build e manutenção                | `README.md`, `SETUP_AND_CONFIGURATION.md`, `CHANGELOG.md`, `APP_CONTEXT.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md` | Concluído                                     |
+| Verificação completa (`validate` + `unit` + `integration` + `export`) | `28/28 suítes (71/71)`, `expo-doctor 20/20`, `expo install --check`, `expo export` Android/iOS                       | Concluído                                     |
+
+---
+
+## Entregáveis da Missão 011 (Preservados)
 
 | Entregável                                   | Arquivo / Local                                                                                                                        | Status                              |
 | :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |

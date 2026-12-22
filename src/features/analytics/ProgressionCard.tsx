@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard, AppInput, ChipSelector } from '@/components';
@@ -9,14 +9,18 @@ import type {
   ProgressionStatus,
   UpdateProgressionSettingsInput,
 } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 const UNIT_OPTIONS: readonly { readonly value: LoadUnit; readonly label: string }[] = [
   { value: 'kg', label: 'kg' },
   { value: 'lb', label: 'lb' },
 ];
 
-function getStatusColors(status: ProgressionStatus): { bg: string; fg: string } {
+function getStatusColors(
+  status: ProgressionStatus,
+  colors: ColorPalette,
+): { bg: string; fg: string } {
   switch (status) {
     case 'INCREASE':
       return { bg: colors.successSurface, fg: colors.success };
@@ -44,6 +48,8 @@ export function ProgressionCard({
   onDismiss,
   onRestore,
 }: ProgressionCardProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [configExpanded, setConfigExpanded] = useState(false);
   const [minRepsText, setMinRepsText] = useState(String(settings.targetRepsMin));
   const [maxRepsText, setMaxRepsText] = useState(String(settings.targetRepsMax));
@@ -52,7 +58,7 @@ export function ProgressionCard({
   const [configError, setConfigError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const badgeStyle = getStatusColors(progression.status);
+  const badgeStyle = getStatusColors(progression.status, colors);
 
   const handleToggleConfig = () => {
     if (!configExpanded) {
@@ -271,123 +277,125 @@ export function ProgressionCard({
   );
 }
 
-const styles = StyleSheet.create({
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.headingSize - 2,
-    fontWeight: '700',
-    flex: 1,
-  },
-  badge: {
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.full,
-  },
-  badgeText: {
-    fontSize: typography.captionSize - 1,
-    fontWeight: '700',
-  },
-  reasonText: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    lineHeight: 21,
-  },
-  metricsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  metricCell: {
-    width: '47%',
-    backgroundColor: colors.background,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    padding: spacing.sm,
-    gap: 2,
-  },
-  metricLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  metricValue: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 1,
-    fontWeight: '700',
-  },
-  metaText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  section: {
-    gap: spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: colors.surfaceBorder,
-    paddingTop: spacing.sm,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    fontWeight: '700',
-  },
-  bulletText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-    lineHeight: 19,
-  },
-  historyLine: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  disclaimerBox: {
-    backgroundColor: colors.background,
-    borderRadius: radii.sm,
-    borderLeftWidth: 3,
-    borderLeftColor: colors.primary,
-    padding: spacing.sm,
-  },
-  disclaimerText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    fontStyle: 'italic',
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  dismissedBox: {
-    backgroundColor: colors.background,
-    borderRadius: radii.md,
-    padding: spacing.sm,
-    gap: spacing.sm,
-  },
-  dismissedText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  configBox: {
-    borderTopWidth: 1,
-    borderTopColor: colors.surfaceBorder,
-    paddingTop: spacing.md,
-    gap: spacing.sm,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  inputHalf: {
-    flex: 1,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    headerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    title: {
+      color: colors.textPrimary,
+      fontSize: typography.headingSize - 2,
+      fontWeight: '700',
+      flex: 1,
+    },
+    badge: {
+      paddingHorizontal: spacing.sm + 2,
+      paddingVertical: spacing.xs,
+      borderRadius: radii.full,
+    },
+    badgeText: {
+      fontSize: typography.captionSize - 1,
+      fontWeight: '700',
+    },
+    reasonText: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      lineHeight: 21,
+    },
+    metricsGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+    metricCell: {
+      width: '47%',
+      backgroundColor: colors.background,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      padding: spacing.sm,
+      gap: 2,
+    },
+    metricLabel: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    metricValue: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 1,
+      fontWeight: '700',
+    },
+    metaText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    section: {
+      gap: spacing.xs,
+      borderTopWidth: 1,
+      borderTopColor: colors.surfaceBorder,
+      paddingTop: spacing.sm,
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      fontWeight: '700',
+    },
+    bulletText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+      lineHeight: 19,
+    },
+    historyLine: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    disclaimerBox: {
+      backgroundColor: colors.background,
+      borderRadius: radii.sm,
+      borderLeftWidth: 3,
+      borderLeftColor: colors.primary,
+      padding: spacing.sm,
+    },
+    disclaimerText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      fontStyle: 'italic',
+    },
+    actionsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+    dismissedBox: {
+      backgroundColor: colors.background,
+      borderRadius: radii.md,
+      padding: spacing.sm,
+      gap: spacing.sm,
+    },
+    dismissedText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    configBox: {
+      borderTopWidth: 1,
+      borderTopColor: colors.surfaceBorder,
+      paddingTop: spacing.md,
+      gap: spacing.sm,
+    },
+    inputRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    inputHalf: {
+      flex: 1,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

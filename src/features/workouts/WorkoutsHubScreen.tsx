@@ -9,6 +9,7 @@ import type { SessionExecutionView, TemplateLibrarySummary } from '@/domain';
 import { radii, spacing, touchTargets, typography, useThemeColors } from '@/theme';
 
 export interface WorkoutsHubScreenProps {
+  readonly refreshTick?: number;
   readonly onAddFreeWorkout: () => void;
   readonly onAddFromTemplate: () => void;
   readonly onOpenActiveSession: (sessionId: string) => void;
@@ -20,6 +21,7 @@ export interface WorkoutsHubScreenProps {
 }
 
 export function WorkoutsHubScreen({
+  refreshTick = 0,
   onAddFreeWorkout,
   onAddFromTemplate,
   onOpenActiveSession,
@@ -67,7 +69,7 @@ export function WorkoutsHubScreen({
     return () => {
       active = false;
     };
-  }, [templateLibraryService, workoutSessionService]);
+  }, [templateLibraryService, workoutSessionService, refreshTick]);
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>

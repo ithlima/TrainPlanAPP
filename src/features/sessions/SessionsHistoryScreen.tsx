@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,7 +6,8 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppCard, ChipSelector, EmptyState, ScreenHeader } from '@/components';
 import { formatCivilDatePtBr, isAppError } from '@/domain';
 import type { DashboardIndicators, SessionHistoryEntry, WorkoutSessionStatus } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 type StatusFilter = 'COMPLETED' | 'INTERRUPTED' | 'ALL';
 
@@ -17,6 +18,7 @@ const FILTER_OPTIONS: readonly { readonly value: StatusFilter; readonly label: s
 ];
 
 export interface SessionsHistoryScreenProps {
+  readonly refreshTick?: number;
   readonly onOpenSession: (sessionId: string) => void;
   readonly onStartWorkout: () => void;
   readonly onOpenAnalytics?: () => void;
@@ -24,11 +26,14 @@ export interface SessionsHistoryScreenProps {
 }
 
 export function SessionsHistoryScreen({
+  refreshTick = 0,
   onOpenSession,
   onStartWorkout,
   onOpenAnalytics,
   onBack,
 }: SessionsHistoryScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { sessionReadModelService } = useAppServices();
   const [filter, setFilter] = useState<StatusFilter>('COMPLETED');
   const [entries, setEntries] = useState<SessionHistoryEntry[]>([]);
@@ -65,7 +70,7 @@ export function SessionsHistoryScreen({
     return () => {
       active = false;
     };
-  }, [sessionReadModelService, filter]);
+  }, [sessionReadModelService, filter, refreshTick]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -153,61 +158,63 @@ export function SessionsHistoryScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  indicatorTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  indicatorLine: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  cardTitle: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  statusBadge: {
-    backgroundColor: colors.accentSoft,
-    color: colors.primary,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  meta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    indicatorTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    indicatorLine: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    cardTitle: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    statusBadge: {
+      backgroundColor: colors.accentSoft,
+      color: colors.primary,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.full,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    meta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

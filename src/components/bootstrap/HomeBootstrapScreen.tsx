@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 import { BrandMarkSvg } from '../BrandMarkSvg';
 import { AppButton } from '../ui/AppButton';
@@ -14,6 +16,9 @@ const CHECK_BADGES = [
 ] as const;
 
 export function HomeBootstrapScreen() {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
@@ -85,66 +90,68 @@ export function HomeBootstrapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
-    gap: spacing.md,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.titleSize,
-    fontWeight: '700',
-    marginTop: spacing.xs,
-  },
-  subtitle: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-    textAlign: 'center',
-  },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    marginTop: spacing.sm,
-    backgroundColor: colors.surface,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  cardTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  badges: {
-    gap: spacing.sm,
-  },
-  badge: {
-    backgroundColor: colors.successSurface,
-    borderRadius: radii.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    alignItems: 'center',
-  },
-  badgeText: {
-    color: colors.success,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  navCard: {
-    width: '100%',
-    maxWidth: 360,
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    container: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.lg,
+      gap: spacing.md,
+    },
+    title: {
+      color: colors.textPrimary,
+      fontSize: typography.titleSize,
+      fontWeight: '700',
+      marginTop: spacing.xs,
+    },
+    subtitle: {
+      color: colors.textSecondary,
+      fontSize: typography.bodySize,
+      textAlign: 'center',
+    },
+    card: {
+      width: '100%',
+      maxWidth: 360,
+      marginTop: spacing.sm,
+      backgroundColor: colors.surface,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.lg,
+      padding: spacing.lg,
+      gap: spacing.md,
+    },
+    cardTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '600',
+      textAlign: 'center',
+    },
+    badges: {
+      gap: spacing.sm,
+    },
+    badge: {
+      backgroundColor: colors.successSurface,
+      borderRadius: radii.md,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
+      alignItems: 'center',
+    },
+    badgeText: {
+      color: colors.success,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    navCard: {
+      width: '100%',
+      maxWidth: 360,
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+  });
+}

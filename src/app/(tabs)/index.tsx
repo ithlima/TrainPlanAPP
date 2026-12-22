@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 
 import { DashboardScreen } from '@/features';
+import { useFocusRefreshTick } from '@/hooks/useFocusRefreshTick';
 
 export default function HomeTabRoute() {
+  const refreshTick = useFocusRefreshTick();
   return (
     <DashboardScreen
+      refreshTick={refreshTick}
       onOpenCalendar={() => router.navigate('/calendar')}
       onOpenStartWorkout={(options) => {
         if (options?.date || options?.templateId) {

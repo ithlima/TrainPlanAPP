@@ -1,10 +1,12 @@
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton, AppCard, ScreenHeader } from '@/components';
 import { formatLoadValue } from '@/domain';
 import type { TemplateBuilderDraft, TemplateVersionDiff } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 export interface TemplateSummaryStepProps {
   readonly draft: TemplateBuilderDraft;
@@ -35,6 +37,8 @@ export function TemplateSummaryStep({
   onSaveDraft,
   onBack,
 }: TemplateSummaryStepProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const totalSets = draft.exercises.reduce((acc, item) => acc + item.sets.length, 0);
   const nextVersion = diff?.requiresVersionIncrement ? currentVersion + 1 : currentVersion;
   const needsConfirmation =
@@ -152,120 +156,122 @@ export function TemplateSummaryStep({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-    gap: spacing.xs,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  summaryHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  templateTitle: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: typography.headingSize,
-    fontWeight: '700',
-  },
-  versionBadge: {
-    backgroundColor: colors.accentSoft,
-    color: colors.primary,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  summaryMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  prescriptionHint: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    lineHeight: 18,
-  },
-  notes: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    fontStyle: 'italic',
-  },
-  versionTitle: {
-    color: colors.warning,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  versionText: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    lineHeight: 19,
-  },
-  versionMeta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.warning,
-    backgroundColor: colors.warningSurface,
-    marginTop: spacing.xs,
-  },
-  checkboxChecked: {
-    borderColor: colors.success,
-    backgroundColor: colors.successSurface,
-  },
-  checkboxMark: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 2,
-  },
-  checkboxLabel: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  exerciseTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  setLine: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  warningText: {
-    color: colors.warning,
-    fontSize: typography.captionSize,
-  },
-  actions: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+      gap: spacing.xs,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    summaryHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    templateTitle: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontSize: typography.headingSize,
+      fontWeight: '700',
+    },
+    versionBadge: {
+      backgroundColor: colors.accentSoft,
+      color: colors.primary,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.full,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    summaryMeta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    prescriptionHint: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      lineHeight: 18,
+    },
+    notes: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      fontStyle: 'italic',
+    },
+    versionTitle: {
+      color: colors.warning,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    versionText: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      lineHeight: 19,
+    },
+    versionMeta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    checkboxRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      padding: spacing.sm,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.warning,
+      backgroundColor: colors.warningSurface,
+      marginTop: spacing.xs,
+    },
+    checkboxChecked: {
+      borderColor: colors.success,
+      backgroundColor: colors.successSurface,
+    },
+    checkboxMark: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 2,
+    },
+    checkboxLabel: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    exerciseTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    setLine: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    warningText: {
+      color: colors.warning,
+      fontSize: typography.captionSize,
+    },
+    actions: {
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+  });
+}

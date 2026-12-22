@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 
 import { CalendarScreen } from '@/features';
+import { useFocusRefreshTick } from '@/hooks/useFocusRefreshTick';
 
 export default function CalendarTabRoute() {
+  const refreshTick = useFocusRefreshTick();
   return (
     <CalendarScreen
+      refreshTick={refreshTick}
       onOpenWeeklySchedule={() => router.push('/calendar/schedule')}
       onAddFreeWorkout={(date) =>
         router.push({ pathname: '/sessions/start', params: { date, flow: 'free' } })

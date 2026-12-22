@@ -2,6 +2,30 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [1.0.0] — Missão 012 (Auditoria Final e Release) — 2026-12-21
+
+### Corrigido
+
+- **Tema claro/escuro 100% dinâmico:** migrados os 24 arquivos legados em `src/app/`, `src/bootstrap/`, `src/components/` e `src/features/` de `colors` estático para `useThemeColors()` + `createStyles(colors)`, eliminando qualquer problema de contraste ao alternar para o tema claro.
+- **Revalidação de foco entre abas e rotas em pilha:** criado `src/hooks/useFocusRefreshTick.ts` e integrado às 5 abas nativas (`Início`, `Calendário`, `Treinos`, `Histórico`, `Perfil`) para atualizar automaticamente os dados ao retornar de rotas `Stack`.
+
+### Adicionado
+
+- **Suíte de Auditoria Final (`tests/integration/audit/release-1.0.0-audit.integration.test.tsx`):** valida de ponta a ponta os **10 cenários críticos dos modelos** (criação com 3 exercícios e séries personalizadas, execução, aumento de carga, redução de carga, alteração de reps, check-in, atualização automática das referências sem alterar prescrição inicial, imutabilidade de sessão antiga, recálculo cronológico real em edição de sessão antiga vs. recente, e promoção de treino livre em modelo sem duplicar histórico), integridade SQLite (`quick_check`/`foreign_key_check`), backup/restauração `REPLACE` e renderização em tema claro.
+- **Versionamento `1.0.0`:** atualizado em `package.json`, `package-lock.json`, `app.json` (incluindo `adaptiveIcon.backgroundColor: "#15181a"`) e `SettingsScreen.tsx`.
+
+### Documentação
+
+- Atualizados [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md) (procedimentos completos de backup, compilação local Android/iOS gratuita e manutenção), [README.md](./README.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
+### Verificações
+
+- `npm run validate`: aprovado (`format:check`, `lint`, `typecheck`, Jest **28/28 suítes / 71/71 testes**, `expo-doctor` **20/20**).
+- `npm run test:unit`: **9/9 suítes / 38/38 testes**.
+- `npm run test:integration`: **19/19 suítes / 33/33 testes**.
+- `npx expo install --check`: dependências alinhadas ao Expo SDK 58.
+- `npx expo export --platform android --platform ios`: bundles Hermes `.hbc` gerados com sucesso.
+
 ## [Missão 011] — 2026-12-21
 
 ### Adicionado

@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppButton, AppCard } from '@/components';
 import { formatLoadValue, formatWeekdayWithDatePtBr } from '@/domain';
 import type { CalendarDayDetailView, SessionExecutionView } from '@/domain';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 export interface CalendarDayPanelProps {
   readonly detail: CalendarDayDetailView;
@@ -20,6 +22,7 @@ function renderSessionDetails(
   badgeLabel: string,
   badgeColor: 'success' | 'warning' | 'primary',
   onOpenSession: (sessionId: string) => void,
+  styles: ReturnType<typeof createStyles>,
 ) {
   return (
     <View key={sessionView.session.id} style={styles.sessionBox}>
@@ -87,6 +90,8 @@ export function CalendarDayPanel({
   onToggleRestDay,
   onOpenSession,
 }: CalendarDayPanelProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const suggestedTemplateIds = detail.plannedWorkouts.map((item) => item.templateId);
   const hasRestOverride = detail.restDayOverrideId !== null;
 
@@ -170,7 +175,7 @@ export function CalendarDayPanel({
           <Text style={styles.emptyLine}>Nenhuma sessão concluída nesta data.</Text>
         ) : (
           detail.completedSessions.map((sessionView) =>
-            renderSessionDetails(sessionView, 'Concluído', 'success', onOpenSession),
+            renderSessionDetails(sessionView, 'Concluído', 'success', onOpenSession, styles),
           )
         )}
       </View>
@@ -181,7 +186,7 @@ export function CalendarDayPanel({
             {`Sessões interrompidas (${detail.interruptedSessions.length})`}
           </Text>
           {detail.interruptedSessions.map((sessionView) =>
-            renderSessionDetails(sessionView, 'Interrompido', 'warning', onOpenSession),
+            renderSessionDetails(sessionView, 'Interrompido', 'warning', onOpenSession, styles),
           )}
         </View>
       ) : null}
@@ -192,7 +197,7 @@ export function CalendarDayPanel({
             {`Em andamento (${detail.inProgressSessions.length})`}
           </Text>
           {detail.inProgressSessions.map((sessionView) =>
-            renderSessionDetails(sessionView, 'Em andamento', 'primary', onOpenSession),
+            renderSessionDetails(sessionView, 'Em andamento', 'primary', onOpenSession, styles),
           )}
         </View>
       ) : null}
@@ -200,124 +205,126 @@ export function CalendarDayPanel({
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
-  dateTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 2,
-    fontWeight: '700',
-  },
-  actionsColumn: {
-    gap: spacing.xs + 2,
-  },
-  overlapBanner: {
-    backgroundColor: colors.warningSurface,
-    borderColor: colors.warning,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm,
-  },
-  overlapText: {
-    color: colors.warning,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '600',
-  },
-  section: {
-    gap: spacing.xs + 2,
-    marginTop: spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: colors.surfaceBorder,
-    paddingTop: spacing.sm,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize + 1,
-    fontWeight: '700',
-  },
-  emptyLine: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  plannedRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 2,
-  },
-  plannedInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  plannedTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize + 1,
-    fontWeight: '700',
-  },
-  sessionBox: {
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 2,
-    gap: spacing.xs + 2,
-  },
-  sessionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  sessionTitle: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  exerciseBlock: {
-    gap: 2,
-  },
-  exerciseName: {
-    color: colors.textPrimary,
-    fontSize: typography.captionSize,
-    fontWeight: '700',
-  },
-  setLine: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  meta: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-  },
-  badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    fontSize: typography.captionSize - 2,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  badgeSuccess: {
-    backgroundColor: colors.successSurface,
-    color: colors.success,
-  },
-  badgeWarning: {
-    backgroundColor: colors.warningSurface,
-    color: colors.warning,
-  },
-  badgePrimary: {
-    backgroundColor: colors.accentSoft,
-    color: colors.primary,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+      flexWrap: 'wrap',
+    },
+    dateTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 2,
+      fontWeight: '700',
+    },
+    actionsColumn: {
+      gap: spacing.xs + 2,
+    },
+    overlapBanner: {
+      backgroundColor: colors.warningSurface,
+      borderColor: colors.warning,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm,
+    },
+    overlapText: {
+      color: colors.warning,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '600',
+    },
+    section: {
+      gap: spacing.xs + 2,
+      marginTop: spacing.xs,
+      borderTopWidth: 1,
+      borderTopColor: colors.surfaceBorder,
+      paddingTop: spacing.sm,
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize + 1,
+      fontWeight: '700',
+    },
+    emptyLine: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    plannedRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.inputBackground,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 2,
+    },
+    plannedInfo: {
+      flex: 1,
+      gap: 2,
+    },
+    plannedTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize + 1,
+      fontWeight: '700',
+    },
+    sessionBox: {
+      backgroundColor: colors.inputBackground,
+      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 2,
+      gap: spacing.xs + 2,
+    },
+    sessionHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    sessionTitle: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    exerciseBlock: {
+      gap: 2,
+    },
+    exerciseName: {
+      color: colors.textPrimary,
+      fontSize: typography.captionSize,
+      fontWeight: '700',
+    },
+    setLine: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    meta: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+    },
+    badge: {
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radii.full,
+      fontSize: typography.captionSize - 2,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    badgeSuccess: {
+      backgroundColor: colors.successSurface,
+      color: colors.success,
+    },
+    badgeWarning: {
+      backgroundColor: colors.warningSurface,
+      color: colors.warning,
+    },
+    badgePrimary: {
+      backgroundColor: colors.accentSoft,
+      color: colors.primary,
+    },
+  });
+}

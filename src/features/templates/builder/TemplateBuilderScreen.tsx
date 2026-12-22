@@ -20,7 +20,8 @@ import type {
 } from '@/domain';
 import { ExercisePickerModal } from '@/features/exercises/ExercisePickerModal';
 import { templateStructureToDraft } from '@/services';
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 import { TemplateExerciseSetsEditor } from './TemplateExerciseSetsEditor';
 import { TemplateSummaryStep } from './TemplateSummaryStep';
@@ -38,6 +39,8 @@ export function TemplateBuilderScreen({
   onSaved,
   onCancel,
 }: TemplateBuilderScreenProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { unitOfWork, templateBuilderService } = useAppServices();
 
   const [step, setStep] = useState<BuilderStep>('TITLE');
@@ -436,88 +439,90 @@ export function TemplateBuilderScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  loadingText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-  },
-  content: {
-    padding: spacing.md,
-    gap: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  stepSection: {
-    gap: spacing.md,
-  },
-  draftTitleLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '600',
-  },
-  draftTitleValue: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize + 1,
-    fontWeight: '700',
-  },
-  exerciseCardTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  pendingText: {
-    color: colors.warning,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  setsPreview: {
-    gap: 2,
-  },
-  setPreview: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-  },
-  exerciseActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs + 2,
-    marginTop: spacing.xs,
-  },
-  stepFooter: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  errorBanner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  successBanner: {
-    backgroundColor: colors.successSurface,
-    borderColor: colors.success,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    padding: spacing.sm + 4,
-  },
-  successText: {
-    color: colors.success,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    loadingText: {
+      color: colors.textSecondary,
+      fontSize: typography.bodySize,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    stepSection: {
+      gap: spacing.md,
+    },
+    draftTitleLabel: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '600',
+    },
+    draftTitleValue: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize + 1,
+      fontWeight: '700',
+    },
+    exerciseCardTitle: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    pendingText: {
+      color: colors.warning,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    setsPreview: {
+      gap: 2,
+    },
+    setPreview: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+    },
+    exerciseActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs + 2,
+      marginTop: spacing.xs,
+    },
+    stepFooter: {
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+    errorBanner: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.danger,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+    successBanner: {
+      backgroundColor: colors.successSurface,
+      borderColor: colors.success,
+      borderWidth: 1,
+      borderRadius: radii.md,
+      padding: spacing.sm + 4,
+    },
+    successText: {
+      color: colors.success,
+      fontSize: typography.captionSize,
+      fontWeight: '600',
+    },
+  });
+}

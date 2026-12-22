@@ -62,6 +62,7 @@ interface DashboardState {
 
 export interface DashboardScreenProps {
   readonly referenceDate?: string;
+  readonly refreshTick?: number;
   readonly onOpenCalendar: () => void;
   readonly onOpenStartWorkout: (options?: {
     readonly date?: string;
@@ -76,6 +77,7 @@ export interface DashboardScreenProps {
 
 export function DashboardScreen({
   referenceDate,
+  refreshTick = 0,
   onOpenCalendar,
   onOpenStartWorkout,
   onOpenActiveSession,
@@ -174,7 +176,7 @@ export function DashboardScreen({
     return () => {
       active = false;
     };
-  }, [fetchDashboard]);
+  }, [fetchDashboard, refreshTick]);
 
   const handleRetry = async () => {
     setLoading(true);

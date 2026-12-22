@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { ErrorFallbackView } from '@/components/error/ErrorFallbackView';
 import type { AppError } from '@/domain';
-import { colors, spacing, typography } from '@/theme';
+import { spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 import { normalizeUnknownError } from '@/utils';
 
 import { initializeAppServices } from './createAppServices';
@@ -19,6 +20,8 @@ export interface AppServicesProviderProps {
 }
 
 export function AppServicesProvider({ children, services: injected }: AppServicesProviderProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [loadedServices, setLoadedServices] = useState<AppServices | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -83,17 +86,19 @@ export function useAppServices(): AppServices {
   return context;
 }
 
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.background,
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  loadingText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySize,
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    loadingContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: colors.background,
+      gap: spacing.md,
+      padding: spacing.lg,
+    },
+    loadingText: {
+      color: colors.textSecondary,
+      fontSize: typography.bodySize,
+    },
+  });
+}

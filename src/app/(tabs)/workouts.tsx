@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 
 import { WorkoutsHubScreen } from '@/features';
+import { useFocusRefreshTick } from '@/hooks/useFocusRefreshTick';
 
 export default function WorkoutsTabRoute() {
+  const refreshTick = useFocusRefreshTick();
   return (
     <WorkoutsHubScreen
+      refreshTick={refreshTick}
       onAddFreeWorkout={() =>
         router.push({ pathname: '/sessions/start', params: { flow: 'free' } })
       }

@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
 
 import type { ChartDataPoint } from '@/domain';
-import { colors, spacing, typography } from '@/theme';
+import { spacing, typography, useThemeColors } from '@/theme';
+import type { ColorPalette } from '@/theme';
 
 export interface SvgBarChartProps {
   readonly title: string;
@@ -18,11 +20,14 @@ export function SvgBarChart({
   title,
   points,
   unitLabel = '',
-  barColor = colors.warning,
+  barColor,
   height = 180,
   width = 320,
   testID,
 }: SvgBarChartProps) {
+  const colors = useThemeColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const effectiveBarColor = barColor ?? colors.warning;
   const paddingLeft = 48;
   const paddingRight = 14;
   const paddingTop = 16;
@@ -114,7 +119,7 @@ export function SvgBarChart({
                       height={barHeight}
                       rx={3}
                       ry={3}
-                      fill={barColor}
+                      fill={effectiveBarColor}
                     />
                     {xLabelIndices.has(index) ? (
                       <SvgText
@@ -153,35 +158,37 @@ export function SvgBarChart({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    gap: spacing.sm,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-  },
-  emptyBox: {
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    borderRadius: 10,
-    padding: spacing.md,
-    alignItems: 'center',
-  },
-  emptyText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize,
-    textAlign: 'center',
-  },
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.xs,
-  },
-  metaText: {
-    color: colors.textSecondary,
-    fontSize: typography.captionSize - 1,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ColorPalette) {
+  return StyleSheet.create({
+    container: {
+      gap: spacing.sm,
+    },
+    title: {
+      color: colors.textPrimary,
+      fontSize: typography.bodySize,
+      fontWeight: '700',
+    },
+    emptyBox: {
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      borderRadius: 10,
+      padding: spacing.md,
+      alignItems: 'center',
+    },
+    emptyText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize,
+      textAlign: 'center',
+    },
+    footerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginTop: spacing.xs,
+    },
+    metaText: {
+      color: colors.textSecondary,
+      fontSize: typography.captionSize - 1,
+      fontWeight: '600',
+    },
+  });
+}

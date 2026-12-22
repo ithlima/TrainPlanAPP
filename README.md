@@ -2,7 +2,7 @@
 
 Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
 
-> **Status Atual:** Missão 011 concluída — frontend definitivo em React Native + Expo com design system claro/escuro ("Ferro, giz e o verde da anilha de 10 kg"), ícones `react-native-svg`, navegação nativa por 5 abas (`Início`, `Calendário`, `Treinos`, `Histórico`, `Perfil`) + pilha para rotas secundárias, todas as 20 telas conectadas aos serviços e repositórios SQLite reais (incluindo Dashboard, Hub de Treinos, Configurações e Backup JSON/CSV). _(Nota: `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git)._
+> **Status Atual:** **Versão `1.0.0` — Auditada e Aprovada (Missão 012).** Aplicativo completo em React Native + Expo SDK 58 (`100%` offline, custo zero), design system claro e escuro totalmente dinâmico, navegação nativa por 5 abas (`Início`, `Calendário`, `Treinos`, `Histórico`, `Perfil`) + pilha para rotas secundárias, revalidação automática de foco entre abas e rotas, SQLite local (`13 tabelas`, `user_version = 2`), gráficos `react-native-svg`, motor determinístico de progressão e backup JSON/CSV com integridade SHA-256. _(Nota: `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git)._
 
 ---
 
@@ -28,7 +28,14 @@ npm start          # Inicia o servidor Metro do Expo
 | `npm run android`          | Executa o aplicativo no Android.                                                                    |
 | `npm run ios`              | Executa o aplicativo no iOS.                                                                        |
 
-Guia completo de instalação, versões e justificativas de dependências: [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md).
+## Backup e Compilação Local (Custo Zero)
+
+- **Backup:** acesse **Perfil → Backup e restauração** (`/backup`) para exportar/importar JSON versionado (`v2`, retrocompatível com `v1`) ou exportar planilhas CSV (RFC 4180).
+- **Bundle Hermes (Android/iOS):** `npx expo export --platform android --platform ios --output-dir .expo-verify-dist`
+- **APK/AAB Android local:** `npx expo prebuild --platform android && cd android && ./gradlew assembleRelease` (requer Android Studio/JDK/SDK local).
+- **IPA iOS local:** `npx expo prebuild --platform ios && cd ios && pod install` (requer macOS + Xcode).
+
+Guia completo de instalação, backup, compilação e manutenção: [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md).
 
 ---
 
