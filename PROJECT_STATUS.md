@@ -1,15 +1,15 @@
 # PROJECT_STATUS — AcadMarjor
 
-> **Última atualização:** 2026-12-21
-> **Versão:** **`1.0.0`** — Nativo (Android/iOS) + **Web/PWA** (Cloudflare Pages gratuito)
+> **Última atualização:** 2026-12-22
+> **Versão:** **`1.0.0`** — Nativo (Android/iOS) + **Web/PWA** (Cloudflare Workers Static Assets / Pages gratuito)
 > **Nota:** `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git.
-> **Estado atual:** **Implementado e Validado em Build Multiplataforma** (pendente teste manual em iPhone Safari e Android Chrome reais após deploy HTTPS no Cloudflare Pages)
+> **Estado atual:** **Alinhamento Visual Pixel-Perfect com Protótipo Lovable concluído e publicado**
 
 ---
 
 ## Resumo Executivo
 
-A atualização oficial de escopo **Web/PWA** foi implementada sobre a `v1.0.0` sem alterar nenhuma regra de negócio nem remover suporte nativo: `react-dom`, `react-native-web`, `metro.config.js` (`.wasm` + `COOP`/`COEP`/`CORP`), `PRAGMAs` Web seguros para `OPFS`, `public/manifest.json`, `public/_headers`, `public/_redirects`, `public/sw.js` (offline-first), ícones PWA (`180`/`192`/`512`/`maskable`), `src/app/+html.tsx` e download/upload local de backup na Web. Validado via `npm run validate` (**29/29 suítes / 75/75 testes**, `expo-doctor 20/20`) e `npx expo export --platform web --platform android --platform ios` (com `wa-sqlite.*.wasm` de `641 KB` e `worker-*.js` verificados em `dist`).
+A camada visual do AcadMarjor foi alinhada ao protótipo Lovable (`pixel-perfect-screenshot-main/expo/`) mantendo intacto todo o banco SQLite local (`expo-sqlite` + `wa-sqlite.wasm`), regras de negócio e arquitetura em 7 camadas: fonte condensada **`Big Shoulders Display`** embarcada offline via `expo-font` (e cacheada no Service Worker `acadmarjor-pwa-v1.1.0`), **`FloatingTabBar`** em cápsula translúcida com efeito vidro + botão circular `+`, largura máxima centralizada **`readableContentStyle` (`640px`)** em todas as telas e primitivos **`SetTokens`**, **`Figure`**, **`DateBlock`** e **`SegmentedControl`** aplicados em todo o aplicativo. O fallback SPA do Cloudflare usa `wrangler.jsonc` (`not_found_handling: "single-page-application"`) sem `public/_redirects`.
 
 ---
 

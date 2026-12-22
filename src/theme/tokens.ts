@@ -140,6 +140,22 @@ export const typography = {
   captionSize: 13,
 } as const;
 
+export const fonts = {
+  displayBold: 'BigShouldersDisplay_700Bold',
+  display: 'BigShouldersDisplay_800ExtraBold',
+  displayBlack: 'BigShouldersDisplay_900Black',
+} as const;
+
+export const READABLE_WIDTH = 640;
+
+export const TAB_BAR_CLEARANCE = 112;
+
+export const readableContentStyle: ViewStyle = {
+  width: '100%',
+  maxWidth: READABLE_WIDTH,
+  alignSelf: 'center',
+};
+
 export const touchTargets = {
   minSize: 44,
   primaryButton: 54,

@@ -1,12 +1,16 @@
 export {
   colors,
+  fonts,
   getCardElevation,
   hairline,
   innerRadius,
   palettes,
   platePalettes,
   radii,
+  READABLE_WIDTH,
+  readableContentStyle,
   spacing,
+  TAB_BAR_CLEARANCE,
   touchTargets,
   typography,
 } from './tokens';

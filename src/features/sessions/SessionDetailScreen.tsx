@@ -3,7 +3,15 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, AppInput, EmptyState, ScreenHeader } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  EmptyState,
+  Figure,
+  ScreenHeader,
+  SetTokens,
+} from '@/components';
 import {
   formatCivilDatePtBr,
   formatLoadValue,
@@ -12,7 +20,7 @@ import {
   parsePositiveIntegerRepsInput,
 } from '@/domain';
 import type { SessionExecutionView } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 export interface SessionDetailScreenProps {
@@ -190,7 +198,7 @@ export function SessionDetailScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title={view.session.workoutTitleSnapshot}
           subtitle={`${statusLabel} · ${formatCivilDatePtBr(view.session.sessionDate)} às ${view.session.localStartTime} · ${originLabel}`}
@@ -211,14 +219,26 @@ export function SessionDetailScreen({
           </View>
         ) : null}
 
-        <AppCard>
-          <Text style={styles.summaryText}>
-            {`Séries concluídas: ${view.completedSetsCount}/${view.totalSetsCount}`}
-          </Text>
-          <Text style={styles.summaryMeta}>
-            {`Volume total — kg: ${view.volumeByUnit.kg} · lb: ${view.volumeByUnit.lb}`}
-          </Text>
-        </AppCard>
+        <View style={styles.figuresRow}>
+          <View>
+            <Text style={styles.summaryMeta}>Séries</Text>
+            <Figure
+              value={String(view.completedSetsCount)}
+              unit={`de ${view.totalSetsCount}`}
+              size={28}
+            />
+          </View>
+          <View>
+            <Text style={styles.summaryMeta}>Volume (kg)</Text>
+            <Figure value={String(view.volumeByUnit.kg)} unit="kg" size={28} />
+          </View>
+          {view.volumeByUnit.lb > 0 ? (
+            <View>
+              <Text style={styles.summaryMeta}>Volume (lb)</Text>
+              <Figure value={String(view.volumeByUnit.lb)} unit="lb" size={28} />
+            </View>
+          ) : null}
+        </View>
 
         {editing ? (
           <AppCard highlighted>
@@ -236,6 +256,20 @@ export function SessionDetailScreen({
             <Text style={styles.exerciseTitle}>
               {`Exercício ${exIndex + 1} — ${entry.exercise.exerciseNameSnapshot}`}
             </Text>
+            <SetTokens
+              sets={entry.sets
+                .filter(
+                  (sv) =>
+                    sv.set.completionStatus === 'COMPLETED' &&
+                    sv.set.executedLoad !== null &&
+                    sv.set.executedReps !== null,
+                )
+                .map((sv) => ({
+                  reps: sv.set.executedReps ?? 0,
+                  load: sv.set.executedLoad ?? 0,
+                  unit: sv.set.loadUnit,
+                }))}
+            />
             {entry.sets.map((setView, setIndex) => {
               const draft = editSets[setView.set.id] ?? { load: '0', reps: '1' };
               return (
@@ -373,6 +407,10 @@ function createStyles(colors: ColorPalette) {
       gap: spacing.md,
       paddingBottom: spacing.xl,
     },
+    figuresRow: {
+      flexDirection: 'row',
+      gap: spacing.group,
+    },
     summaryText: {
       color: colors.textPrimary,
       fontSize: typography.bodySize,
@@ -394,8 +432,10 @@ function createStyles(colors: ColorPalette) {
     },
     exerciseTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     setRow: {
       backgroundColor: colors.inputBackground,

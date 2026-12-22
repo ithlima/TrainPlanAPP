@@ -3,10 +3,19 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppCard, AppIcon, ChipSelector, ScreenHeader } from '@/components';
+import { AppCard, AppIcon, ScreenHeader, SegmentedControl } from '@/components';
 import type { AppIconName } from '@/components';
 import { isAppError } from '@/domain';
-import { spacing, touchTargets, typography, useTheme, useThemeColors } from '@/theme';
+import {
+  hairline,
+  readableContentStyle,
+  spacing,
+  TAB_BAR_CLEARANCE,
+  touchTargets,
+  typography,
+  useTheme,
+  useThemeColors,
+} from '@/theme';
 import type { ThemePreference } from '@/theme';
 
 const THEME_OPTIONS: readonly { readonly value: ThemePreference; readonly label: string }[] = [
@@ -43,7 +52,9 @@ function MenuRow({ icon, label, detail, onPress, first = false }: MenuRowProps) 
     </>
   );
 
-  const separatorStyle = first ? null : { borderTopWidth: 1, borderTopColor: colors.surfaceBorder };
+  const separatorStyle = first
+    ? null
+    : { borderTopWidth: hairline, borderTopColor: colors.surfaceBorder };
 
   if (!onPress) {
     return <View style={[styles.row, separatorStyle]}>{content}</View>;
@@ -122,7 +133,7 @@ export function SettingsScreen({
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title="Perfil e Configurações"
           subtitle="Preferências locais, resumo do diário e backup 100% offline."
@@ -130,10 +141,10 @@ export function SettingsScreen({
 
         <AppCard>
           <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>Aparência</Text>
-          <ChipSelector
+          <SegmentedControl
             options={THEME_OPTIONS}
-            selectedValue={preference}
-            onSelect={setPreference}
+            value={preference}
+            onChange={setPreference}
             accessibilityGroupLabel="Selecionar tema visual"
           />
           <Text style={[styles.hintText, { color: colors.textSecondary }]}>
@@ -215,7 +226,7 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.margin,
     gap: spacing.md,
-    paddingBottom: spacing.pause,
+    paddingBottom: TAB_BAR_CLEARANCE,
   },
   groupTitle: {
     fontSize: typography.captionSize,

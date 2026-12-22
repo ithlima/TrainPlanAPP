@@ -13,7 +13,7 @@ import {
   validateExerciseInput,
 } from '@/domain';
 import type { Exercise, LoadModality, LoadUnit } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 export interface ExerciseFormModalProps {
@@ -102,7 +102,10 @@ function ExerciseFormBody({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[readableContentStyle, styles.content]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ScreenHeader
           title={editingExercise ? 'Editar exercício' : 'Novo exercício'}
           subtitle="Configure os dados do movimento. Você pode usar sugestões ou digitar valores personalizados."

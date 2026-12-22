@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, AppInput, EmptyState, ScreenHeader } from '@/components';
+import { AppButton, AppCard, AppInput, EmptyState, ScreenHeader, SetTokens } from '@/components';
 import {
   analyzeTemplateDiff,
   formatLoadValue,
@@ -20,7 +20,7 @@ import type {
 } from '@/domain';
 import { ExercisePickerModal } from '@/features/exercises/ExercisePickerModal';
 import { templateStructureToDraft } from '@/services';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 import { TemplateExerciseSetsEditor } from './TemplateExerciseSetsEditor';
@@ -250,7 +250,10 @@ export function TemplateBuilderScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[readableContentStyle, styles.content]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ScreenHeader
           title={
             step === 'TITLE'
@@ -358,13 +361,28 @@ export function TemplateBuilderScreen({
                   key={exercise.id ?? `${exercise.exerciseId}-${index}`}
                   highlighted={exercise.sets.length === 0}
                 >
-                  <Text style={styles.exerciseCardTitle}>
-                    {`Exercício ${index + 1} — ${exercise.exerciseNameSnapshot ?? `Exercício ${index + 1}`}`}
-                  </Text>
+                  <View style={styles.exerciseTitleRow}>
+                    <View
+                      style={[styles.exerciseNumBadge, { backgroundColor: colors.surfaceElevated }]}
+                    >
+                      <Text style={styles.exerciseNumText}>{index + 1}</Text>
+                    </View>
+                    <Text style={styles.exerciseCardTitle}>
+                      {`Exercício ${index + 1} — ${exercise.exerciseNameSnapshot ?? `Exercício ${index + 1}`}`}
+                    </Text>
+                  </View>
                   {exercise.sets.length === 0 ? (
                     <Text style={styles.pendingText}>Pendente: configure ao menos 1 série.</Text>
                   ) : (
                     <View style={styles.setsPreview}>
+                      <SetTokens
+                        sets={exercise.sets.map((set) => ({
+                          reps: set.initialReps,
+                          load: set.initialLoad,
+                          unit: set.loadUnit,
+                        }))}
+                        max={4}
+                      />
                       {exercise.sets.map((set, setIndex) => (
                         <Text key={set.id ?? `prev-${index}-${setIndex}`} style={styles.setPreview}>
                           {`Série ${setIndex + 1}: ${set.initialReps} reps / ${formatLoadValue(set.initialLoad, set.loadUnit)}`}
@@ -473,10 +491,31 @@ function createStyles(colors: ColorPalette) {
       fontSize: typography.bodySize + 1,
       fontWeight: '700',
     },
-    exerciseCardTitle: {
+    exerciseTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.item,
+    },
+    exerciseNumBadge: {
+      width: 40,
+      height: 40,
+      borderRadius: radii.control,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    exerciseNumText: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+    },
+    exerciseCardTitle: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontFamily: fonts.display,
+      fontSize: 21,
+      lineHeight: 25,
+      textTransform: 'uppercase',
     },
     pendingText: {
       color: colors.warning,

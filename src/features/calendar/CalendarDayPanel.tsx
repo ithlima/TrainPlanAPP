@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard } from '@/components';
+import { AppButton, AppCard, SetTokens } from '@/components';
 import { formatLoadValue, formatWeekdayWithDatePtBr } from '@/domain';
 import type { CalendarDayDetailView, SessionExecutionView } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, hairline, radii, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 export interface CalendarDayPanelProps {
@@ -51,6 +51,20 @@ function renderSessionDetails(
           <Text style={styles.exerciseName}>
             {`${exIndex + 1}. ${entry.exercise.exerciseNameSnapshot}`}
           </Text>
+          <SetTokens
+            sets={entry.sets
+              .filter(
+                (sv) =>
+                  sv.set.completionStatus === 'COMPLETED' &&
+                  sv.set.executedLoad !== null &&
+                  sv.set.executedReps !== null,
+              )
+              .map((sv) => ({
+                reps: sv.set.executedReps ?? 0,
+                load: sv.set.executedLoad ?? 0,
+                unit: sv.set.loadUnit,
+              }))}
+          />
           {entry.sets.map((setView, setIndex) => {
             const { set } = setView;
             const summary =
@@ -216,8 +230,10 @@ function createStyles(colors: ColorPalette) {
     },
     dateTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize + 2,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 24,
+      lineHeight: 28,
+      textTransform: 'uppercase',
     },
     actionsColumn: {
       gap: spacing.xs + 2,
@@ -237,14 +253,15 @@ function createStyles(colors: ColorPalette) {
     section: {
       gap: spacing.xs + 2,
       marginTop: spacing.xs,
-      borderTopWidth: 1,
+      borderTopWidth: hairline,
       borderTopColor: colors.surfaceBorder,
       paddingTop: spacing.sm,
     },
     sectionTitle: {
       color: colors.textPrimary,
-      fontSize: typography.captionSize + 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 18,
+      textTransform: 'uppercase',
     },
     emptyLine: {
       color: colors.textSecondary,

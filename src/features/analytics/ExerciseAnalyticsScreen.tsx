@@ -3,7 +3,16 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, ChipSelector, EmptyState, ScreenHeader } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  ChipSelector,
+  DateBlock,
+  EmptyState,
+  Figure,
+  ScreenHeader,
+  SetTokens,
+} from '@/components';
 import { ANALYTICS_PERIOD_OPTIONS, isAppError } from '@/domain';
 import type {
   AnalyticsPeriod,
@@ -12,7 +21,7 @@ import type {
   MetricDelta,
   UpdateProgressionSettingsInput,
 } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 import { ProgressionCard } from './ProgressionCard';
@@ -155,7 +164,7 @@ export function ExerciseAnalyticsScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title={view?.exercise.name ?? 'Análise do exercício'}
           subtitle={
@@ -182,6 +191,27 @@ export function ExerciseAnalyticsScreen({
 
         {view ? (
           <>
+            {view.personalRecords.bestLoad ? (
+              <View style={styles.heroBestRow}>
+                <View style={styles.heroBestLeft}>
+                  <Text style={styles.kpiLabel}>Melhor resultado</Text>
+                  <View style={styles.heroBestFigureRow}>
+                    <Text style={styles.heroBestNumber}>
+                      {String(view.personalRecords.bestLoad.value).replace('.', ',')}
+                    </Text>
+                    <Text style={styles.heroBestUnit}>
+                      {activeUnit} × {view.personalRecords.bestLoad.repsAtBestLoad}
+                    </Text>
+                  </View>
+                  <Text style={styles.kpiSub}>{view.personalRecords.bestLoad.sessionDate}</Text>
+                </View>
+                <View style={styles.heroBestRight}>
+                  <Text style={styles.kpiLabel}>Sessões</Text>
+                  <Figure value={String(view.totalCompletedSessionsAllTime)} size={28} />
+                </View>
+              </View>
+            ) : null}
+
             <AppCard>
               <Text style={styles.sectionTitle}>Período analisado</Text>
               <ChipSelector
@@ -399,17 +429,27 @@ export function ExerciseAnalyticsScreen({
                   .map((session) => (
                     <View key={session.sessionId} style={styles.historySession}>
                       <View style={styles.historyHeader}>
-                        <Text style={styles.historyTitle}>
-                          {session.sessionDate} · {session.workoutTitleSnapshot}
-                        </Text>
+                        <DateBlock date={session.sessionDate} />
+                        <View style={styles.historyTitleCol}>
+                          <Text style={styles.historyTitle}>
+                            {session.sessionDate} · {session.workoutTitleSnapshot}
+                          </Text>
+                          <Text style={styles.historyMeta}>
+                            Máx: {session.maxLoad} {activeUnit} · Volume: {session.totalVolume}{' '}
+                            {activeUnit} · Reps: {session.totalReps}
+                          </Text>
+                        </View>
                         <Text style={styles.originBadge}>
                           {session.creationType === 'FREE' ? 'Livre' : 'Modelo'}
                         </Text>
                       </View>
-                      <Text style={styles.historyMeta}>
-                        Máx: {session.maxLoad} {activeUnit} · Volume: {session.totalVolume}{' '}
-                        {activeUnit} · Reps: {session.totalReps}
-                      </Text>
+                      <SetTokens
+                        sets={session.normalizedSets.map((set) => ({
+                          reps: set.reps,
+                          load: set.load,
+                          unit: activeUnit,
+                        }))}
+                      />
                       {session.normalizedSets.map((set) => (
                         <Text
                           key={`${session.sessionId}-s-${set.setNumber}`}
@@ -452,10 +492,46 @@ function createStyles(colors: ColorPalette) {
       gap: spacing.md,
       paddingBottom: spacing.xl,
     },
+    heroBestRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      paddingHorizontal: spacing.xs,
+    },
+    heroBestLeft: {
+      flex: 1,
+      gap: 2,
+    },
+    heroBestFigureRow: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: spacing.sm,
+    },
+    heroBestNumber: {
+      color: colors.textPrimary,
+      fontFamily: fonts.displayBlack,
+      fontSize: 52,
+      lineHeight: 56,
+      fontVariant: ['tabular-nums'],
+    },
+    heroBestUnit: {
+      color: colors.textSecondary,
+      fontSize: typography.itemTitleSize,
+    },
+    heroBestRight: {
+      alignItems: 'flex-end',
+    },
+    historyTitleCol: {
+      flex: 1,
+      gap: 2,
+    },
     sectionTitle: {
       color: colors.textPrimary,
-      fontSize: typography.headingSize - 2,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     mutedText: {
       color: colors.textSecondary,

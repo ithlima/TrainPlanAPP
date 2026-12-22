@@ -3,10 +3,17 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, AppInput, ChipSelector, EmptyState, ScreenHeader } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  EmptyState,
+  ScreenHeader,
+  SegmentedControl,
+} from '@/components';
 import { LOAD_MODALITY_LABELS, isAppError } from '@/domain';
 import type { Exercise, ExerciseStatus } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 import { ExerciseFormModal } from './ExerciseFormModal';
@@ -94,7 +101,10 @@ export function ExercisesScreen({ onBack, onOpenAnalytics }: ExercisesScreenProp
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[readableContentStyle, styles.content]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ScreenHeader
           title="Exercícios"
           subtitle="Cadastre, pesquise, edite e arquive movimentos do seu catálogo pessoal."
@@ -117,10 +127,10 @@ export function ExercisesScreen({ onBack, onOpenAnalytics }: ExercisesScreenProp
           placeholder="Buscar por nome (ex.: elevacao, bulgaro)"
         />
 
-        <ChipSelector
+        <SegmentedControl
           options={STATUS_OPTIONS}
-          selectedValue={statusFilter}
-          onSelect={setStatusFilter}
+          value={statusFilter}
+          onChange={setStatusFilter}
           accessibilityGroupLabel="Filtrar status dos exercícios"
         />
 
@@ -236,8 +246,10 @@ function createStyles(colors: ColorPalette) {
     cardTitle: {
       flex: 1,
       color: colors.textPrimary,
-      fontSize: typography.bodySize + 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     statusBadge: {
       paddingHorizontal: spacing.sm,

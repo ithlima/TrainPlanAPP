@@ -47,9 +47,11 @@ describe('Configuração Web/PWA e Cloudflare Pages', () => {
     expect(wrangler.assets.not_found_handling).toBe('single-page-application');
   });
 
-  it('configura Service Worker offline-first e Metro com extensão wasm', () => {
+  it('configura Service Worker offline-first (WASM + fontes) e Metro com extensão wasm', () => {
     const sw = readFileSync(join(ROOT, 'public', 'sw.js'), 'utf8');
+    expect(sw).toContain('acadmarjor-pwa-v1.1.0');
     expect(sw).toContain("pathname.endsWith('.wasm')");
+    expect(sw).toContain("pathname.endsWith('.ttf')");
     expect(sw).toContain("caches.match('/index.html')");
     expect(sw).toContain("if (url.pathname === '/sw.js')");
 

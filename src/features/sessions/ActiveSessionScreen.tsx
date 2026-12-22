@@ -23,7 +23,7 @@ import {
 import type { Exercise, SessionExecutionView, SessionSetComparisonView } from '@/domain';
 import { ExercisePickerModal } from '@/features/exercises/ExercisePickerModal';
 import type { SessionCheckInOutcome } from '@/services';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 interface SetInputDraft {
@@ -314,12 +314,22 @@ export function ActiveSessionScreen({
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[readableContentStyle, styles.content]}
+          keyboardShouldPersistTaps="handled"
+        >
           <ScreenHeader
             title="Execução do treino"
-            subtitle={`Em andamento · ${formatCivilDatePtBr(view.session.sessionDate)} às ${view.session.localStartTime} · ${view.completedSetsCount}/${view.totalSetsCount} séries concluídas`}
+            subtitle={`Em andamento · ${formatCivilDatePtBr(view.session.sessionDate)} às ${view.session.localStartTime}`}
             onBack={onBack}
           />
+
+          <Text style={styles.progressCounter}>
+            {view.completedSetsCount}
+            <Text style={styles.progressCounterMuted}>
+              /{view.totalSetsCount} séries concluídas
+            </Text>
+          </Text>
 
           <View
             accessible
@@ -604,6 +614,18 @@ export function ActiveSessionScreen({
 
 function createStyles(colors: ColorPalette) {
   return StyleSheet.create({
+    progressCounter: {
+      color: colors.textPrimary,
+      fontFamily: fonts.display,
+      fontSize: 32,
+      lineHeight: 36,
+      fontVariant: ['tabular-nums'],
+    },
+    progressCounterMuted: {
+      color: colors.textSecondary,
+      fontFamily: fonts.display,
+      fontSize: 22,
+    },
     progressTrack: {
       height: 8,
       borderRadius: radii.full,
@@ -632,8 +654,10 @@ function createStyles(colors: ColorPalette) {
     },
     exerciseTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize + 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     exerciseControls: {
       flexDirection: 'row',

@@ -12,7 +12,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, AppInput, ChipSelector, ScreenHeader, StatusPill } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  ScreenHeader,
+  SegmentedControl,
+  StatusPill,
+} from '@/components';
 import { isAppError } from '@/domain';
 import type {
   BackupImportReport,
@@ -22,7 +29,14 @@ import type {
   JsonBackupExportResult,
 } from '@/domain';
 import { parseAndValidateBackupJson } from '@/services';
-import { radii, spacing, touchTargets, typography, useThemeColors } from '@/theme';
+import {
+  radii,
+  readableContentStyle,
+  spacing,
+  touchTargets,
+  typography,
+  useThemeColors,
+} from '@/theme';
 
 import { downloadTextFileOnWeb, isWebBrowser, pickJsonFileOnWeb } from './backupFileTransfer';
 
@@ -177,7 +191,10 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={[readableContentStyle, styles.content]}
+          keyboardShouldPersistTaps="handled"
+        >
           <ScreenHeader
             title="Backup e restauração"
             subtitle="Exporte e importe seus dados em arquivos locais JSON/CSV sem nuvem."
@@ -375,10 +392,10 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
             <Text style={[styles.subLabel, { color: colors.textSecondary }]}>
               Modo de importação
             </Text>
-            <ChipSelector
+            <SegmentedControl
               options={MODE_OPTIONS}
-              selectedValue={importMode}
-              onSelect={(next) => {
+              value={importMode}
+              onChange={(next) => {
                 setImportMode(next);
                 setConfirmReplace(false);
               }}

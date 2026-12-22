@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { KeyboardTypeOptions } from 'react-native';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -29,6 +30,7 @@ export function AppInput({
   autoFocus = false,
 }: AppInputProps) {
   const colors = useThemeColors();
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -43,11 +45,14 @@ export function AppInput({
         keyboardType={keyboardType}
         maxLength={maxLength}
         autoFocus={autoFocus}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         style={[
           styles.input,
           {
             backgroundColor: colors.inputBackground,
-            borderColor: error ? colors.danger : colors.surfaceBorder,
+            borderColor: error ? colors.danger : focused ? colors.primary : 'transparent',
+            borderWidth: error || focused ? 2 : 0,
             color: colors.textPrimary,
           },
           multiline ? styles.multiline : null,
@@ -72,7 +77,6 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: touchTargets.inputHeight,
-    borderWidth: 1,
     borderRadius: radii.control,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,

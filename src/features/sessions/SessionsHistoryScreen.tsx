@@ -3,10 +3,26 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, ChipSelector, EmptyState, ScreenHeader } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  DateBlock,
+  EmptyState,
+  Figure,
+  ScreenHeader,
+  SegmentedControl,
+} from '@/components';
 import { formatCivilDatePtBr, isAppError } from '@/domain';
 import type { DashboardIndicators, SessionHistoryEntry, WorkoutSessionStatus } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import {
+  fonts,
+  radii,
+  readableContentStyle,
+  spacing,
+  TAB_BAR_CLEARANCE,
+  typography,
+  useThemeColors,
+} from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 type StatusFilter = 'COMPLETED' | 'INTERRUPTED' | 'ALL';
@@ -74,7 +90,7 @@ export function SessionsHistoryScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title="Histórico de treinos"
           subtitle="Sessões concluídas e indicadores consolidados localmente."
@@ -103,10 +119,10 @@ export function SessionsHistoryScreen({
           </AppCard>
         ) : null}
 
-        <ChipSelector
+        <SegmentedControl
           options={FILTER_OPTIONS}
-          selectedValue={filter}
-          onSelect={setFilter}
+          value={filter}
+          onChange={setFilter}
           accessibilityGroupLabel="Filtrar histórico por status"
         />
 
@@ -129,17 +145,21 @@ export function SessionsHistoryScreen({
           entries.map((entry) => (
             <AppCard key={entry.session.id}>
               <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle}>{entry.session.workoutTitleSnapshot}</Text>
-                <Text style={styles.statusBadge}>
-                  {entry.session.status === 'COMPLETED'
-                    ? 'Concluído'
-                    : entry.session.status === 'IN_PROGRESS'
-                      ? 'Em andamento'
-                      : 'Interrompido'}
-                </Text>
+                <DateBlock date={entry.session.sessionDate} />
+                <View style={styles.sessionInfo}>
+                  <Text style={styles.cardTitle}>{entry.session.workoutTitleSnapshot}</Text>
+                  <Text style={styles.meta}>
+                    {`${formatCivilDatePtBr(entry.session.sessionDate)} às ${entry.session.localStartTime} · ${entry.session.creationType === 'FREE' ? 'Livre' : 'Modelo'}`}
+                  </Text>
+                </View>
+                <Figure value={String(Math.round(entry.volumeByUnit.kg))} unit="kg" size={20} />
               </View>
-              <Text style={styles.meta}>
-                {`${formatCivilDatePtBr(entry.session.sessionDate)} às ${entry.session.localStartTime} · ${entry.session.creationType === 'FREE' ? 'Livre' : 'Modelo'}`}
+              <Text style={styles.statusBadge}>
+                {entry.session.status === 'COMPLETED'
+                  ? 'Concluído'
+                  : entry.session.status === 'IN_PROGRESS'
+                    ? 'Em andamento'
+                    : 'Interrompido'}
               </Text>
               <Text style={styles.meta}>
                 {`${entry.exerciseCount} exercício(s) · ${entry.completedSetCount} série(s) concluída(s) · ${entry.volumeByUnit.kg} kg`}
@@ -165,14 +185,15 @@ function createStyles(colors: ColorPalette) {
       backgroundColor: colors.background,
     },
     content: {
-      padding: spacing.md,
+      padding: spacing.margin,
       gap: spacing.md,
-      paddingBottom: spacing.xl,
+      paddingBottom: TAB_BAR_CLEARANCE,
     },
     indicatorTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 18,
+      textTransform: 'uppercase',
     },
     indicatorLine: {
       color: colors.textSecondary,
@@ -182,15 +203,19 @@ function createStyles(colors: ColorPalette) {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      gap: spacing.sm,
+      gap: spacing.item,
+    },
+    sessionInfo: {
+      flex: 1,
+      gap: 2,
     },
     cardTitle: {
-      flex: 1,
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
+      fontSize: typography.itemTitleSize,
       fontWeight: '700',
     },
     statusBadge: {
+      alignSelf: 'flex-start',
       backgroundColor: colors.accentSoft,
       color: colors.primary,
       paddingHorizontal: spacing.sm,

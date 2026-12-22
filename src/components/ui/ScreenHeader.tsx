@@ -1,15 +1,25 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { spacing, touchTargets, typography, useThemeColors } from '@/theme';
+import { fonts, spacing, touchTargets, typography, useThemeColors } from '@/theme';
+
+import { AppIcon } from './AppIcon';
 
 export interface ScreenHeaderProps {
   readonly title: string;
   readonly subtitle?: string;
   readonly onBack?: () => void;
   readonly backLabel?: string;
+  readonly rightAction?: ReactNode;
 }
 
-export function ScreenHeader({ title, subtitle, onBack, backLabel = 'Voltar' }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  subtitle,
+  onBack,
+  backLabel = 'Voltar',
+  rightAction,
+}: ScreenHeaderProps) {
   const colors = useThemeColors();
 
   return (
@@ -19,17 +29,23 @@ export function ScreenHeader({ title, subtitle, onBack, backLabel = 'Voltar' }: 
           accessibilityRole="button"
           accessibilityLabel={backLabel}
           onPress={onBack}
-          style={styles.backButton}
+          style={({ pressed }) => [styles.backButton, pressed ? styles.pressed : null]}
         >
-          <Text style={[styles.backText, { color: colors.primary }]}>← {backLabel}</Text>
+          <AppIcon name="chevronLeft" size={18} color={colors.primary} />
+          <Text style={[styles.backText, { color: colors.primary }]}>{backLabel}</Text>
         </Pressable>
       ) : null}
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
-        {title}
-      </Text>
-      {subtitle ? (
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
-      ) : null}
+      <View style={styles.titleRow}>
+        <View style={styles.titleBlock}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
+          ) : null}
+        </View>
+        {rightAction ? <View style={styles.rightWrap}>{rightAction}</View> : null}
+      </View>
     </View>
   );
 }
@@ -40,21 +56,42 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
     minHeight: touchTargets.minSize,
     alignSelf: 'flex-start',
     justifyContent: 'center',
     paddingRight: spacing.sm,
   },
   backText: {
-    fontSize: typography.captionSize + 1,
-    fontWeight: '700',
+    fontSize: typography.bodySize,
+    fontWeight: '600',
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.item,
+  },
+  titleBlock: {
+    flex: 1,
+    gap: 2,
+  },
+  rightWrap: {
+    alignSelf: 'center',
   },
   title: {
-    fontSize: typography.titleSize - 2,
-    fontWeight: '800',
+    fontFamily: fonts.display,
+    fontSize: 34,
+    lineHeight: 38,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
   },
   subtitle: {
-    fontSize: typography.captionSize,
-    lineHeight: 19,
+    fontSize: typography.bodySize,
+    lineHeight: 20,
+  },
+  pressed: {
+    opacity: 0.65,
   },
 });

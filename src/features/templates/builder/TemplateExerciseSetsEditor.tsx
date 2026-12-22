@@ -10,7 +10,7 @@ import {
   renumberSets,
 } from '@/domain';
 import type { LoadUnit, TemplateExerciseDraft, TemplateSetDraft } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 interface EditableSetRow {
@@ -142,7 +142,10 @@ export function TemplateExerciseSetsEditor({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[readableContentStyle, styles.content]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ScreenHeader
           title={`Exercício ${exerciseNumber} — ${exerciseName}`}
           subtitle="Configure repetições, carga (aceita vírgula ou ponto) e unidade de cada série individualmente."
@@ -295,8 +298,10 @@ function createStyles(colors: ColorPalette) {
     },
     setTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     setControls: {
       flexDirection: 'row',

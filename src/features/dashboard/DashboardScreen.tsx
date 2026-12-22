@@ -3,7 +3,16 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, AppIcon, BrandMarkSvg, StatusPill, WeekStrip } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  AppIcon,
+  BrandMarkSvg,
+  DateBlock,
+  Figure,
+  SetTokens,
+  WeekStrip,
+} from '@/components';
 import type { WeekStripDay, WeekStripDayState } from '@/components';
 import { formatWeekdayWithDatePtBr, isAppError, toLocalCivilDate } from '@/domain';
 import type {
@@ -15,9 +24,13 @@ import type {
   TemplateDetailView,
 } from '@/domain';
 import {
+  fonts,
   getCardElevation,
+  hairline,
   radii,
+  readableContentStyle,
   spacing,
+  TAB_BAR_CLEARANCE,
   touchTargets,
   typography,
   usePlatePalette,
@@ -232,9 +245,9 @@ export function DashboardScreen({
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <View style={styles.headerRow}>
-          <BrandMarkSvg size={44} />
+          <BrandMarkSvg size={38} />
           <View style={styles.headerText}>
             <Text style={[styles.dateText, { color: colors.textSecondary }]}>
               {formatWeekdayWithDatePtBr(today)}
@@ -250,8 +263,7 @@ export function DashboardScreen({
             style={({ pressed }) => [
               styles.iconBtn,
               {
-                backgroundColor: colors.surface,
-                borderColor: colors.surfaceBorder,
+                backgroundColor: colors.surfaceElevated,
               },
               pressed ? styles.pressed : null,
             ]}
@@ -294,37 +306,37 @@ export function DashboardScreen({
 
         {data ? (
           <>
-            <AppCard>
+            <View style={styles.weekStripWrap}>
               <WeekStrip days={stripDays} today={today} onSelectDate={() => onOpenCalendar()} />
-            </AppCard>
+            </View>
 
             <View style={styles.metricsRow}>
               <View style={styles.heroMetricBlock}>
-                <Text style={[styles.heroNumber, { color: colors.textPrimary }]}>
-                  {completedInWeek}
-                  <Text style={[styles.heroSubNumber, { color: colors.textSecondary }]}>
-                    /{weekTotalTarget}
+                <View style={styles.heroCounterRow}>
+                  <Text style={[styles.heroNumber, { color: colors.textPrimary }]}>
+                    {completedInWeek}
+                    <Text style={[styles.heroSubNumber, { color: colors.textSecondary }]}>
+                      /{weekTotalTarget}
+                    </Text>
                   </Text>
-                </Text>
-                <Text style={[styles.mutedText, { color: colors.textSecondary }]}>
-                  treinos nesta semana
-                </Text>
+                  <Text style={[styles.heroCaption, { color: colors.textSecondary }]}>
+                    treinos nesta semana
+                  </Text>
+                </View>
               </View>
               <View style={styles.sideMetric}>
-                <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>
-                  Séries (total)
-                </Text>
-                <Text style={[styles.metricValue, { color: colors.textPrimary }]}>
-                  {data.indicators.totalCompletedSets}
-                </Text>
+                <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>Volume</Text>
+                <Figure
+                  value={formatVolume(
+                    data.indicators.volumeByUnit.kg,
+                    data.indicators.volumeByUnit.lb,
+                  )}
+                  size={22}
+                />
               </View>
               <View style={styles.sideMetric}>
-                <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>
-                  Volume total
-                </Text>
-                <Text style={[styles.metricValue, { color: colors.textPrimary }]}>
-                  {formatVolume(data.indicators.volumeByUnit.kg, data.indicators.volumeByUnit.lb)}
-                </Text>
+                <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>Séries</Text>
+                <Figure value={String(data.indicators.totalCompletedSets)} size={22} />
               </View>
             </View>
 
@@ -353,6 +365,7 @@ export function DashboardScreen({
                   <AppButton
                     label="Continuar treino"
                     variant="plate"
+                    icon="play"
                     fullWidth
                     onPress={() => onOpenActiveSession(data.activeSession!.session.id)}
                   />
@@ -377,7 +390,9 @@ export function DashboardScreen({
                           key={entry.exercise.id}
                           style={[
                             styles.plateExerciseRow,
-                            idx > 0 ? { borderTopWidth: 1, borderTopColor: plate.line } : null,
+                            idx > 0
+                              ? { borderTopWidth: hairline, borderTopColor: plate.line }
+                              : null,
                           ]}
                         >
                           <Text style={[styles.plateExerciseName, { color: plate.ink }]}>
@@ -386,6 +401,17 @@ export function DashboardScreen({
                           <Text style={[styles.plateExerciseMeta, { color: plate.muted }]}>
                             {entry.sets.length} série(s)
                           </Text>
+                          <SetTokens
+                            sets={entry.sets.map((setEntry) => ({
+                              reps:
+                                setEntry.latestReference?.latestReps ?? setEntry.set.initialReps,
+                              load:
+                                setEntry.latestReference?.latestLoad ?? setEntry.set.initialLoad,
+                              unit: setEntry.latestReference?.loadUnit ?? setEntry.set.loadUnit,
+                            }))}
+                            tone={{ fill: plate.fill, ink: plate.ink, muted: plate.muted }}
+                            max={1}
+                          />
                         </View>
                       ))}
                       {data.nextPlanned.details.exercises.length > 3 ? (
@@ -398,6 +424,7 @@ export function DashboardScreen({
                   <AppButton
                     label={starting ? 'Iniciando...' : 'Iniciar treino'}
                     variant="plate"
+                    icon="play"
                     disabled={starting}
                     fullWidth
                     onPress={() => {
@@ -415,6 +442,7 @@ export function DashboardScreen({
                   <AppButton
                     label="Registrar treino"
                     variant="plate"
+                    icon="plus"
                     fullWidth
                     onPress={() => onOpenStartWorkout({ date: today })}
                   />
@@ -427,6 +455,7 @@ export function DashboardScreen({
                 <AppButton
                   label="Registrar treino"
                   variant="secondary"
+                  icon="plus"
                   compact
                   fullWidth
                   onPress={() => onOpenStartWorkout({ date: today })}
@@ -436,6 +465,7 @@ export function DashboardScreen({
                 <AppButton
                   label="Ver evolução"
                   variant="secondary"
+                  icon="chart"
                   compact
                   fullWidth
                   onPress={onOpenAnalytics}
@@ -456,19 +486,25 @@ export function DashboardScreen({
                   </Text>
                 </View>
                 {data.indicators.totalCompletedSessions > 0 ? (
-                  <AppButton label="Histórico" variant="ghost" compact onPress={onOpenHistory} />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Histórico"
+                    onPress={onOpenHistory}
+                    style={({ pressed }) => [styles.seeAllBtn, pressed ? styles.pressed : null]}
+                  >
+                    <Text style={[styles.seeAllText, { color: colors.textPrimary }]}>Ver tudo</Text>
+                    <AppIcon name="chevronRight" size={14} color={colors.textPrimary} />
+                  </Pressable>
                 ) : null}
               </View>
 
               {data.recentHistory.length === 0 ? (
-                <AppCard>
-                  <Text style={[styles.mutedText, { color: colors.textSecondary }]}>
-                    Seus treinos concluídos com check-in aparecem aqui. Nenhuma atividade registrada
-                    ainda.
-                  </Text>
-                </AppCard>
+                <Text style={[styles.mutedText, { color: colors.textSecondary }]}>
+                  Seus treinos concluídos com check-in aparecem aqui. Nenhuma atividade registrada
+                  ainda.
+                </Text>
               ) : (
-                <AppCard>
+                <View>
                   {data.recentHistory.map((entry, idx) => (
                     <Pressable
                       key={entry.session.id}
@@ -478,27 +514,37 @@ export function DashboardScreen({
                       style={({ pressed }) => [
                         styles.activityRow,
                         idx > 0
-                          ? { borderTopWidth: 1, borderTopColor: colors.surfaceBorder }
+                          ? { borderTopWidth: hairline, borderTopColor: colors.surfaceBorder }
                           : null,
                         pressed ? styles.pressed : null,
                       ]}
                     >
+                      <DateBlock date={entry.session.sessionDate} />
                       <View style={styles.activityBody}>
                         <Text style={[styles.activityTitle, { color: colors.textPrimary }]}>
                           {entry.session.workoutTitleSnapshot}
                         </Text>
                         <Text style={[styles.mutedText, { color: colors.textSecondary }]}>
-                          {entry.session.sessionDate} · {entry.exerciseCount} exercício(s) ·{' '}
-                          {entry.completedSetCount} série(s)
+                          {entry.exerciseCount} exercício(s) · {entry.completedSetCount} série(s)
                         </Text>
                       </View>
-                      <StatusPill
-                        label={entry.session.creationType === 'FREE' ? 'Livre' : 'Modelo'}
-                        tone="primary"
+                      <Figure
+                        value={String(
+                          Math.round(
+                            entry.volumeByUnit.lb > 0 && entry.volumeByUnit.kg === 0
+                              ? entry.volumeByUnit.lb
+                              : entry.volumeByUnit.kg,
+                          ),
+                        )}
+                        unit={
+                          entry.volumeByUnit.lb > 0 && entry.volumeByUnit.kg === 0 ? 'lb' : 'kg'
+                        }
+                        size={20}
                       />
+                      <AppIcon name="chevronRight" size={14} color={colors.textSecondary} />
                     </Pressable>
                   ))}
-                </AppCard>
+                </View>
               )}
             </View>
           </>
@@ -515,7 +561,7 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.margin,
     gap: spacing.md,
-    paddingBottom: spacing.pause,
+    paddingBottom: TAB_BAR_CLEARANCE,
   },
   headerRow: {
     flexDirection: 'row',
@@ -526,19 +572,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dateText: {
-    fontSize: typography.captionSize,
+    fontSize: typography.bodySize,
   },
   title: {
-    fontSize: typography.titleSize,
-    fontWeight: '900',
+    fontFamily: fonts.display,
+    fontSize: 34,
+    lineHeight: 38,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
   },
   iconBtn: {
     width: touchTargets.minSize,
     height: touchTargets.minSize,
-    borderRadius: radii.full,
-    borderWidth: 1,
+    borderRadius: radii.control,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  weekStripWrap: {
+    marginHorizontal: -spacing.xs,
   },
   pressed: {
     opacity: 0.72,
@@ -555,36 +606,42 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: spacing.md,
     paddingHorizontal: spacing.xs,
+    marginTop: spacing.xs,
   },
   heroMetricBlock: {
     flex: 1,
   },
+  heroCounterRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+  },
   heroNumber: {
-    fontSize: 44,
-    fontWeight: '900',
+    fontFamily: fonts.displayBlack,
+    fontSize: 64,
+    lineHeight: 68,
     fontVariant: ['tabular-nums'],
-    lineHeight: 48,
   },
   heroSubNumber: {
-    fontSize: 26,
-    fontWeight: '700',
+    fontFamily: fonts.display,
+    fontSize: 34,
+  },
+  heroCaption: {
+    flex: 1,
+    fontSize: typography.bodySize,
   },
   sideMetric: {
     alignItems: 'flex-end',
     gap: 2,
   },
   metricLabel: {
-    fontSize: typography.captionSize - 1,
-  },
-  metricValue: {
-    fontSize: typography.bodySize + 1,
-    fontWeight: '800',
-    fontVariant: ['tabular-nums'],
+    fontSize: typography.captionSize,
   },
   plateCard: {
     borderRadius: radii.hero,
     padding: spacing.margin,
     gap: spacing.item,
+    marginTop: spacing.sm,
   },
   plateTopRow: {
     flexDirection: 'row',
@@ -592,16 +649,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   plateMuted: {
-    fontSize: typography.captionSize,
+    fontSize: typography.bodySize,
   },
   plateAccent: {
-    fontSize: typography.captionSize,
-    fontWeight: '800',
+    fontFamily: fonts.display,
+    fontSize: 17,
+    letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
   plateTitle: {
-    fontSize: typography.titleSize - 2,
-    fontWeight: '900',
+    fontFamily: fonts.display,
+    fontSize: 34,
+    lineHeight: 38,
+    textTransform: 'uppercase',
   },
   plateExercises: {
     gap: 0,
@@ -610,13 +670,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    minHeight: 38,
+    minHeight: 40,
     gap: spacing.sm,
   },
   plateExerciseName: {
     flex: 1,
     fontSize: typography.bodySize,
-    fontWeight: '600',
   },
   plateExerciseMeta: {
     fontSize: typography.captionSize,
@@ -630,15 +689,29 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.sm,
+    marginTop: spacing.sm,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
   },
   sectionTitle: {
-    fontSize: typography.headingSize,
-    fontWeight: '800',
+    fontFamily: fonts.display,
+    fontSize: 22,
+    lineHeight: 28,
+    textTransform: 'uppercase',
+  },
+  seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: touchTargets.minSize,
+    paddingLeft: spacing.md,
+  },
+  seeAllText: {
+    fontSize: typography.bodySize,
+    fontWeight: '600',
   },
   mutedText: {
     fontSize: typography.captionSize,
@@ -647,17 +720,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    minHeight: touchTargets.minSize,
+    gap: spacing.item,
+    paddingVertical: spacing.sm + 2,
+    minHeight: 64,
   },
   activityBody: {
     flex: 1,
     gap: 2,
   },
   activityTitle: {
-    fontSize: typography.itemTitleSize - 1,
-    fontWeight: '700',
+    fontSize: typography.itemTitleSize,
+    fontWeight: '600',
   },
   errorBanner: {
     borderWidth: 1,

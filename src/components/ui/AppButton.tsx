@@ -1,6 +1,9 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { radii, spacing, touchTargets, typography, usePlatePalette, useThemeColors } from '@/theme';
+import { fonts, radii, spacing, touchTargets, usePlatePalette, useThemeColors } from '@/theme';
+
+import { AppIcon } from './AppIcon';
+import type { AppIconName } from './AppIcon';
 
 export type AppButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'plate';
 
@@ -12,6 +15,7 @@ export interface AppButtonProps {
   readonly accessibilityLabel?: string;
   readonly compact?: boolean;
   readonly fullWidth?: boolean;
+  readonly icon?: AppIconName;
 }
 
 export function AppButton({
@@ -22,17 +26,18 @@ export function AppButton({
   accessibilityLabel,
   compact = false,
   fullWidth = false,
+  icon,
 }: AppButtonProps) {
   const colors = useThemeColors();
   const plate = usePlatePalette();
 
   const surfaceStyle =
     variant === 'primary'
-      ? { backgroundColor: colors.primary, borderColor: colors.primary }
+      ? { backgroundColor: colors.primary, borderColor: 'transparent' }
       : variant === 'plate'
-        ? { backgroundColor: plate.accent, borderColor: plate.accent }
+        ? { backgroundColor: plate.accent, borderColor: 'transparent' }
         : variant === 'secondary'
-          ? { backgroundColor: colors.surfaceElevated, borderColor: colors.surfaceBorder }
+          ? { backgroundColor: colors.surfaceElevated, borderColor: 'transparent' }
           : variant === 'danger'
             ? { backgroundColor: colors.dangerSurface, borderColor: colors.danger }
             : { backgroundColor: 'transparent', borderColor: 'transparent' };
@@ -60,11 +65,14 @@ export function AppButton({
         compact ? styles.compact : styles.regular,
         fullWidth ? styles.fullWidth : null,
         surfaceStyle,
+        variant === 'danger' ? styles.dangerBorder : null,
         disabled ? styles.disabled : null,
         pressed && !disabled ? styles.pressed : null,
       ]}
     >
+      {icon ? <AppIcon name={icon} size={compact ? 16 : 18} color={textColor} /> : null}
       <Text
+        numberOfLines={1}
         style={[
           styles.label,
           compact ? styles.labelCompact : null,
@@ -80,39 +88,48 @@ export function AppButton({
 
 const styles = StyleSheet.create({
   base: {
+    flexDirection: 'row',
+    gap: spacing.sm,
     minHeight: touchTargets.minSize,
     minWidth: touchTargets.minSize,
     borderRadius: radii.control,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  dangerBorder: {
     borderWidth: 1,
   },
   regular: {
-    minHeight: 48,
+    minHeight: touchTargets.primaryButton,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
   },
   compact: {
-    minHeight: 40,
+    minHeight: 42,
     paddingHorizontal: spacing.item,
     paddingVertical: spacing.xs + 2,
-    borderRadius: radii.sm,
+    borderRadius: radii.control - 2,
   },
   fullWidth: {
     width: '100%',
   },
   disabled: {
-    opacity: 0.45,
+    opacity: 0.42,
   },
   pressed: {
-    opacity: 0.82,
+    opacity: 0.8,
   },
   label: {
-    fontSize: typography.bodySize,
-    fontWeight: '700',
+    fontFamily: fonts.display,
+    fontSize: 19,
+    lineHeight: 24,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
   labelCompact: {
-    fontSize: typography.captionSize,
+    fontSize: 16,
+    lineHeight: 20,
+    letterSpacing: 0.45,
   },
   labelDisabled: {
     opacity: 0.8,

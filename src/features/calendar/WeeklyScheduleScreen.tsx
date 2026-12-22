@@ -6,7 +6,7 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppCard, EmptyState, ScreenHeader } from '@/components';
 import { WEEKDAY_NAMES_PT_BR, WEEKDAY_ORDER_MON_FIRST, isAppError, moveItem } from '@/domain';
 import type { TemplateLibrarySummary, WeeklyScheduleDayView } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 export interface WeeklyScheduleScreenProps {
@@ -145,7 +145,7 @@ export function WeeklyScheduleScreen({ onBack }: WeeklyScheduleScreenProps) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title="Programação semanal"
           subtitle="Associe modelos ou descanso a cada dia da semana. Alterar a agenda nunca modifica sessões antigas."
@@ -261,7 +261,7 @@ export function WeeklyScheduleScreen({ onBack }: WeeklyScheduleScreenProps) {
         onRequestClose={() => setPickerDay(null)}
       >
         <SafeAreaView style={styles.safeArea}>
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
             <ScreenHeader
               title={
                 pickerDay !== null
@@ -304,7 +304,7 @@ export function WeeklyScheduleScreen({ onBack }: WeeklyScheduleScreenProps) {
         onRequestClose={() => setMoveScheduleId(null)}
       >
         <SafeAreaView style={styles.safeArea}>
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
             <ScreenHeader
               title="Mover para qual dia?"
               onBack={() => setMoveScheduleId(null)}
@@ -346,8 +346,10 @@ function createStyles(colors: ColorPalette) {
     },
     dayTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize + 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     restBadge: {
       backgroundColor: colors.warningSurface,

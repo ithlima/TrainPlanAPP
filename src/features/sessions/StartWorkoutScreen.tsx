@@ -6,7 +6,7 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppCard, AppInput, EmptyState, ScreenHeader } from '@/components';
 import { formatCivilDatePtBr, isAppError } from '@/domain';
 import type { SessionExecutionView, TemplateLibrarySummary } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 function todayCivilDate(): string {
@@ -137,7 +137,10 @@ export function StartWorkoutScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[readableContentStyle, styles.content]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ScreenHeader
           title="Registrar treino"
           subtitle="Inicie uma sessão livre do zero ou reutilize um modelo salvo."
@@ -300,8 +303,10 @@ function createStyles(colors: ColorPalette) {
     },
     activeTitle: {
       color: colors.textPrimary,
-      fontSize: typography.headingSize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 26,
+      lineHeight: 30,
+      textTransform: 'uppercase',
     },
     sectionTitle: {
       color: colors.textPrimary,

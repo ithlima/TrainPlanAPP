@@ -25,5 +25,8 @@
   Content-Type: application/wasm
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /_expo/static/*
   Cache-Control: public, max-age=31536000, immutable

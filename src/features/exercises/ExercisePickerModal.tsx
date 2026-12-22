@@ -6,7 +6,7 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppInput, EmptyState, ScreenHeader } from '@/components';
 import { LOAD_MODALITY_LABELS } from '@/domain';
 import type { Exercise } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 import { ExerciseFormModal } from './ExerciseFormModal';
@@ -61,7 +61,7 @@ export function ExercisePickerModal({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.container}>
+        <View style={[readableContentStyle, styles.container]}>
           <ScreenHeader
             title="Adicionar exercícios"
             subtitle="Selecione um exercício cadastrado ou crie um novo sem perder o treino atual."

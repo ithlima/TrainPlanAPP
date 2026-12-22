@@ -3,7 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, ChipSelector, ScreenHeader } from '@/components';
+import { AppButton, AppCard, ScreenHeader, SegmentedControl, WeekStrip } from '@/components';
+import type { WeekStripDayState } from '@/components';
 import {
   WEEKDAY_SHORT_MON_FIRST,
   addDaysCivil,
@@ -19,7 +20,15 @@ import type {
   CalendarMonthView,
   CalendarWeekView,
 } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import {
+  fonts,
+  radii,
+  readableContentStyle,
+  spacing,
+  TAB_BAR_CLEARANCE,
+  typography,
+  useThemeColors,
+} from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 import { CalendarDayPanel } from './CalendarDayPanel';
@@ -179,7 +188,7 @@ export function CalendarScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title="Calendário"
           subtitle="Organize sua programação semanal, acompanhe check-ins reais e dias de descanso."
@@ -187,10 +196,10 @@ export function CalendarScreen({
         />
 
         <View style={styles.topBar}>
-          <ChipSelector
+          <SegmentedControl
             options={MODE_OPTIONS}
-            selectedValue={mode}
-            onSelect={setMode}
+            value={mode}
+            onChange={setMode}
             accessibilityGroupLabel="Alternar visualização do calendário"
           />
           <View style={styles.topActions}>
@@ -271,20 +280,35 @@ export function CalendarScreen({
                         setCursorMonth(parts.month);
                       }
                     }}
-                    style={[
-                      styles.dayCell,
-                      !cell.isCurrentMonth ? styles.dayCellOutside : null,
-                      cell.summary.badge === 'COMPLETED' ? styles.dayCompleted : null,
-                      cell.summary.badge === 'REST' ? styles.dayRest : null,
-                      cell.summary.badge === 'PLANNED' ? styles.dayPlanned : null,
-                      cell.summary.badge === 'MIXED' ? styles.dayMixed : null,
-                      isSelected ? styles.daySelected : null,
-                    ]}
+                    style={[styles.dayCell, !cell.isCurrentMonth ? styles.dayCellOutside : null]}
                   >
-                    <Text style={[styles.dayNumber, !cell.isCurrentMonth ? styles.dimText : null]}>
-                      {cell.dayNumber}
-                    </Text>
-                    <Text style={styles.dayBadge}>{badgeText}</Text>
+                    <View
+                      style={[
+                        styles.dayDisc,
+                        cell.summary.badge === 'COMPLETED' ? styles.dayCompleted : null,
+                        cell.summary.badge === 'REST' ? styles.dayRest : null,
+                        cell.summary.badge === 'PLANNED' ? styles.dayPlanned : null,
+                        cell.summary.badge === 'MIXED' ? styles.dayMixed : null,
+                        isSelected ? styles.daySelected : null,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.dayNumber,
+                          cell.summary.badge === 'COMPLETED' || cell.summary.badge === 'MIXED'
+                            ? styles.dayNumberOnPrimary
+                            : null,
+                          !cell.isCurrentMonth ? styles.dimText : null,
+                        ]}
+                      >
+                        {cell.dayNumber}
+                      </Text>
+                    </View>
+                    {badgeText &&
+                    cell.summary.badge !== 'COMPLETED' &&
+                    cell.summary.badge !== 'PLANNED' ? (
+                      <Text style={styles.dayBadge}>{badgeText}</Text>
+                    ) : null}
                   </Pressable>
                 );
               })}
@@ -293,38 +317,56 @@ export function CalendarScreen({
 
           {mode === 'WEEK' && weekView ? (
             <View style={styles.weekList}>
-              {weekView.days.map((day) => {
-                const isSelected = day.date === selectedDate;
-                return (
-                  <Pressable
-                    key={day.date}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Dia ${formatCivilDatePtBr(day.date)}`}
-                    accessibilityState={{ selected: isSelected }}
-                    onPress={() => setSelectedDate(day.date)}
-                    style={[styles.weekRow, isSelected ? styles.daySelected : null]}
-                  >
-                    <Text style={styles.weekDate}>{formatCivilDatePtBr(day.date)}</Text>
-                    <Text style={styles.weekMeta}>
-                      {day.completedSessionsCount > 0
-                        ? `${day.completedSessionsCount} concluído(s)`
-                        : day.isRestDay
-                          ? 'Descanso'
-                          : day.plannedWorkouts.length > 0
-                            ? `${day.plannedWorkouts.length} planejado(s)`
-                            : 'Livre'}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              <WeekStrip
+                days={weekView.days.map((day) => {
+                  const state: WeekStripDayState =
+                    day.completedSessionsCount > 0 && day.plannedWorkouts.length > 0
+                      ? 'mixed'
+                      : day.completedSessionsCount > 0
+                        ? 'done'
+                        : day.plannedWorkouts.length > 0
+                          ? 'planned'
+                          : 'rest';
+                  return { date: day.date, state };
+                })}
+                today={today}
+                selectedDate={selectedDate}
+                onSelectDate={setSelectedDate}
+              />
             </View>
           ) : null}
 
           <View style={styles.legend}>
-            <Text style={styles.legendItem}>✓ Concluído</Text>
-            <Text style={styles.legendItem}>• Planejado</Text>
-            <Text style={styles.legendItem}>D Descanso</Text>
-            <Text style={styles.legendItem}>✓D Misto</Text>
+            <View style={styles.legendPair}>
+              <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
+              <Text style={styles.legendItem}>Concluído</Text>
+            </View>
+            <View style={styles.legendPair}>
+              <View
+                style={[
+                  styles.legendDot,
+                  {
+                    backgroundColor: colors.accentSoft,
+                    borderWidth: 1.5,
+                    borderColor: colors.primary,
+                  },
+                ]}
+              />
+              <Text style={styles.legendItem}>Programado</Text>
+            </View>
+            <View style={styles.legendPair}>
+              <View
+                style={[
+                  styles.legendDot,
+                  {
+                    backgroundColor: colors.warningSurface,
+                    borderWidth: 1,
+                    borderColor: colors.warning,
+                  },
+                ]}
+              />
+              <Text style={styles.legendItem}>Descanso</Text>
+            </View>
           </View>
         </AppCard>
 
@@ -353,9 +395,9 @@ function createStyles(colors: ColorPalette) {
       backgroundColor: colors.background,
     },
     content: {
-      padding: spacing.md,
+      padding: spacing.margin,
       gap: spacing.md,
-      paddingBottom: spacing.xl,
+      paddingBottom: TAB_BAR_CLEARANCE,
     },
     topBar: {
       gap: spacing.sm,
@@ -375,13 +417,16 @@ function createStyles(colors: ColorPalette) {
       flex: 1,
       textAlign: 'center',
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     summaryTitle: {
       color: colors.textPrimary,
-      fontSize: typography.captionSize + 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 18,
+      textTransform: 'uppercase',
     },
     summaryLine: {
       color: colors.textSecondary,
@@ -404,80 +449,83 @@ function createStyles(colors: ColorPalette) {
     },
     dayCell: {
       width: '14.28%',
-      minHeight: 46,
+      minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: radii.sm,
-      borderWidth: 1,
+      paddingVertical: 3,
+    },
+    dayDisc: {
+      width: 36,
+      height: 36,
+      borderRadius: radii.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
       borderColor: 'transparent',
-      paddingVertical: 4,
     },
     dayCellOutside: {
-      opacity: 0.45,
+      opacity: 0.4,
     },
     dayCompleted: {
-      backgroundColor: colors.successSurface,
+      backgroundColor: colors.primary,
     },
     dayRest: {
       backgroundColor: colors.warningSurface,
     },
     dayPlanned: {
       backgroundColor: colors.accentSoft,
+      borderColor: colors.primary,
     },
     dayMixed: {
-      backgroundColor: colors.surfaceElevated,
-      borderColor: colors.success,
+      backgroundColor: colors.primary,
+      borderColor: colors.warning,
     },
     daySelected: {
-      borderColor: colors.primary,
-      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      borderWidth: 2.5,
     },
     dayNumber: {
       color: colors.textPrimary,
-      fontSize: typography.captionSize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 18,
+      lineHeight: 22,
+      fontVariant: ['tabular-nums'],
+    },
+    dayNumberOnPrimary: {
+      color: colors.primaryText,
     },
     dimText: {
       color: colors.textSecondary,
     },
     dayBadge: {
       color: colors.primary,
-      fontSize: 10,
+      fontSize: 9,
       fontWeight: '700',
-      minHeight: 12,
+      minHeight: 11,
+      marginTop: 1,
     },
     weekList: {
       gap: spacing.xs + 2,
     },
-    weekRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      backgroundColor: colors.inputBackground,
-      borderColor: colors.surfaceBorder,
-      borderWidth: 1,
-      borderRadius: radii.md,
-      padding: spacing.sm + 2,
-    },
-    weekDate: {
-      color: colors.textPrimary,
-      fontSize: typography.captionSize + 1,
-      fontWeight: '600',
-    },
-    weekMeta: {
-      color: colors.primary,
-      fontSize: typography.captionSize,
-      fontWeight: '600',
-    },
     legend: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: spacing.sm + 4,
+      gap: spacing.md,
       marginTop: spacing.xs,
+    },
+    legendPair: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    legendDot: {
+      width: 12,
+      height: 12,
+      borderRadius: radii.full,
     },
     legendItem: {
       color: colors.textSecondary,
-      fontSize: typography.captionSize - 2,
+      fontSize: typography.captionSize,
     },
     errorBanner: {
       backgroundColor: colors.dangerSurface,

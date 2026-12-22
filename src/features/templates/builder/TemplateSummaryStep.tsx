@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppButton, AppCard, ScreenHeader } from '@/components';
+import { AppButton, AppCard, Figure, ScreenHeader, SetTokens } from '@/components';
 import { formatLoadValue } from '@/domain';
 import type { TemplateBuilderDraft, TemplateVersionDiff } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 export interface TemplateSummaryStepProps {
@@ -46,7 +46,7 @@ export function TemplateSummaryStep({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title="Resumo do treino"
           subtitle="Etapa 4 de 4 — Confira título, exercícios, séries, repetições e cargas antes de salvar."
@@ -76,6 +76,16 @@ export function TemplateSummaryStep({
                   : `v${currentVersion}`}
               </Text>
             ) : null}
+          </View>
+          <View style={styles.figuresRow}>
+            <View>
+              <Text style={styles.summaryMeta}>Exercícios</Text>
+              <Figure value={String(draft.exercises.length)} size={28} />
+            </View>
+            <View>
+              <Text style={styles.summaryMeta}>Séries</Text>
+              <Figure value={String(totalSets)} size={28} />
+            </View>
           </View>
           <Text style={styles.summaryMeta}>
             {`${draft.exercises.length} exercício(s) · ${totalSets} série(s) configurada(s)`}
@@ -124,11 +134,20 @@ export function TemplateSummaryStep({
             {exercise.sets.length === 0 ? (
               <Text style={styles.warningText}>Nenhuma série configurada neste exercício.</Text>
             ) : (
-              exercise.sets.map((set, setIndex) => (
-                <Text key={set.id ?? `sum-set-${index}-${setIndex}`} style={styles.setLine}>
-                  {`Série ${setIndex + 1}: ${set.initialReps} repetições / ${formatLoadValue(set.initialLoad, set.loadUnit)}`}
-                </Text>
-              ))
+              <>
+                <SetTokens
+                  sets={exercise.sets.map((set) => ({
+                    reps: set.initialReps,
+                    load: set.initialLoad,
+                    unit: set.loadUnit,
+                  }))}
+                />
+                {exercise.sets.map((set, setIndex) => (
+                  <Text key={set.id ?? `sum-set-${index}-${setIndex}`} style={styles.setLine}>
+                    {`Série ${setIndex + 1}: ${set.initialReps} repetições / ${formatLoadValue(set.initialLoad, set.loadUnit)}`}
+                  </Text>
+                ))}
+              </>
             )}
           </AppCard>
         ))}
@@ -186,11 +205,17 @@ function createStyles(colors: ColorPalette) {
       alignItems: 'center',
       gap: spacing.sm,
     },
+    figuresRow: {
+      flexDirection: 'row',
+      gap: spacing.group,
+    },
     templateTitle: {
       flex: 1,
       color: colors.textPrimary,
-      fontSize: typography.headingSize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 28,
+      lineHeight: 32,
+      textTransform: 'uppercase',
     },
     versionBadge: {
       backgroundColor: colors.accentSoft,
@@ -258,8 +283,10 @@ function createStyles(colors: ColorPalette) {
     },
     exerciseTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 21,
+      lineHeight: 25,
+      textTransform: 'uppercase',
     },
     setLine: {
       color: colors.textSecondary,

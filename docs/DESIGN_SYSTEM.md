@@ -33,6 +33,9 @@ Usada no cartão hero do Dashboard (`Próximo treino` / `Treino em andamento`). 
 
 ## 2. Tipografia, Espaçamento e Raios
 
+- **Fonte display offline (`fonts`):** `@expo-google-fonts/big-shoulders-display` (`BigShouldersDisplay_700Bold`, `800ExtraBold`, `900Black`) carregada em `src/app/_layout.tsx` via `expo-font` e armazenada em cache pelo Service Worker (`acadmarjor-pwa-v1.1.0`) para uso 100% offline.
+- **Largura legível (`readableContentStyle`):** `maxWidth: 640`, `alignSelf: 'center'` em todas as telas para apresentação equilibrada na Web/Desktop e telas grandes.
+- **Navegação flutuante (`FloatingTabBar`):** cápsula translúcida com efeito vidro (`blur(24px) saturate(180%)` na Web) + botão circular flutuante `+` para registrar treino rapidamente.
 - **Escala tipográfica (`typography`):** `heroNumber: 56`, `titleSize: 30`, `headingSize: 21`, `itemTitleSize: 17`, `bodySize: 15`, `captionSize: 13`, com `tabular-nums` em contadores, cargas e séries.
 - **Espaçamento (`spacing`):** `xs: 4`, `sm: 8`, `item: 12`, `md: 16`, `margin: 20`, `lg: 24`, `group: 32`, `xl: 32`, `pause: 48`.
 - **Raios (`radii`):** `sm: 10`, `md/control: 14`, `lg/card: 20`, `hero: 26`, `full: 999`, com helper `innerRadius(outer, inset)` para cantos concêntricos.
@@ -44,8 +47,8 @@ Usada no cartão hero do Dashboard (`Próximo treino` / `Treino em andamento`). 
 ## 3. Componentes Compartilhados e Ícones
 
 - **Tema em runtime:** `ThemeProvider` (`system | light | dark`), `useTheme()`, `useThemeColors()`, `usePlatePalette()`.
-- **Ícones nativos (`react-native-svg`):** `AppIcon` (`home`, `calendar`, `dumbbell`, `history`, `settings`, `chart`, `plus`, `play`, `check`, `chevronRight`, `chevronLeft`, `backup`, `list`, `alert`, `sun`, `moon`).
-- **Primitivos UI (`src/components/ui/`):** `AppButton` (`primary | secondary | danger | ghost | plate`), `AppCard`, `AppInput`, `ChipSelector`, `EmptyState`, `ScreenHeader`, `StatusPill`, `WeekStrip` e `BrandMarkSvg`.
+- **Ícones nativos (`react-native-svg`):** `AppIcon` (`home`, `calendar`, `dumbbell`, `history`, `settings`, `chart`, `plus`, `play`, `check`, `chevronRight`, `chevronLeft`, `backup`, `list`, `alert`, `sun`, `moon`, `trash`, `edit`, `close`, `arrowUp`, `arrowDown`, `minus`, `refresh`).
+- **Primitivos UI (`src/components/ui/`):** `AppButton` (`primary | secondary | danger | ghost | plate`, tipografia `BigShouldersDisplay` uppercase), `AppCard`, `AppInput`, `ChipSelector`, `DateBlock`, `EmptyState`, `Figure`, `FloatingTabBar`, `ScreenHeader`, `SegmentedControl`, `SetTokens`, `StatusPill`, `WeekStrip` e `BrandMarkSvg`.
 
 ## 4. Estados Visuais Obrigatórios
 

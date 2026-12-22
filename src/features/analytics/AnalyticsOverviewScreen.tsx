@@ -3,10 +3,10 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, AppInput, EmptyState, ScreenHeader } from '@/components';
+import { AppButton, AppCard, AppInput, EmptyState, Figure, ScreenHeader } from '@/components';
 import { isAppError } from '@/domain';
 import type { ExerciseAnalyticsSummaryItem } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 export interface AnalyticsOverviewScreenProps {
@@ -52,7 +52,10 @@ export function AnalyticsOverviewScreen({ onBack, onOpenExercise }: AnalyticsOve
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[readableContentStyle, styles.content]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ScreenHeader
           title="Análise de desempenho"
           subtitle="Consulte gráficos, recordes e sugestões de progressão com base apenas em sessões concluídas."
@@ -89,11 +92,18 @@ export function AnalyticsOverviewScreen({ onBack, onOpenExercise }: AnalyticsOve
               <Text style={styles.cardMeta}>
                 {item.exercise.muscleGroup} · {item.exercise.equipment}
               </Text>
-              <Text style={styles.cardMeta}>
-                {item.bestLoad !== null
-                  ? `Melhor carga: ${item.bestLoad} ${item.bestLoadUnit} · Última sessão: ${item.lastSessionDate ?? '—'}`
-                  : 'Ainda sem sessões concluídas registradas'}
-              </Text>
+              {item.bestLoad !== null ? (
+                <View style={styles.bestRow}>
+                  <Figure
+                    value={String(item.bestLoad).replace('.', ',')}
+                    unit={item.bestLoadUnit ?? 'kg'}
+                    size={22}
+                  />
+                  <Text style={styles.cardMeta}>Última sessão: {item.lastSessionDate ?? '—'}</Text>
+                </View>
+              ) : (
+                <Text style={styles.cardMeta}>Ainda sem sessões concluídas registradas</Text>
+              )}
               <AppButton
                 label="Ver análise"
                 accessibilityLabel={`Ver análise de ${item.exercise.name}`}
@@ -126,11 +136,19 @@ function createStyles(colors: ColorPalette) {
       alignItems: 'center',
       gap: spacing.sm,
     },
+    bestRow: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
     cardTitle: {
       flex: 1,
       color: colors.textPrimary,
-      fontSize: typography.bodySize + 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     countBadge: {
       backgroundColor: colors.accentSoft,

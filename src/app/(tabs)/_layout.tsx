@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 
-import { AppIcon } from '@/components';
+import { AppIcon, FloatingTabBar } from '@/components';
 import { useThemeColors } from '@/theme';
 
 function resolveIconColor(color: unknown): string | undefined {
@@ -15,27 +15,16 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.surfaceBorder,
-          borderTopWidth: 1,
-          minHeight: 62,
-          paddingBottom: 6,
-          paddingTop: 6,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '700',
-        },
+        tabBarInactiveTintColor: colors.textPrimary,
       }}
+      tabBar={(props) => <FloatingTabBar {...props} />}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Início',
+          title: 'Hoje',
           tabBarIcon: ({ color, size }) => (
-            <AppIcon name="home" size={size - 2} color={resolveIconColor(color)} />
+            <AppIcon name="dumbbell" size={size - 2} color={resolveIconColor(color)} />
           ),
         }}
       />
@@ -53,7 +42,7 @@ export default function TabsLayout() {
         options={{
           title: 'Treinos',
           tabBarIcon: ({ color, size }) => (
-            <AppIcon name="dumbbell" size={size - 2} color={resolveIconColor(color)} />
+            <AppIcon name="list" size={size - 2} color={resolveIconColor(color)} />
           ),
         }}
       />

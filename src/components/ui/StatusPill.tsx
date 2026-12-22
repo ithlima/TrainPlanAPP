@@ -35,13 +35,15 @@ export function StatusPill({ label, tone = 'neutral', testID }: StatusPillProps)
 
 const styles = StyleSheet.create({
   pill: {
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 3,
+    minHeight: 28,
+    paddingHorizontal: spacing.item,
+    paddingVertical: 4,
     borderRadius: radii.full,
     alignSelf: 'flex-start',
+    justifyContent: 'center',
   },
   text: {
-    fontSize: typography.captionSize - 1,
-    fontWeight: '700',
+    fontSize: typography.captionSize,
+    fontWeight: '600',
   },
 });

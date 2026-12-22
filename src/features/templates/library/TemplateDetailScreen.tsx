@@ -3,10 +3,10 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, EmptyState, ScreenHeader } from '@/components';
+import { AppButton, AppCard, EmptyState, Figure, ScreenHeader, SetTokens } from '@/components';
 import { formatCivilDatePtBr, formatLoadValue, isAppError } from '@/domain';
 import type { TemplateDetailView } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 export interface TemplateDetailScreenProps {
@@ -119,7 +119,7 @@ export function TemplateDetailScreen({
   if (!detail) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.content}>
+        <View style={[readableContentStyle, styles.content]}>
           <ScreenHeader title="Detalhes do modelo" onBack={onBack} />
           <EmptyState
             title="Modelo não encontrado"
@@ -132,12 +132,23 @@ export function TemplateDetailScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title={detail.template.title}
-          subtitle={`Versão v${detail.template.structuralVersion} · ${detail.exercises.length} exercício(s) · ${detail.totalPlannedSets} série(s)`}
+          subtitle={`Versão v${detail.template.structuralVersion}`}
           onBack={onBack}
         />
+
+        <View style={styles.metricsRow}>
+          <View>
+            <Text style={styles.exerciseMeta}>Exercícios</Text>
+            <Figure value={String(detail.exercises.length)} size={28} />
+          </View>
+          <View>
+            <Text style={styles.exerciseMeta}>Séries</Text>
+            <Figure value={String(detail.totalPlannedSets)} size={28} />
+          </View>
+        </View>
 
         {feedbackError ? (
           <View style={styles.errorBanner}>
@@ -174,6 +185,14 @@ export function TemplateDetailScreen({
               {`${entry.exercise.muscleGroupSnapshot} · ${entry.exercise.equipmentSnapshot}`}
             </Text>
             {entry.exercise.notes ? <Text style={styles.notes}>{entry.exercise.notes}</Text> : null}
+
+            <SetTokens
+              sets={entry.sets.map((setEntry) => ({
+                reps: setEntry.latestReference?.latestReps ?? setEntry.set.initialReps,
+                load: setEntry.latestReference?.latestLoad ?? setEntry.set.initialLoad,
+                unit: setEntry.latestReference?.loadUnit ?? setEntry.set.loadUnit,
+              }))}
+            />
 
             <View style={styles.setsList}>
               {entry.sets.map((setEntry, setIndex) => (
@@ -246,14 +265,19 @@ function createStyles(colors: ColorPalette) {
       alignItems: 'center',
     },
     content: {
-      padding: spacing.md,
+      padding: spacing.margin,
       gap: spacing.md,
       paddingBottom: spacing.xl,
     },
+    metricsRow: {
+      flexDirection: 'row',
+      gap: spacing.group,
+    },
     referenceHeader: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 18,
+      textTransform: 'uppercase',
     },
     referenceStatus: {
       color: colors.primary,
@@ -266,8 +290,10 @@ function createStyles(colors: ColorPalette) {
     },
     exerciseTitle: {
       color: colors.textPrimary,
-      fontSize: typography.bodySize,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     exerciseMeta: {
       color: colors.textSecondary,

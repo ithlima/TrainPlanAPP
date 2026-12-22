@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [1.0.0 — Alinhamento Visual Pixel-Perfect (Lovable)] — 2026-12-22
+
+### Adicionado / Alterado
+
+- **Tipografia condensada offline (`Big Shoulders Display`):** instalados `expo-font@~58.0.12`, `expo-asset@~58.0.21` e `@expo-google-fonts/big-shoulders-display@^0.2.3`; fontes `700/800/900` carregadas em `src/app/_layout.tsx` e cacheadas no Service Worker (`acadmarjor-pwa-v1.1.0`, suporte a `.ttf/.otf/.woff/.woff2`) e `public/_headers` (`/assets/*`).
+- **Primitivos UI fiéis ao protótipo Lovable (`src/components/ui/`):** novos `FloatingTabBar` (cápsula flutuante com efeito vidro + botão circular `+`), `SetTokens` (`reps × carga`), `Figure`, `DateBlock`, `SegmentedControl` e novos ícones SVG em `AppIcon`; `AppButton`, `AppInput`, `ScreenHeader`, `WeekStrip` e `StatusPill` atualizados para a identidade visual "Ferro, giz e o verde da anilha de 10 kg".
+- **Layout `readableContentStyle` (`maxWidth: 640px` centralizado):** aplicado em todas as telas e modais para apresentação equilibrada na Web/Desktop e dispositivos móveis, preservando 100% do SQLite real, regras de negócio e acessibilidade.
+- **Telas alinhadas:** Dashboard (`WeekStrip` direto no fundo, contador `64px`, `Figure`, `plateCard` com `SetTokens`, `Últimas atividades` com `DateBlock`), Calendário (discos circulares `36×36`, `WeekStrip` semanal, `SegmentedControl`), Treinos/Modelos/Builder, Sessões/Execução/Histórico/Detalhe, Análise de Desempenho, Exercícios, Configurações e Backup.
+- **Cloudflare SPA:** removido `public/_redirects` (evita loop `100324`) e adicionado `wrangler.jsonc` (`assets.not_found_handling: "single-page-application"`).
+
 ## [1.0.0 — Web/PWA] — 2026-12-21
 
 ### Adicionado

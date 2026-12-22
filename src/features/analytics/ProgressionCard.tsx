@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppButton, AppCard, AppInput, ChipSelector } from '@/components';
+import { AppButton, AppCard, AppInput, ChipSelector, Figure } from '@/components';
 import type {
   ExerciseProgressionSettings,
   LoadUnit,
@@ -146,23 +146,31 @@ export function ProgressionCard({
           <View style={styles.metricsGrid}>
             <View style={styles.metricCell}>
               <Text style={styles.metricLabel}>Carga atual</Text>
-              <Text style={styles.metricValue}>
-                {progression.currentLoad === null
-                  ? '—'
-                  : `${progression.currentLoad} ${progression.unit}`}
-              </Text>
+              <Figure
+                value={
+                  progression.currentLoad === null
+                    ? '—'
+                    : String(progression.currentLoad).replace('.', ',')
+                }
+                unit={progression.currentLoad === null ? undefined : progression.unit}
+                size={24}
+              />
             </View>
             <View style={styles.metricCell}>
               <Text style={styles.metricLabel}>Carga sugerida</Text>
-              <Text style={styles.metricValue}>
-                {progression.suggestedLoad === null
-                  ? '—'
-                  : `${progression.suggestedLoad} ${progression.unit}`}
-              </Text>
+              <Figure
+                value={
+                  progression.suggestedLoad === null
+                    ? '—'
+                    : String(progression.suggestedLoad).replace('.', ',')
+                }
+                unit={progression.suggestedLoad === null ? undefined : progression.unit}
+                size={24}
+              />
             </View>
             <View style={styles.metricCell}>
               <Text style={styles.metricLabel}>Variação est.</Text>
-              <Text style={styles.metricValue}>{percentageText}</Text>
+              <Figure value={percentageText} size={22} />
             </View>
             <View style={styles.metricCell}>
               <Text style={styles.metricLabel}>Confiança</Text>

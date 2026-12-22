@@ -2,7 +2,7 @@
  * Service Worker controlado do AcadMarjor (Web/PWA 100% offline após primeiro acesso).
  * Não envia nenhum dado do usuário para servidores externos e preserva cabeçalhos COOP/COEP.
  */
-const CACHE_NAME = 'acadmarjor-pwa-v1.0.0';
+const CACHE_NAME = 'acadmarjor-pwa-v1.1.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -21,6 +21,10 @@ function isCacheableStaticAsset(pathname) {
     pathname.endsWith('.wasm') ||
     pathname.endsWith('.js') ||
     pathname.endsWith('.css') ||
+    pathname.endsWith('.ttf') ||
+    pathname.endsWith('.otf') ||
+    pathname.endsWith('.woff') ||
+    pathname.endsWith('.woff2') ||
     pathname.endsWith('.png') ||
     pathname.endsWith('.ico') ||
     pathname === '/manifest.json'

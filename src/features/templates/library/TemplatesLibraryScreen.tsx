@@ -3,10 +3,17 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
-import { AppButton, AppCard, AppInput, ChipSelector, EmptyState, ScreenHeader } from '@/components';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  EmptyState,
+  ScreenHeader,
+  SegmentedControl,
+} from '@/components';
 import { formatCivilDatePtBr, isAppError } from '@/domain';
 import type { TemplateLibrarySummary, WorkoutTemplateStatus } from '@/domain';
-import { radii, spacing, typography, useThemeColors } from '@/theme';
+import { fonts, radii, readableContentStyle, spacing, typography, useThemeColors } from '@/theme';
 import type { ColorPalette } from '@/theme';
 
 const STATUS_TABS: readonly { readonly value: WorkoutTemplateStatus; readonly label: string }[] = [
@@ -129,7 +136,10 @@ export function TemplatesLibraryScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[readableContentStyle, styles.content]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ScreenHeader
           title="Modelos de Treino"
           subtitle="Consulte, pesquise, edite, duplique e arquive suas fichas reutilizáveis."
@@ -145,10 +155,10 @@ export function TemplatesLibraryScreen({
           placeholder="Por título ou exercício (ex.: Costas, Búlgaro)"
         />
 
-        <ChipSelector
+        <SegmentedControl
           options={STATUS_TABS}
-          selectedValue={statusTab}
-          onSelect={setStatusTab}
+          value={statusTab}
+          onChange={setStatusTab}
           accessibilityGroupLabel="Filtrar modelos por status"
         />
 
@@ -281,8 +291,10 @@ function createStyles(colors: ColorPalette) {
     cardTitle: {
       flex: 1,
       color: colors.textPrimary,
-      fontSize: typography.bodySize + 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 22,
+      lineHeight: 26,
+      textTransform: 'uppercase',
     },
     versionBadge: {
       backgroundColor: colors.accentSoft,
@@ -290,8 +302,8 @@ function createStyles(colors: ColorPalette) {
       paddingHorizontal: spacing.sm,
       paddingVertical: 2,
       borderRadius: radii.full,
-      fontSize: typography.captionSize - 1,
-      fontWeight: '700',
+      fontFamily: fonts.display,
+      fontSize: 15,
       overflow: 'hidden',
     },
     cardMeta: {

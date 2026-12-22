@@ -6,7 +6,18 @@ import { useAppServices } from '@/bootstrap';
 import { AppButton, AppCard, AppIcon, ScreenHeader, StatusPill } from '@/components';
 import { isAppError } from '@/domain';
 import type { SessionExecutionView, TemplateLibrarySummary } from '@/domain';
-import { radii, spacing, touchTargets, typography, useThemeColors } from '@/theme';
+import {
+  fonts,
+  getCardElevation,
+  hairline,
+  radii,
+  readableContentStyle,
+  spacing,
+  TAB_BAR_CLEARANCE,
+  touchTargets,
+  typography,
+  useTheme,
+} from '@/theme';
 
 export interface WorkoutsHubScreenProps {
   readonly refreshTick?: number;
@@ -32,7 +43,7 @@ export function WorkoutsHubScreen({
   onOpenAnalytics,
 }: WorkoutsHubScreenProps) {
   const { templateLibraryService, workoutSessionService } = useAppServices();
-  const colors = useThemeColors();
+  const { colors, scheme } = useTheme();
 
   const [templates, setTemplates] = useState<TemplateLibrarySummary[]>([]);
   const [activeSession, setActiveSession] = useState<SessionExecutionView | null>(null);
@@ -73,7 +84,7 @@ export function WorkoutsHubScreen({
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[readableContentStyle, styles.content]}>
         <ScreenHeader
           title="Treinos"
           subtitle="Inicie uma sessão do zero, reutilize modelos salvos ou monte novas fichas."
@@ -116,7 +127,8 @@ export function WorkoutsHubScreen({
             onPress={onAddFreeWorkout}
             style={({ pressed }) => [
               styles.bigOption,
-              { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+              { backgroundColor: colors.surface },
+              getCardElevation(scheme),
               pressed ? styles.pressed : null,
             ]}
           >
@@ -140,7 +152,8 @@ export function WorkoutsHubScreen({
             onPress={onAddFromTemplate}
             style={({ pressed }) => [
               styles.bigOption,
-              { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+              { backgroundColor: colors.surface },
+              getCardElevation(scheme),
               pressed ? styles.pressed : null,
             ]}
           >
@@ -182,7 +195,9 @@ export function WorkoutsHubScreen({
                 onPress={() => onOpenTemplateDetail(item.template.id)}
                 style={({ pressed }) => [
                   styles.templateRow,
-                  idx > 0 ? { borderTopWidth: 1, borderTopColor: colors.surfaceBorder } : null,
+                  idx > 0
+                    ? { borderTopWidth: hairline, borderTopColor: colors.surfaceBorder }
+                    : null,
                   pressed ? styles.pressed : null,
                 ]}
               >
@@ -232,7 +247,7 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.margin,
     gap: spacing.md,
-    paddingBottom: spacing.pause,
+    paddingBottom: TAB_BAR_CLEARANCE,
   },
   optionList: {
     gap: spacing.item,
@@ -243,12 +258,11 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radii.card,
-    borderWidth: 1,
-    minHeight: 80,
+    minHeight: 92,
   },
   iconBox: {
-    width: 48,
-    height: 48,
+    width: 56,
+    height: 56,
     borderRadius: radii.control,
     alignItems: 'center',
     justifyContent: 'center',
@@ -258,8 +272,10 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   optionTitle: {
-    fontSize: typography.itemTitleSize,
-    fontWeight: '800',
+    fontFamily: fonts.display,
+    fontSize: 22,
+    lineHeight: 26,
+    textTransform: 'uppercase',
   },
   rowBetween: {
     flexDirection: 'row',
@@ -267,8 +283,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: typography.headingSize - 2,
-    fontWeight: '800',
+    fontFamily: fonts.display,
+    fontSize: 22,
+    lineHeight: 26,
+    textTransform: 'uppercase',
   },
   cardTitle: {
     fontSize: typography.bodySize + 1,

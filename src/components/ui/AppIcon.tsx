@@ -18,7 +18,14 @@ export type AppIconName =
   | 'list'
   | 'alert'
   | 'sun'
-  | 'moon';
+  | 'moon'
+  | 'trash'
+  | 'edit'
+  | 'close'
+  | 'arrowUp'
+  | 'arrowDown'
+  | 'minus'
+  | 'refresh';
 
 export interface AppIconProps {
   readonly name: AppIconName;
@@ -122,6 +129,37 @@ export function AppIcon({ name, size = 22, color }: AppIconProps) {
       ) : null}
       {name === 'moon' ? (
         <Path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" {...strokeProps} />
+      ) : null}
+      {name === 'trash' ? (
+        <>
+          <Path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" {...strokeProps} />
+        </>
+      ) : null}
+      {name === 'edit' ? (
+        <>
+          <Path d="M12 20h9" {...strokeProps} />
+          <Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" {...strokeProps} />
+        </>
+      ) : null}
+      {name === 'close' ? <Path d="M18 6L6 18M6 6l12 12" {...strokeProps} /> : null}
+      {name === 'arrowUp' ? (
+        <>
+          <Path d="M12 19V5" {...strokeProps} />
+          <Polyline points="6 11 12 5 18 11" {...strokeProps} />
+        </>
+      ) : null}
+      {name === 'arrowDown' ? (
+        <>
+          <Path d="M12 5v14" {...strokeProps} />
+          <Polyline points="6 13 12 19 18 13" {...strokeProps} />
+        </>
+      ) : null}
+      {name === 'minus' ? <Path d="M5 12h14" {...strokeProps} /> : null}
+      {name === 'refresh' ? (
+        <>
+          <Path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" {...strokeProps} />
+          <Polyline points="21 3 21 8 16 8" {...strokeProps} />
+        </>
       ) : null}
     </Svg>
   );

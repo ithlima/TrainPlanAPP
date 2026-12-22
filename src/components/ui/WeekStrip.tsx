@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatWeekdayWithDatePtBr, getDayOfWeekCivil, parseCivilDateParts } from '@/domain';
-import { radii, spacing, touchTargets, typography, useThemeColors } from '@/theme';
+import { fonts, radii, spacing, typography, useThemeColors } from '@/theme';
 
 import { AppIcon } from './AppIcon';
 
@@ -106,25 +106,26 @@ const styles = StyleSheet.create({
   },
   cell: {
     flex: 1,
-    minHeight: touchTargets.minSize + 24,
+    minHeight: 72,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
     borderRadius: radii.control,
   },
   weekday: {
-    fontSize: typography.captionSize - 1,
+    fontSize: typography.captionSize,
   },
   disc: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dayNumber: {
-    fontSize: typography.bodySize + 1,
-    fontWeight: '800',
+    fontFamily: fonts.display,
+    fontSize: 20,
+    lineHeight: 24,
     fontVariant: ['tabular-nums'],
   },
   pressed: {
