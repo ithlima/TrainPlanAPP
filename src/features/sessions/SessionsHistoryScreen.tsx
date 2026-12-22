@@ -19,12 +19,14 @@ const FILTER_OPTIONS: readonly { readonly value: StatusFilter; readonly label: s
 export interface SessionsHistoryScreenProps {
   readonly onOpenSession: (sessionId: string) => void;
   readonly onStartWorkout: () => void;
+  readonly onOpenAnalytics?: () => void;
   readonly onBack?: () => void;
 }
 
 export function SessionsHistoryScreen({
   onOpenSession,
   onStartWorkout,
+  onOpenAnalytics,
   onBack,
 }: SessionsHistoryScreenProps) {
   const { sessionReadModelService } = useAppServices();
@@ -75,6 +77,14 @@ export function SessionsHistoryScreen({
         />
 
         <AppButton label="+ Registrar treino" onPress={onStartWorkout} fullWidth />
+        {onOpenAnalytics ? (
+          <AppButton
+            label="Ver gráficos e análise de desempenho"
+            variant="secondary"
+            onPress={onOpenAnalytics}
+            fullWidth
+          />
+        ) : null}
 
         {indicators ? (
           <AppCard>

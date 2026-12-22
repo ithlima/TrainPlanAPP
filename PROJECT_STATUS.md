@@ -1,19 +1,32 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Missão concluída:** Missão 010 (Módulo de Análise de Desempenho `MOD-08`, Gráficos `react-native-svg` e Algoritmo Determinístico de Progressão)
-> **Nota:** Missão 004 reservada ao Lovable (`pixel-perfect-screenshot-main/` é referência visual para integração futura).
-> **Estado atual:** Pronto — **aguardando a Missão 011**
+> **Missão concluída:** Missão 011 (Frontend Definitivo em React Native + Expo, Design System Claro/Escuro, Navegação por 5 Abas e UI de Backup)
+> **Nota:** `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git.
+> **Estado atual:** Pronto — **aguardando a próxima missão**
 
 ---
 
 ## Resumo Executivo
 
-O **Módulo de Análise de Desempenho (`MOD-08`)** foi implementado integralmente na **Missão 010**: migração `0002_exercise_progression_settings` (13ª tabela, `user_version = 2`, backup `v2` retrocompatível com `v1`), motor puro determinístico (`src/domain/analytics/`), `PerformanceAnalysisService` (lendo exclusivamente sessões e séries `COMPLETED` de todos os modelos e treinos livres), gráficos vetoriais `react-native-svg` (`SvgLineChart`, `SvgBarChart`), `ProgressionCard` (4 estados: `Aumentar`, `Manter`, `Reavaliar`, `Dados insuficientes`, faixa alvo e incremento configuráveis, justificativas, aviso de estimativa e opção de ignorar sugestão), página individual por exercício e índice de análises. O comando mestre **`npm run validate`** passou **100%** (Prettier + ESLint + `tsc --noEmit` + **26/26 suítes / 68/68 testes** + `expo-doctor` 20/20).
+O **frontend definitivo do AcadMarjor** foi implementado integralmente na **Missão 011** em React Native + Expo nativo (sem WebView), orientado visualmente pela referência do Lovable ("Ferro, giz e o verde da anilha de 10 kg"), com **tema claro e escuro**, ícones vetoriais `react-native-svg`, **navegação nativa por 5 abas** (`Início`, `Calendário`, `Treinos`, `Histórico`, `Perfil`) + pilha para rotas secundárias, e **todas as 20 telas conectadas aos serviços e repositórios SQLite reais** — incluindo Dashboard real, Hub de Treinos, Configurações/Perfil e Backup JSON/CSV com confirmação explícita para `REPLACE`.
 
 ---
 
-## Entregáveis da Missão 010
+## Entregáveis da Missão 011
+
+| Entregável                                   | Arquivo / Local                                                                                                                        | Status                              |
+| :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |
+| Design System claro/escuro e `ThemeProvider` | `src/theme/tokens.ts`, `src/theme/ThemeProvider.tsx`, [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md)                                 | Concluído                           |
+| Ícones SVG e componentes compartilhados      | `AppIcon`, `StatusPill`, `WeekStrip`, `AppButton`, `AppCard`, `AppInput`, `ChipSelector`, `EmptyState`, `ScreenHeader`, `BrandMarkSvg` | Concluído                           |
+| Telas definitivas (100% SQLite real)         | `DashboardScreen`, `WorkoutsHubScreen`, `SettingsScreen`, `BackupScreen`                                                               | Concluído                           |
+| Navegação nativa por 5 abas + pilha          | `src/app/(tabs)/`, `src/app/backup/`, `src/app/_layout.tsx`                                                                            | Concluído                           |
+| Documentação de telas e navegação            | [docs/SCREEN_SPECIFICATIONS.md](./docs/SCREEN_SPECIFICATIONS.md), [docs/NAVIGATION_FLOWS.md](./docs/NAVIGATION_FLOWS.md)               | Concluído                           |
+| Testes de UI + Validação                     | `definitive-frontend.integration.test.tsx`, `app-initialization.integration.test.tsx`, `expo export` Android/iOS                       | Concluído (`27/27 suítes`, `70/70`) |
+
+---
+
+## Entregáveis da Missão 010 (Preservados)
 
 | Entregável                                        | Arquivo / Local                                                                                                              | Status                              |
 | :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |

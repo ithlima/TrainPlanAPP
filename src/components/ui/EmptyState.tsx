@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
 
 import { AppButton } from './AppButton';
 
@@ -12,10 +12,17 @@ export interface EmptyStateProps {
 }
 
 export function EmptyState({ title, description, actionLabel, onAction }: EmptyStateProps) {
+  const colors = useThemeColors();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+      ]}
+    >
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text style={[styles.description, { color: colors.textSecondary }]}>{description}</Text>
       {actionLabel && onAction ? (
         <View style={styles.action}>
           <AppButton label={actionLabel} onPress={onAction} />
@@ -27,22 +34,18 @@ export function EmptyState({ title, description, actionLabel, onAction }: EmptyS
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.surface,
-    borderColor: colors.surfaceBorder,
     borderWidth: 1,
-    borderRadius: radii.lg,
+    borderRadius: radii.card,
     padding: spacing.lg,
     alignItems: 'center',
     gap: spacing.sm,
   },
   title: {
-    color: colors.textPrimary,
     fontSize: typography.bodySize,
     fontWeight: '700',
     textAlign: 'center',
   },
   description: {
-    color: colors.textSecondary,
     fontSize: typography.captionSize,
     textAlign: 'center',
     lineHeight: 19,

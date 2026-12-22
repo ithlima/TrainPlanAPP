@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing, touchTargets, typography } from '@/theme';
+import { spacing, touchTargets, typography, useThemeColors } from '@/theme';
 
 export interface ScreenHeaderProps {
   readonly title: string;
@@ -10,6 +10,8 @@ export interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, subtitle, onBack, backLabel = 'Voltar' }: ScreenHeaderProps) {
+  const colors = useThemeColors();
+
   return (
     <View style={styles.container}>
       {onBack ? (
@@ -19,13 +21,15 @@ export function ScreenHeader({ title, subtitle, onBack, backLabel = 'Voltar' }: 
           onPress={onBack}
           style={styles.backButton}
         >
-          <Text style={styles.backText}>← {backLabel}</Text>
+          <Text style={[styles.backText, { color: colors.primary }]}>← {backLabel}</Text>
         </Pressable>
       ) : null}
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
         {title}
       </Text>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      {subtitle ? (
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
+      ) : null}
     </View>
   );
 }
@@ -36,22 +40,20 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   backButton: {
-    minHeight: touchTargets.minSize - 8,
+    minHeight: touchTargets.minSize,
     alignSelf: 'flex-start',
     justifyContent: 'center',
+    paddingRight: spacing.sm,
   },
   backText: {
-    color: colors.primary,
-    fontSize: typography.captionSize,
-    fontWeight: '600',
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.headingSize + 2,
+    fontSize: typography.captionSize + 1,
     fontWeight: '700',
   },
+  title: {
+    fontSize: typography.titleSize - 2,
+    fontWeight: '800',
+  },
   subtitle: {
-    color: colors.textSecondary,
     fontSize: typography.captionSize,
     lineHeight: 19,
   },

@@ -54,3 +54,12 @@ export { SvgBarChart } from './analytics/SvgBarChart';
 export type { SvgBarChartProps } from './analytics/SvgBarChart';
 export { SvgLineChart } from './analytics/SvgLineChart';
 export type { SvgLineChartProps } from './analytics/SvgLineChart';
+
+export { DashboardScreen } from './dashboard/DashboardScreen';
+export type { DashboardScreenProps } from './dashboard/DashboardScreen';
+export { WorkoutsHubScreen } from './workouts/WorkoutsHubScreen';
+export type { WorkoutsHubScreenProps } from './workouts/WorkoutsHubScreen';
+export { SettingsScreen } from './settings/SettingsScreen';
+export type { SettingsScreenProps } from './settings/SettingsScreen';
+export { BackupScreen } from './backup/BackupScreen';
+export type { BackupScreenProps } from './backup/BackupScreen';

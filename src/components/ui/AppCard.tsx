@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radii, spacing } from '@/theme';
+import { getCardElevation, radii, spacing, useTheme } from '@/theme';
 
 export interface AppCardProps {
   readonly children: ReactNode;
@@ -10,8 +10,17 @@ export interface AppCardProps {
 }
 
 export function AppCard({ children, highlighted = false, testID }: AppCardProps) {
+  const { colors, scheme } = useTheme();
   return (
-    <View testID={testID} style={[styles.card, highlighted ? styles.highlighted : null]}>
+    <View
+      testID={testID}
+      style={[
+        styles.card,
+        getCardElevation(scheme),
+        { backgroundColor: colors.surface },
+        highlighted ? { borderColor: colors.primary, borderWidth: 1.5 } : null,
+      ]}
+    >
       {children}
     </View>
   );
@@ -19,15 +28,8 @@ export function AppCard({ children, highlighted = false, testID }: AppCardProps)
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-    borderRadius: radii.lg,
+    borderRadius: radii.card,
     padding: spacing.md,
     gap: spacing.sm,
-  },
-  highlighted: {
-    borderColor: colors.primary,
-    borderWidth: 1.5,
   },
 });

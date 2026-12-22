@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 011] — 2026-12-21
+
+### Adicionado
+
+- **Design System Claro/Escuro (`src/theme/`):** tokens oficiais "Ferro, giz e o verde da anilha de 10 kg" (`palettes.light`, `palettes.dark`, `platePalettes`, `getCardElevation`, `innerRadius`), `ThemeProvider` (`system | light | dark`) e hooks `useTheme()`, `useThemeColors()`, `usePlatePalette()`.
+- **Componentes e Ícones Vetoriais (`src/components/ui/`):** `AppIcon` (`react-native-svg`), `StatusPill`, `WeekStrip` e atualização responsiva/tematizada de `AppButton`, `AppCard`, `AppInput`, `ChipSelector`, `EmptyState`, `ScreenHeader` e `BrandMarkSvg`.
+- **Telas Definitivas (100% SQLite real):** `DashboardScreen`, `WorkoutsHubScreen`, `SettingsScreen` e `BackupScreen` (exportação JSON v2, 3 CSVs RFC 4180, validação em memória, `MERGE` e `REPLACE` com confirmação explícita).
+- **Navegação Nativa (`src/app/(tabs)/`):** 5 abas (`Início`, `Calendário`, `Treinos`, `Histórico`, `Perfil`) integradas ao `Stack` de rotas secundárias (incluindo `/backup`).
+- **Documentação:** criados [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md), [docs/SCREEN_SPECIFICATIONS.md](./docs/SCREEN_SPECIFICATIONS.md) e [docs/NAVIGATION_FLOWS.md](./docs/NAVIGATION_FLOWS.md).
+- **Testes:** criado `tests/integration/ui/definitive-frontend.integration.test.tsx` e atualizado `tests/integration/app-initialization.integration.test.tsx`. Total: **27 suítes / 70 testes aprovados**.
+
+### Alterado
+
+- `src/app/_layout.tsx` (envolvido com `ThemeProvider` e `StatusBar` dinâmico), `src/features/sessions/ActiveSessionScreen.tsx` (`KeyboardAvoidingView`, barra de progresso acessível e fundo dinâmico), `src/features/sessions/SessionsHistoryScreen.tsx` (atalho para gráficos/análise) e remoção de `src/app/index.tsx` (substituído por `src/app/(tabs)/index.tsx`).
+- [docs/specs/009-modulo-backup.md](./docs/specs/009-modulo-backup.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
 ## [Missão 010] — 2026-12-21
 
 ### Adicionado

@@ -5,9 +5,26 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppServicesProvider } from '@/bootstrap';
 import { GlobalErrorBoundary } from '@/components';
 import { useAppBootstrap } from '@/hooks/useAppBootstrap';
-import { colors } from '@/theme';
+import { ThemeProvider, useTheme } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/error/RouteErrorBoundary';
+
+function RootNavigator() {
+  const { colors, scheme } = useTheme();
+  return (
+    <>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <AppServicesProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        />
+      </AppServicesProvider>
+    </>
+  );
+}
 
 export default function RootLayout() {
   useAppBootstrap();
@@ -15,15 +32,9 @@ export default function RootLayout() {
   return (
     <GlobalErrorBoundary>
       <SafeAreaProvider>
-        <StatusBar style="light" />
-        <AppServicesProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.background },
-            }}
-          />
-        </AppServicesProvider>
+        <ThemeProvider>
+          <RootNavigator />
+        </ThemeProvider>
       </SafeAreaProvider>
     </GlobalErrorBoundary>
   );

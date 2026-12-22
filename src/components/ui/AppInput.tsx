@@ -1,7 +1,7 @@
 import type { KeyboardTypeOptions } from 'react-native';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, radii, spacing, touchTargets, typography } from '@/theme';
+import { radii, spacing, touchTargets, typography, useThemeColors } from '@/theme';
 
 export interface AppInputProps {
   readonly label: string;
@@ -28,9 +28,11 @@ export function AppInput({
   accessibilityLabel,
   autoFocus = false,
 }: AppInputProps) {
+  const colors = useThemeColors();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>
       <TextInput
         accessibilityLabel={accessibilityLabel ?? label}
         value={value}
@@ -43,12 +45,16 @@ export function AppInput({
         autoFocus={autoFocus}
         style={[
           styles.input,
+          {
+            backgroundColor: colors.inputBackground,
+            borderColor: error ? colors.danger : colors.surfaceBorder,
+            color: colors.textPrimary,
+          },
           multiline ? styles.multiline : null,
-          error ? styles.inputError : null,
         ]}
       />
       {error ? (
-        <Text accessibilityRole="alert" style={styles.errorText}>
+        <Text accessibilityRole="alert" style={[styles.errorText, { color: colors.danger }]}>
           {error}
         </Text>
       ) : null}
@@ -61,30 +67,22 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   label: {
-    color: colors.textSecondary,
     fontSize: typography.captionSize,
     fontWeight: '600',
   },
   input: {
-    minHeight: touchTargets.minSize,
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
+    minHeight: touchTargets.inputHeight,
     borderWidth: 1,
-    borderRadius: radii.md,
+    borderRadius: radii.control,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    color: colors.textPrimary,
+    paddingVertical: spacing.sm + 2,
     fontSize: typography.bodySize,
   },
   multiline: {
-    minHeight: 76,
+    minHeight: 84,
     textAlignVertical: 'top',
   },
-  inputError: {
-    borderColor: colors.danger,
-  },
   errorText: {
-    color: colors.danger,
     fontSize: typography.captionSize,
   },
 });

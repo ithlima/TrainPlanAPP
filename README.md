@@ -2,7 +2,7 @@
 
 Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
 
-> **Status Atual:** Missão 010 concluída — módulo de Análise de Desempenho (`MOD-08`) completo: página individual por exercício, gráficos vetoriais `react-native-svg` (evolução de carga + recorde acumulado, repetições e volume total), filtros (`30 dias`, `90 dias`, `180 dias`, `Todo o período`), PRs, 1RM Epley, comparações entre sessões e períodos, algoritmo local determinístico de progressão (`Aumentar`, `Manter`, `Reavaliar`, `Dados insuficientes`), faixa alvo/incremento configuráveis por exercício (migração `0002`) e opção de ignorar sugestão. _(Nota: a Missão 004 foi reservada ao Lovable; `pixel-perfect-screenshot-main/` é referência visual para integração futura)._
+> **Status Atual:** Missão 011 concluída — frontend definitivo em React Native + Expo com design system claro/escuro ("Ferro, giz e o verde da anilha de 10 kg"), ícones `react-native-svg`, navegação nativa por 5 abas (`Início`, `Calendário`, `Treinos`, `Histórico`, `Perfil`) + pilha para rotas secundárias, todas as 20 telas conectadas aos serviços e repositórios SQLite reais (incluindo Dashboard, Hub de Treinos, Configurações e Backup JSON/CSV). _(Nota: `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git)._
 
 ---
 
@@ -112,6 +112,9 @@ Invariantes obrigatórias:
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)                               | Arquitetura modular (7 áreas) e entidades do domínio.                                |
 | [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md)                         | Esquema SQLite completo (13 tabelas, migrações `0001` e `0002`), índices e recovery. |
 | [docs/PERFORMANCE_ANALYSIS.md](./docs/PERFORMANCE_ANALYSIS.md)               | Especificação do algoritmo determinístico de progressão e gráficos (`MOD-08`).       |
+| [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md)                             | Paleta claro/escuro, tipografia, espaçamentos, raios, ícones e componentes UI.       |
+| [docs/SCREEN_SPECIFICATIONS.md](./docs/SCREEN_SPECIFICATIONS.md)             | Mapa das 20 telas do produto, estados obrigatórios e serviços reais conectados.      |
+| [docs/NAVIGATION_FLOWS.md](./docs/NAVIGATION_FLOWS.md)                       | Navegação nativa por 5 abas + pilha e diagrama Mermaid dos fluxos principais.        |
 | [docs/DATA_DICTIONARY.md](./docs/DATA_DICTIONARY.md)                         | Dicionário completo de colunas, tipos e restrições.                                  |
 | [docs/TRANSACTIONAL_OPERATIONS.md](./docs/TRANSACTIONAL_OPERATIONS.md)       | 10 operações transacionais (`TX-01..10`) e algoritmo determinístico de referências.  |
 | [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md)         | Guia de instalação, dependências, estrutura `src/` e Harness Engineering.            |

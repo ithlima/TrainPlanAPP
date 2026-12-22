@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, radii, spacing, touchTargets, typography } from '@/theme';
+import { radii, spacing, touchTargets, typography, usePlatePalette, useThemeColors } from '@/theme';
 
-export type AppButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+export type AppButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'plate';
 
 export interface AppButtonProps {
   readonly label: string;
@@ -23,6 +23,31 @@ export function AppButton({
   compact = false,
   fullWidth = false,
 }: AppButtonProps) {
+  const colors = useThemeColors();
+  const plate = usePlatePalette();
+
+  const surfaceStyle =
+    variant === 'primary'
+      ? { backgroundColor: colors.primary, borderColor: colors.primary }
+      : variant === 'plate'
+        ? { backgroundColor: plate.accent, borderColor: plate.accent }
+        : variant === 'secondary'
+          ? { backgroundColor: colors.surfaceElevated, borderColor: colors.surfaceBorder }
+          : variant === 'danger'
+            ? { backgroundColor: colors.dangerSurface, borderColor: colors.danger }
+            : { backgroundColor: 'transparent', borderColor: 'transparent' };
+
+  const textColor =
+    variant === 'primary'
+      ? colors.primaryText
+      : variant === 'plate'
+        ? plate.onAccent
+        : variant === 'secondary'
+          ? colors.textPrimary
+          : variant === 'danger'
+            ? colors.danger
+            : colors.primary;
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -34,7 +59,7 @@ export function AppButton({
         styles.base,
         compact ? styles.compact : styles.regular,
         fullWidth ? styles.fullWidth : null,
-        styles[variant],
+        surfaceStyle,
         disabled ? styles.disabled : null,
         pressed && !disabled ? styles.pressed : null,
       ]}
@@ -43,7 +68,7 @@ export function AppButton({
         style={[
           styles.label,
           compact ? styles.labelCompact : null,
-          labelStyles[variant],
+          { color: textColor },
           disabled ? styles.labelDisabled : null,
         ]}
       >
@@ -57,39 +82,24 @@ const styles = StyleSheet.create({
   base: {
     minHeight: touchTargets.minSize,
     minWidth: touchTargets.minSize,
-    borderRadius: radii.md,
+    borderRadius: radii.control,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
   },
   regular: {
+    minHeight: 48,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
   },
   compact: {
-    minHeight: 36,
-    paddingHorizontal: spacing.sm + 2,
+    minHeight: 40,
+    paddingHorizontal: spacing.item,
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.sm,
   },
   fullWidth: {
     width: '100%',
-  },
-  primary: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  secondary: {
-    backgroundColor: colors.surfaceElevated,
-    borderColor: colors.surfaceBorder,
-  },
-  danger: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-    borderColor: 'transparent',
   },
   disabled: {
     opacity: 0.45,
@@ -99,7 +109,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: typography.bodySize,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   labelCompact: {
     fontSize: typography.captionSize,
@@ -107,11 +117,4 @@ const styles = StyleSheet.create({
   labelDisabled: {
     opacity: 0.8,
   },
-});
-
-const labelStyles = StyleSheet.create({
-  primary: { color: colors.primaryText },
-  secondary: { color: colors.textPrimary },
-  danger: { color: colors.danger },
-  ghost: { color: colors.primary },
 });

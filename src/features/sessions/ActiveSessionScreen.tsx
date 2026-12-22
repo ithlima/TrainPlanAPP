@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppServices } from '@/bootstrap';
@@ -15,7 +23,7 @@ import {
 import type { Exercise, SessionExecutionView, SessionSetComparisonView } from '@/domain';
 import { ExercisePickerModal } from '@/features/exercises/ExercisePickerModal';
 import type { SessionCheckInOutcome } from '@/services';
-import { colors, radii, spacing, typography } from '@/theme';
+import { colors, radii, spacing, typography, useThemeColors } from '@/theme';
 
 interface SetInputDraft {
   readonly loadText: string;
@@ -52,6 +60,7 @@ export function ActiveSessionScreen({
   onBack,
 }: ActiveSessionScreenProps) {
   const { workoutSessionService } = useAppServices();
+  const themeColors = useThemeColors();
 
   const [view, setView] = useState<SessionExecutionView | null>(null);
   const [titleText, setTitleText] = useState('');
@@ -294,265 +303,291 @@ export function ActiveSessionScreen({
     );
   }
 
+  const progressRatio =
+    view.totalSetsCount > 0 ? Math.min(1, view.completedSetsCount / view.totalSetsCount) : 0;
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <ScreenHeader
-          title="Execução do treino"
-          subtitle={`Em andamento · ${formatCivilDatePtBr(view.session.sessionDate)} às ${view.session.localStartTime} · ${view.completedSetsCount}/${view.totalSetsCount} séries concluídas`}
-          onBack={onBack}
-        />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScreenHeader
+            title="Execução do treino"
+            subtitle={`Em andamento · ${formatCivilDatePtBr(view.session.sessionDate)} às ${view.session.localStartTime} · ${view.completedSetsCount}/${view.totalSetsCount} séries concluídas`}
+            onBack={onBack}
+          />
 
-        {feedbackError ? (
-          <View style={styles.errorBanner}>
-            <Text accessibilityRole="alert" style={styles.errorText}>
-              {feedbackError}
-            </Text>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="Progresso geral da sessão"
+            accessibilityValue={{ min: 0, max: view.totalSetsCount, now: view.completedSetsCount }}
+            style={[styles.progressTrack, { backgroundColor: themeColors.surfaceElevated }]}
+          >
+            <View
+              style={[
+                styles.progressFill,
+                {
+                  width: `${Math.round(progressRatio * 100)}%`,
+                  backgroundColor: themeColors.primary,
+                },
+              ]}
+            />
           </View>
-        ) : null}
 
-        {feedbackInfo ? (
-          <View style={styles.infoBanner}>
-            <Text style={styles.infoText}>{feedbackInfo}</Text>
-          </View>
-        ) : null}
-
-        <AppCard>
-          <AppInput
-            label="Título do treino"
-            value={titleText}
-            onChangeText={setTitleText}
-            maxLength={100}
-          />
-          <AppButton
-            label="Salvar progresso"
-            variant="secondary"
-            compact
-            disabled={busy}
-            onPress={() => {
-              void handleSaveProgress();
-            }}
-          />
-        </AppCard>
-
-        <AppButton
-          label="+ Adicionar exercício"
-          variant="secondary"
-          disabled={busy}
-          onPress={() => setPickerVisible(true)}
-          fullWidth
-        />
-
-        {view.exercises.length === 0 ? (
-          <EmptyState
-            title="Nenhum exercício na sessão"
-            description="Adicione exercícios para configurar séries e registrar suas cargas e repetições."
-          />
-        ) : (
-          view.exercises.map((exerciseView, exIndex) => (
-            <AppCard key={exerciseView.exercise.id}>
-              <View style={styles.exerciseHeader}>
-                <Text style={styles.exerciseTitle}>
-                  {`Exercício ${exIndex + 1} — ${exerciseView.exercise.exerciseNameSnapshot}`}
-                </Text>
-                <View style={styles.exerciseControls}>
-                  <AppButton
-                    label="↑"
-                    accessibilityLabel={`Subir Exercício ${exIndex + 1}`}
-                    variant="secondary"
-                    compact
-                    disabled={busy || exIndex === 0}
-                    onPress={() => {
-                      void handleMoveExercise(exIndex, exIndex - 1);
-                    }}
-                  />
-                  <AppButton
-                    label="↓"
-                    accessibilityLabel={`Descer Exercício ${exIndex + 1}`}
-                    variant="secondary"
-                    compact
-                    disabled={busy || exIndex === view.exercises.length - 1}
-                    onPress={() => {
-                      void handleMoveExercise(exIndex, exIndex + 1);
-                    }}
-                  />
-                  <AppButton
-                    label="Remover"
-                    accessibilityLabel={`Remover Exercício ${exIndex + 1}`}
-                    variant="danger"
-                    compact
-                    disabled={busy}
-                    onPress={() => {
-                      void workoutSessionService
-                        .removeExerciseFromSession(exerciseView.exercise.id)
-                        .then(() => refreshView());
-                    }}
-                  />
-                </View>
-              </View>
-
-              {exerciseView.sets.map((setView, setIndex) => {
-                const draft = setDrafts[setView.set.id] ?? { loadText: '', repsText: '' };
-                const isDone = setView.set.completionStatus === 'COMPLETED';
-                return (
-                  <View
-                    key={setView.set.id}
-                    style={[styles.setBox, isDone ? styles.setBoxDone : null]}
-                  >
-                    <View style={styles.setHeader}>
-                      <Text style={styles.setTitle}>{`Série ${setIndex + 1}`}</Text>
-                      {setView.isExtraSet ? (
-                        <Text style={styles.extraBadge}>Série extra</Text>
-                      ) : null}
-                    </View>
-
-                    {view.session.creationType === 'TEMPLATE_BASED' ? (
-                      <View style={styles.originLines}>
-                        <Text style={styles.initialText}>
-                          {setView.initialPrescription
-                            ? `Inicial: ${formatLoadValue(setView.initialPrescription.load, setView.initialPrescription.loadUnit)} / ${setView.initialPrescription.reps} reps`
-                            : 'Inicial: série adicionada na sessão'}
-                        </Text>
-                        <Text style={styles.lastRefText}>
-                          {setView.previousReference
-                            ? `Último: ${formatLoadValue(setView.previousReference.load, setView.previousReference.loadUnit)} / ${setView.previousReference.reps} reps`
-                            : 'Último: sem execução anterior'}
-                        </Text>
-                      </View>
-                    ) : null}
-
-                    <View style={styles.inputsRow}>
-                      <View style={styles.inputCol}>
-                        <AppInput
-                          label={`Carga (${setView.set.loadUnit})`}
-                          accessibilityLabel={`Carga Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
-                          value={draft.loadText}
-                          onChangeText={(text) =>
-                            setSetDrafts((current) => ({
-                              ...current,
-                              [setView.set.id]: { ...draft, loadText: text },
-                            }))
-                          }
-                          keyboardType="decimal-pad"
-                          placeholder="0"
-                        />
-                      </View>
-                      <View style={styles.inputCol}>
-                        <AppInput
-                          label="Repetições"
-                          accessibilityLabel={`Repetições Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
-                          value={draft.repsText}
-                          onChangeText={(text) =>
-                            setSetDrafts((current) => ({
-                              ...current,
-                              [setView.set.id]: { ...draft, repsText: text },
-                            }))
-                          }
-                          keyboardType="number-pad"
-                          placeholder="12"
-                        />
-                      </View>
-                    </View>
-
-                    <View style={styles.setActions}>
-                      <AppButton
-                        label={isDone ? 'Concluída ✓' : 'Concluir série'}
-                        accessibilityLabel={`${isDone ? 'Desmarcar' : 'Concluir'} Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
-                        variant={isDone ? 'primary' : 'secondary'}
-                        compact
-                        disabled={busy}
-                        onPress={() => {
-                          void handleToggleSetCompleted(setView);
-                        }}
-                      />
-                      <AppButton
-                        label="Remover série"
-                        accessibilityLabel={`Remover Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
-                        variant="danger"
-                        compact
-                        disabled={busy}
-                        onPress={() => {
-                          void workoutSessionService
-                            .removeSet(setView.set.id)
-                            .then(() => refreshView());
-                        }}
-                      />
-                    </View>
-                  </View>
-                );
-              })}
-
-              <AppButton
-                label="+ Adicionar série"
-                accessibilityLabel={`Adicionar série em ${exerciseView.exercise.exerciseNameSnapshot}`}
-                variant="secondary"
-                compact
-                disabled={busy}
-                onPress={() => {
-                  const lastUnit =
-                    exerciseView.sets[exerciseView.sets.length - 1]?.set.loadUnit ?? 'kg';
-                  void workoutSessionService
-                    .addExtraSet(exerciseView.exercise.id, lastUnit)
-                    .then(() => refreshView());
-                }}
-              />
-            </AppCard>
-          ))
-        )}
-
-        {showPendingChoices ? (
-          <AppCard highlighted>
-            <Text style={styles.pendingTitle}>Existem séries ainda não marcadas</Text>
-            <Text style={styles.pendingText}>Escolha como deseja concluir este treino:</Text>
-            <View style={styles.pendingActions}>
-              <AppButton
-                label="Marcar pendentes como concluídas"
-                disabled={busy}
-                onPress={() => {
-                  void handleCheckIn('MARK_ALL_COMPLETED');
-                }}
-                fullWidth
-              />
-              <AppButton
-                label="Concluir apenas marcadas"
-                variant="secondary"
-                disabled={busy}
-                onPress={() => {
-                  void handleCheckIn('SKIP_PENDING');
-                }}
-                fullWidth
-              />
-              <AppButton
-                label="Voltar e revisar"
-                variant="ghost"
-                disabled={busy}
-                onPress={() => setShowPendingChoices(false)}
-                fullWidth
-              />
+          {feedbackError ? (
+            <View style={styles.errorBanner}>
+              <Text accessibilityRole="alert" style={styles.errorText}>
+                {feedbackError}
+              </Text>
             </View>
-          </AppCard>
-        ) : null}
+          ) : null}
 
-        <View style={styles.footerActions}>
+          {feedbackInfo ? (
+            <View style={styles.infoBanner}>
+              <Text style={styles.infoText}>{feedbackInfo}</Text>
+            </View>
+          ) : null}
+
+          <AppCard>
+            <AppInput
+              label="Título do treino"
+              value={titleText}
+              onChangeText={setTitleText}
+              maxLength={100}
+            />
+            <AppButton
+              label="Salvar progresso"
+              variant="secondary"
+              compact
+              disabled={busy}
+              onPress={() => {
+                void handleSaveProgress();
+              }}
+            />
+          </AppCard>
+
           <AppButton
-            label="Concluir treino / Check-in"
+            label="+ Adicionar exercício"
+            variant="secondary"
             disabled={busy}
-            onPress={() => {
-              void handleCheckIn();
-            }}
+            onPress={() => setPickerVisible(true)}
             fullWidth
           />
-          <AppButton
-            label="Interromper treino"
-            variant="danger"
-            disabled={busy}
-            onPress={() => {
-              void handleInterrupt();
-            }}
-            fullWidth
-          />
-        </View>
-      </ScrollView>
+
+          {view.exercises.length === 0 ? (
+            <EmptyState
+              title="Nenhum exercício na sessão"
+              description="Adicione exercícios para configurar séries e registrar suas cargas e repetições."
+            />
+          ) : (
+            view.exercises.map((exerciseView, exIndex) => (
+              <AppCard key={exerciseView.exercise.id}>
+                <View style={styles.exerciseHeader}>
+                  <Text style={styles.exerciseTitle}>
+                    {`Exercício ${exIndex + 1} — ${exerciseView.exercise.exerciseNameSnapshot}`}
+                  </Text>
+                  <View style={styles.exerciseControls}>
+                    <AppButton
+                      label="↑"
+                      accessibilityLabel={`Subir Exercício ${exIndex + 1}`}
+                      variant="secondary"
+                      compact
+                      disabled={busy || exIndex === 0}
+                      onPress={() => {
+                        void handleMoveExercise(exIndex, exIndex - 1);
+                      }}
+                    />
+                    <AppButton
+                      label="↓"
+                      accessibilityLabel={`Descer Exercício ${exIndex + 1}`}
+                      variant="secondary"
+                      compact
+                      disabled={busy || exIndex === view.exercises.length - 1}
+                      onPress={() => {
+                        void handleMoveExercise(exIndex, exIndex + 1);
+                      }}
+                    />
+                    <AppButton
+                      label="Remover"
+                      accessibilityLabel={`Remover Exercício ${exIndex + 1}`}
+                      variant="danger"
+                      compact
+                      disabled={busy}
+                      onPress={() => {
+                        void workoutSessionService
+                          .removeExerciseFromSession(exerciseView.exercise.id)
+                          .then(() => refreshView());
+                      }}
+                    />
+                  </View>
+                </View>
+
+                {exerciseView.sets.map((setView, setIndex) => {
+                  const draft = setDrafts[setView.set.id] ?? { loadText: '', repsText: '' };
+                  const isDone = setView.set.completionStatus === 'COMPLETED';
+                  return (
+                    <View
+                      key={setView.set.id}
+                      style={[styles.setBox, isDone ? styles.setBoxDone : null]}
+                    >
+                      <View style={styles.setHeader}>
+                        <Text style={styles.setTitle}>{`Série ${setIndex + 1}`}</Text>
+                        {setView.isExtraSet ? (
+                          <Text style={styles.extraBadge}>Série extra</Text>
+                        ) : null}
+                      </View>
+
+                      {view.session.creationType === 'TEMPLATE_BASED' ? (
+                        <View style={styles.originLines}>
+                          <Text style={styles.initialText}>
+                            {setView.initialPrescription
+                              ? `Inicial: ${formatLoadValue(setView.initialPrescription.load, setView.initialPrescription.loadUnit)} / ${setView.initialPrescription.reps} reps`
+                              : 'Inicial: série adicionada na sessão'}
+                          </Text>
+                          <Text style={styles.lastRefText}>
+                            {setView.previousReference
+                              ? `Último: ${formatLoadValue(setView.previousReference.load, setView.previousReference.loadUnit)} / ${setView.previousReference.reps} reps`
+                              : 'Último: sem execução anterior'}
+                          </Text>
+                        </View>
+                      ) : null}
+
+                      <View style={styles.inputsRow}>
+                        <View style={styles.inputCol}>
+                          <AppInput
+                            label={`Carga (${setView.set.loadUnit})`}
+                            accessibilityLabel={`Carga Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
+                            value={draft.loadText}
+                            onChangeText={(text) =>
+                              setSetDrafts((current) => ({
+                                ...current,
+                                [setView.set.id]: { ...draft, loadText: text },
+                              }))
+                            }
+                            keyboardType="decimal-pad"
+                            placeholder="0"
+                          />
+                        </View>
+                        <View style={styles.inputCol}>
+                          <AppInput
+                            label="Repetições"
+                            accessibilityLabel={`Repetições Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
+                            value={draft.repsText}
+                            onChangeText={(text) =>
+                              setSetDrafts((current) => ({
+                                ...current,
+                                [setView.set.id]: { ...draft, repsText: text },
+                              }))
+                            }
+                            keyboardType="number-pad"
+                            placeholder="12"
+                          />
+                        </View>
+                      </View>
+
+                      <View style={styles.setActions}>
+                        <AppButton
+                          label={isDone ? 'Concluída ✓' : 'Concluir série'}
+                          accessibilityLabel={`${isDone ? 'Desmarcar' : 'Concluir'} Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
+                          variant={isDone ? 'primary' : 'secondary'}
+                          compact
+                          disabled={busy}
+                          onPress={() => {
+                            void handleToggleSetCompleted(setView);
+                          }}
+                        />
+                        <AppButton
+                          label="Remover série"
+                          accessibilityLabel={`Remover Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
+                          variant="danger"
+                          compact
+                          disabled={busy}
+                          onPress={() => {
+                            void workoutSessionService
+                              .removeSet(setView.set.id)
+                              .then(() => refreshView());
+                          }}
+                        />
+                      </View>
+                    </View>
+                  );
+                })}
+
+                <AppButton
+                  label="+ Adicionar série"
+                  accessibilityLabel={`Adicionar série em ${exerciseView.exercise.exerciseNameSnapshot}`}
+                  variant="secondary"
+                  compact
+                  disabled={busy}
+                  onPress={() => {
+                    const lastUnit =
+                      exerciseView.sets[exerciseView.sets.length - 1]?.set.loadUnit ?? 'kg';
+                    void workoutSessionService
+                      .addExtraSet(exerciseView.exercise.id, lastUnit)
+                      .then(() => refreshView());
+                  }}
+                />
+              </AppCard>
+            ))
+          )}
+
+          {showPendingChoices ? (
+            <AppCard highlighted>
+              <Text style={styles.pendingTitle}>Existem séries ainda não marcadas</Text>
+              <Text style={styles.pendingText}>Escolha como deseja concluir este treino:</Text>
+              <View style={styles.pendingActions}>
+                <AppButton
+                  label="Marcar pendentes como concluídas"
+                  disabled={busy}
+                  onPress={() => {
+                    void handleCheckIn('MARK_ALL_COMPLETED');
+                  }}
+                  fullWidth
+                />
+                <AppButton
+                  label="Concluir apenas marcadas"
+                  variant="secondary"
+                  disabled={busy}
+                  onPress={() => {
+                    void handleCheckIn('SKIP_PENDING');
+                  }}
+                  fullWidth
+                />
+                <AppButton
+                  label="Voltar e revisar"
+                  variant="ghost"
+                  disabled={busy}
+                  onPress={() => setShowPendingChoices(false)}
+                  fullWidth
+                />
+              </View>
+            </AppCard>
+          ) : null}
+
+          <View style={styles.footerActions}>
+            <AppButton
+              label="Concluir treino / Check-in"
+              disabled={busy}
+              onPress={() => {
+                void handleCheckIn();
+              }}
+              fullWidth
+            />
+            <AppButton
+              label="Interromper treino"
+              variant="danger"
+              disabled={busy}
+              onPress={() => {
+                void handleInterrupt();
+              }}
+              fullWidth
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <ExercisePickerModal
         visible={pickerVisible}
@@ -566,6 +601,15 @@ export function ActiveSessionScreen({
 }
 
 const styles = StyleSheet.create({
+  progressTrack: {
+    height: 8,
+    borderRadius: radii.full,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: radii.full,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '@/theme';
+import { radii, spacing, typography, useThemeColors } from '@/theme';
 
 export interface ChipOption<TValue extends string> {
   readonly value: TValue;
@@ -20,6 +20,8 @@ export function ChipSelector<TValue extends string>({
   onSelect,
   accessibilityGroupLabel,
 }: ChipSelectorProps<TValue>) {
+  const colors = useThemeColors();
+
   return (
     <View style={styles.row} accessibilityLabel={accessibilityGroupLabel}>
       {options.map((option) => {
@@ -33,11 +35,16 @@ export function ChipSelector<TValue extends string>({
             onPress={() => onSelect(option.value)}
             style={({ pressed }) => [
               styles.chip,
-              selected ? styles.chipSelected : null,
+              {
+                backgroundColor: selected ? colors.accentSoft : colors.inputBackground,
+                borderColor: selected ? colors.primary : colors.surfaceBorder,
+              },
               pressed ? styles.pressed : null,
             ]}
           >
-            <Text style={[styles.chipText, selected ? styles.chipTextSelected : null]}>
+            <Text
+              style={[styles.chipText, { color: selected ? colors.primary : colors.textSecondary }]}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -54,26 +61,16 @@ const styles = StyleSheet.create({
     gap: spacing.xs + 2,
   },
   chip: {
-    minHeight: 36,
-    paddingHorizontal: spacing.sm + 4,
+    minHeight: 38,
+    paddingHorizontal: spacing.item,
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.full,
-    backgroundColor: colors.inputBackground,
-    borderColor: colors.surfaceBorder,
     borderWidth: 1,
     justifyContent: 'center',
   },
-  chipSelected: {
-    backgroundColor: colors.accentSoft,
-    borderColor: colors.primary,
-  },
   chipText: {
-    color: colors.textSecondary,
     fontSize: typography.captionSize,
     fontWeight: '600',
-  },
-  chipTextSelected: {
-    color: colors.primary,
   },
   pressed: {
     opacity: 0.8,

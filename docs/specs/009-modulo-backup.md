@@ -1,7 +1,7 @@
 # Spec 009 — Módulo 9: Backup e Portabilidade
 
-- **Status:** Aprovada (Missão 002 — Especificação)
-- **Missão:** Missão 002
+- **Status:** Implementada (persistência/serviço na Missão 006 · UI `BackupScreen` e rota `/backup` na Missão 011)
+- **Missão:** Missão 002 (especificação) · Missão 006 (serviço/validador) · Missão 011 (UI)
 - **Requisitos Relacionados:** `RF-18`, `REQ-BKP-01`..`REQ-BKP-07`, `RNF-01`..`RNF-08`
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
 
