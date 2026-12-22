@@ -2,6 +2,21 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 009] — 2026-12-21
+
+### Adicionado
+
+- **Domínio de Calendário (`src/domain/calendar/`):** `dates.ts` (aritmética civil pura via `Date.UTC`, bissextos, virada de ano, `toCivilDateForOffset`, semana Segunda..Domingo e grade mensal completa sem deslocamento de fuso horário) e `types.ts` (badges, resumos de período, detalhe do dia e visão da agenda semanal).
+- **Serviço (`src/services/calendar/CalendarService.ts`):** `getMonthView`, `getWeekView`, `getDayDetail`, `getWeeklySchedule`, `addWeeklyWorkout` (múltiplos modelos por dia), `setWeeklyRestDay`, `removeWeeklyScheduleEntry`, `moveWeeklyScheduleEntry`, `reorderWeeklyDayEntries`, `scheduleWorkoutForDate`, `setRestDayForDate`, `removeRestDayForDate` e `removeDateOverride`.
+- **Telas e Rotas (`src/features/calendar/` e `src/app/calendar/`):** `CalendarScreen` (`Mensal | Semanal`, navegação, `Hoje`, resumo separado e legenda), `CalendarDayPanel` (ações `Adicionar novo treino`, `Adicionar treino`, descanso, modelos planejados, sessões concluídas com exercícios/séries/cargas/reps e sessões interrompidas) e `WeeklyScheduleScreen`. Rotas: `src/app/calendar/index.tsx` e `src/app/calendar/schedule.tsx`.
+- **Testes:** `tests/unit/domain/calendar-dates.unit.test.ts`, `tests/integration/features/calendar-service.integration.test.ts` e `tests/integration/ui/calendar-screens.integration.test.tsx`.
+
+### Alterado
+
+- `src/features/sessions/StartWorkoutScreen.tsx` e `src/app/sessions/start.tsx`: suporte a `initialDate` e `suggestedTemplateIds` vindos do calendário (mostrando modelos programados como sugestão opcional).
+- `src/bootstrap/createAppServices.ts`, `src/services/index.ts`, `src/domain/index.ts`, `src/features/index.ts` e `src/components/bootstrap/HomeBootstrapScreen.tsx`.
+- [docs/specs/007-modulo-calendario.md](./docs/specs/007-modulo-calendario.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
 ## [Missão 008] — 2026-12-21
 
 ### Adicionado

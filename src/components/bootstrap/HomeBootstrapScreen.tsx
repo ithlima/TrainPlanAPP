@@ -36,8 +36,16 @@ export function HomeBootstrapScreen() {
         </View>
 
         <View style={styles.navCard}>
+          <AppButton label="Calendário" onPress={() => router.push('/calendar')} fullWidth />
+          <AppButton
+            label="Programação semanal"
+            variant="secondary"
+            onPress={() => router.push('/calendar/schedule')}
+            fullWidth
+          />
           <AppButton
             label="Registrar treino"
+            variant="secondary"
             onPress={() => router.push('/sessions/start')}
             fullWidth
           />

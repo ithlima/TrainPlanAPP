@@ -35,3 +35,4 @@ export type {
   StartFreeSessionInput,
   StartTemplateSessionInput,
 } from './sessions/WorkoutSessionService';
+export { CalendarService } from './calendar/CalendarService';

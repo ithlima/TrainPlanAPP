@@ -36,3 +36,10 @@ export { SessionsHistoryScreen } from './sessions/SessionsHistoryScreen';
 export type { SessionsHistoryScreenProps } from './sessions/SessionsHistoryScreen';
 export { StartWorkoutScreen } from './sessions/StartWorkoutScreen';
 export type { StartWorkoutScreenProps } from './sessions/StartWorkoutScreen';
+
+export { CalendarDayPanel } from './calendar/CalendarDayPanel';
+export type { CalendarDayPanelProps } from './calendar/CalendarDayPanel';
+export { CalendarScreen } from './calendar/CalendarScreen';
+export type { CalendarScreenProps } from './calendar/CalendarScreen';
+export { WeeklyScheduleScreen } from './calendar/WeeklyScheduleScreen';
+export type { WeeklyScheduleScreenProps } from './calendar/WeeklyScheduleScreen';

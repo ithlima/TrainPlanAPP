@@ -1,19 +1,32 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Missão concluída:** Missão 008 (Fluxos A e B de Registro de Treinos, Execução com Auto-Save, Check-in Atômico, Recálculo Cronológico e Recuperação)
+> **Missão concluída:** Missão 009 (Calendário Mensal/Semanal, Programação Semanal e Integração com Check-ins e Histórico por Data)
 > **Nota:** Missão 004 reservada ao Lovable (`pixel-perfect-screenshot-main/` é referência visual para integração futura).
-> **Estado atual:** Pronto — **aguardando a Missão 009**
+> **Estado atual:** Pronto — **aguardando a Missão 010**
 
 ---
 
 ## Resumo Executivo
 
-Os dois caminhos obrigatórios de registro de treino (**Fluxo A: Adicionar novo treino livre** com opção `"Salvar como modelo"` e **Fluxo B: Adicionar treino a partir de modelo salvo** com pré-preenchimento pelas últimas referências ou valores iniciais), execução série a série com auto-save e séries extras isoladas, conclusão/Check-in atômico idempotente, interrupção segura, edição posterior com recálculo cronológico real e recuperação de sessão após fechamento inesperado foram implementados na **Missão 008**. O comando mestre **`npm run validate`** passou **100%** (Prettier + ESLint + `tsc --noEmit` + **20/20 suítes / 50/50 testes** + `expo-doctor` 20/20).
+O **Calendário completo (mensal e semanal)**, a **Programação Semanal** (múltiplos modelos por dia, descanso, reorganização sem afetar sessões antigas), a integração com registro de sessões (sugestão opcional de modelos programados para a data + Fluxo A / Fluxo B livres) e a consulta detalhada do histórico diário (planejados, concluídos, interrompidos, exercícios, séries, cargas e repetições) foram implementados na **Missão 009**. O comando mestre **`npm run validate`** passou **100%** (Prettier + ESLint + `tsc --noEmit` + **23/23 suítes / 56/56 testes** + `expo-doctor` 20/20).
 
 ---
 
-## Entregáveis da Missão 008
+## Entregáveis da Missão 009
+
+| Entregável                                       | Arquivo / Local                                                                                            | Status                              |
+| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------------- | :---------------------------------- |
+| Aritmética civil pura e tipos de calendário      | `src/domain/calendar/` (`dates.ts`, `types.ts`)                                                            | Concluído                           |
+| Serviço de calendário e programação semanal      | `src/services/calendar/CalendarService.ts`                                                                 | Concluído                           |
+| Telas e rotas do calendário (`MOD-07`)           | `CalendarScreen`, `CalendarDayPanel`, `WeeklyScheduleScreen`, `src/app/calendar/`                          | Concluído                           |
+| Integração com registro a partir de uma data     | `StartWorkoutScreen.tsx`, `src/app/sessions/start.tsx` (sugestão opcional)                                 | Concluído                           |
+| Testes unitários, integração e UI (RNTL)         | `calendar-dates.unit.test.ts`, `calendar-service.integration.test.ts`, `calendar-screens.integration.test` | Concluído (`23/23 suítes`, `56/56`) |
+| Validação completa (`npm run validate` + export) | Prettier + ESLint + `tsc` + Jest + `expo-doctor` (`20/20`) + `expo export` Android/iOS                     | Concluído                           |
+
+---
+
+## Entregáveis da Missão 008 (Preservados)
 
 | Entregável                                         | Arquivo / Local                                                                                                      | Status                              |
 | :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |
@@ -146,4 +159,4 @@ Os dois caminhos obrigatórios de registro de treino (**Fluxo A: Adicionar novo 
 
 ## Próximo Passo
 
-Aguardando instruções da **Missão 009** (ex.: interface de Calendário mensal/semanal, Gráficos SVG de evolução/análise de desempenho, Backup/Restauração UI ou integração do front-end de referência `pixel-perfect-screenshot-main/`).
+Aguardando instruções da **Missão 010** (ex.: módulo de Análise de Desempenho e Gráficos `react-native-svg`, tela de Backup/Restauração JSON & CSV, ou integração do front-end de referência `pixel-perfect-screenshot-main/`).

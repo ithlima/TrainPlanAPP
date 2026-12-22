@@ -1,6 +1,6 @@
 # Spec 007 — Módulo 7: Calendário
 
-- **Status:** Aprovada (Missão 002 — Especificação)
+- **Status:** Implementada na Missão 009 (especificada na Missão 002)
 - **Missão:** Missão 002
 - **Requisitos Relacionados:** `RF-14`, `RF-17`, `REQ-CAL-01`..`REQ-CAL-07`, `RNF-01`..`RNF-08`
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`

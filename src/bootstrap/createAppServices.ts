@@ -7,6 +7,7 @@ import type { UnitOfWork } from '@/domain';
 import { createSqliteUnitOfWork } from '@/repositories';
 import {
   BackupService,
+  CalendarService,
   ExerciseService,
   SessionReadModelService,
   TemplateBuilderService,
@@ -24,6 +25,7 @@ export interface AppServices {
   readonly workoutPersistenceService: WorkoutPersistenceService;
   readonly workoutSessionService: WorkoutSessionService;
   readonly sessionReadModelService: SessionReadModelService;
+  readonly calendarService: CalendarService;
   readonly backupService: BackupService;
 }
 
@@ -32,14 +34,20 @@ export function createAppServices(
   clock: () => string = nowIsoTimestamp,
 ): AppServices {
   const workoutPersistenceService = new WorkoutPersistenceService(unitOfWork, clock);
+  const workoutSessionService = new WorkoutSessionService(
+    unitOfWork,
+    workoutPersistenceService,
+    clock,
+  );
   return {
     unitOfWork,
     exerciseService: new ExerciseService(unitOfWork),
     templateBuilderService: new TemplateBuilderService(unitOfWork),
     templateLibraryService: new TemplateLibraryService(unitOfWork, clock),
     workoutPersistenceService,
-    workoutSessionService: new WorkoutSessionService(unitOfWork, workoutPersistenceService, clock),
+    workoutSessionService,
     sessionReadModelService: new SessionReadModelService(unitOfWork, clock),
+    calendarService: new CalendarService(unitOfWork, workoutSessionService),
     backupService: new BackupService(unitOfWork, clock),
   };
 }

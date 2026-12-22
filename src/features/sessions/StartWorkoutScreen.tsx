@@ -16,6 +16,8 @@ function todayCivilDate(): string {
 }
 
 export interface StartWorkoutScreenProps {
+  readonly initialDate?: string;
+  readonly suggestedTemplateIds?: readonly string[];
   readonly onSessionStarted: (sessionId: string) => void;
   readonly onResumeSession?: (sessionId: string) => void;
   readonly onCreateTemplate?: () => void;
@@ -23,6 +25,8 @@ export interface StartWorkoutScreenProps {
 }
 
 export function StartWorkoutScreen({
+  initialDate,
+  suggestedTemplateIds = [],
   onSessionStarted,
   onResumeSession,
   onCreateTemplate,
@@ -34,7 +38,7 @@ export function StartWorkoutScreen({
   const [templates, setTemplates] = useState<TemplateLibrarySummary[]>([]);
   const [query, setQuery] = useState('');
   const [freeTitle, setFreeTitle] = useState('');
-  const [sessionDate, setSessionDate] = useState(() => todayCivilDate());
+  const [sessionDate, setSessionDate] = useState(() => initialDate ?? todayCivilDate());
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
@@ -228,32 +232,46 @@ export function StartWorkoutScreen({
               onAction={onCreateTemplate}
             />
           ) : (
-            templates.map((item) => (
-              <AppCard key={item.template.id}>
-                <View style={styles.templateHeader}>
-                  <Text style={styles.templateTitle}>{item.template.title}</Text>
-                  <Text style={styles.versionBadge}>{`v${item.template.structuralVersion}`}</Text>
-                </View>
-                <Text style={styles.meta}>
-                  {`${item.exerciseCount} exercício(s) · ${item.totalPlannedSets} série(s) planejada(s)`}
-                </Text>
-                <Text style={styles.lastRef}>
-                  {item.lastExecutionDate
-                    ? `Último resultado: ${formatCivilDatePtBr(item.lastExecutionDate)}`
-                    : 'Sem execuções anteriores (usará valores iniciais)'}
-                </Text>
-                <AppButton
-                  label="Iniciar treino"
-                  accessibilityLabel={`Iniciar treino ${item.template.title}`}
-                  variant="secondary"
-                  onPress={() => {
-                    void handleStartFromTemplate(item.template.id);
-                  }}
-                  disabled={busy}
-                  fullWidth
-                />
-              </AppCard>
-            ))
+            [...templates]
+              .sort((a, b) => {
+                const aSuggested = suggestedTemplateIds.includes(a.template.id) ? 0 : 1;
+                const bSuggested = suggestedTemplateIds.includes(b.template.id) ? 0 : 1;
+                return aSuggested - bSuggested;
+              })
+              .map((item) => {
+                const isSuggested = suggestedTemplateIds.includes(item.template.id);
+                return (
+                  <AppCard key={item.template.id} highlighted={isSuggested}>
+                    {isSuggested ? (
+                      <Text style={styles.activeLabel}>Sugerido para esta data</Text>
+                    ) : null}
+                    <View style={styles.templateHeader}>
+                      <Text style={styles.templateTitle}>{item.template.title}</Text>
+                      <Text
+                        style={styles.versionBadge}
+                      >{`v${item.template.structuralVersion}`}</Text>
+                    </View>
+                    <Text style={styles.meta}>
+                      {`${item.exerciseCount} exercício(s) · ${item.totalPlannedSets} série(s) planejada(s)`}
+                    </Text>
+                    <Text style={styles.lastRef}>
+                      {item.lastExecutionDate
+                        ? `Último resultado: ${formatCivilDatePtBr(item.lastExecutionDate)}`
+                        : 'Sem execuções anteriores (usará valores iniciais)'}
+                    </Text>
+                    <AppButton
+                      label="Iniciar treino"
+                      accessibilityLabel={`Iniciar treino ${item.template.title}`}
+                      variant={isSuggested ? 'primary' : 'secondary'}
+                      onPress={() => {
+                        void handleStartFromTemplate(item.template.id);
+                      }}
+                      disabled={busy}
+                      fullWidth
+                    />
+                  </AppCard>
+                );
+              })
           )}
         </View>
       </ScrollView>
