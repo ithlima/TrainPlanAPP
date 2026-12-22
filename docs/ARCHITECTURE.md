@@ -2,7 +2,7 @@
 
 > **Projeto:** AcadMarjor
 > **Missão:** Missão 003 (Arquitetura Modular e Modelo de Dados Completo)
-> **Status:** Definida na Missão 003; esqueleto físico inicializado na Missão 005; persistência local na Missão 006; Exercícios, Modelos, Biblioteca e Versionamento na Missão 007; Sessões (Fluxos A e B), Execução, Check-in e Read Models na Missão 008; **Calendário mensal/semanal, Programação Semanal e integração com check-ins e histórico por data implementados na Missão 009**.
+> **Status:** Definida na Missão 003; esqueleto físico inicializado na Missão 005; persistência local na Missão 006; Exercícios, Modelos, Biblioteca e Versionamento na Missão 007; Sessões (Fluxos A e B), Execução, Check-in e Read Models na Missão 008; Calendário mensal/semanal e Programação Semanal na Missão 009; **Análise de Desempenho (`MOD-08`), gráficos SVG e motor determinístico de progressão (migração `0002`) implementados na Missão 010**.
 > **Documentos relacionados:** [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) · [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) · [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) · [DIAGRAMS.md](./DIAGRAMS.md) · [ADR-0006](./decisions/0006-arquitetura-modular-orientada-a-funcionalidades.md)
 
 ---

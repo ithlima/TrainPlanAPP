@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, radii, spacing, typography } from '@/theme';
@@ -16,7 +16,7 @@ const CHECK_BADGES = [
 export function HomeBootstrapScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.container}>
         <BrandMarkSvg size={80} />
 
         <Text accessibilityRole="header" style={styles.title}>
@@ -68,13 +68,19 @@ export function HomeBootstrapScreen() {
             fullWidth
           />
           <AppButton
+            label="Análise de desempenho"
+            variant="secondary"
+            onPress={() => router.push('/analytics')}
+            fullWidth
+          />
+          <AppButton
             label="Exercícios"
             variant="secondary"
             onPress={() => router.push('/exercises')}
             fullWidth
           />
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -85,10 +91,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   container: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
     gap: spacing.md,
   },
   title: {

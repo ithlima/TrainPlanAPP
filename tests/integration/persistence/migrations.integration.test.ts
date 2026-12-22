@@ -2,7 +2,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { DATABASE_MIGRATIONS, MIGRATION_0001_INITIAL_SCHEMA, runMigrations } from '@/database';
+import {
+  DATABASE_MIGRATIONS,
+  MIGRATION_0001_INITIAL_SCHEMA,
+  MIGRATION_0002_EXERCISE_PROGRESSION_SETTINGS,
+  runMigrations,
+} from '@/database';
 import type { MigrationDefinition } from '@/database';
 import { isAppError } from '@/domain';
 
@@ -14,6 +19,7 @@ import {
 const EXPECTED_TABLES = [
   'backup_audit_logs',
   'calendar_day_overrides',
+  'exercise_progression_settings',
   'exercises',
   'schema_migrations',
   'session_exercises',
@@ -27,11 +33,11 @@ const EXPECTED_TABLES = [
 ];
 
 describe('Migrações versionadas e inicialização SQLite', () => {
-  it('cria as 12 tabelas, os 17 índices, user_version=1 e é idempotente em reabertura', async () => {
+  it('cria as 13 tabelas, os 17 índices, user_version=2 e é idempotente em reabertura', async () => {
     const context = await createTestDatabaseContext();
     try {
-      expect(context.initialized.schemaVersion).toBe(1);
-      expect(context.initialized.appliedMigrations).toHaveLength(1);
+      expect(context.initialized.schemaVersion).toBe(2);
+      expect(context.initialized.appliedMigrations).toHaveLength(2);
 
       const tables = await context.driver.getAll<{ name: string }>(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name ASC;",
@@ -46,11 +52,11 @@ describe('Migrações versionadas e inicialização SQLite', () => {
       const userVersion = await context.driver.getFirst<{ user_version: number }>(
         'PRAGMA user_version;',
       );
-      expect(userVersion?.user_version).toBe(1);
+      expect(userVersion?.user_version).toBe(2);
 
       const secondRun = await runMigrations(context.driver, DATABASE_MIGRATIONS);
       expect(secondRun.applied).toHaveLength(0);
-      expect(secondRun.schemaVersion).toBe(1);
+      expect(secondRun.schemaVersion).toBe(2);
     } finally {
       await context.close();
     }
@@ -92,25 +98,36 @@ describe('Migrações versionadas e inicialização SQLite', () => {
     }
   });
 
-  it('aplica migração 0002 simulada e detecta checksum adulterado', async () => {
+  it('aplica migração 0003 simulada e detecta checksum adulterado', async () => {
     const driver = createNodeSqliteTestDriver(':memory:');
     try {
-      await runMigrations(driver, [MIGRATION_0001_INITIAL_SCHEMA]);
-      const migration0002: MigrationDefinition = {
-        version: 2,
-        name: '0002_add_meta_probe',
+      await runMigrations(driver, [
+        MIGRATION_0001_INITIAL_SCHEMA,
+        MIGRATION_0002_EXERCISE_PROGRESSION_SETTINGS,
+      ]);
+      const migration0003: MigrationDefinition = {
+        version: 3,
+        name: '0003_add_meta_probe',
         sql: 'CREATE TABLE meta_probe (id TEXT PRIMARY KEY);',
       };
-      const upgrade = await runMigrations(driver, [MIGRATION_0001_INITIAL_SCHEMA, migration0002]);
+      const upgrade = await runMigrations(driver, [
+        MIGRATION_0001_INITIAL_SCHEMA,
+        MIGRATION_0002_EXERCISE_PROGRESSION_SETTINGS,
+        migration0003,
+      ]);
       expect(upgrade.applied).toHaveLength(1);
-      expect(upgrade.schemaVersion).toBe(2);
+      expect(upgrade.schemaVersion).toBe(3);
 
       const tampered: MigrationDefinition = {
         ...MIGRATION_0001_INITIAL_SCHEMA,
         sql: `${MIGRATION_0001_INITIAL_SCHEMA.sql}\n-- alterado`,
       };
       try {
-        await runMigrations(driver, [tampered, migration0002]);
+        await runMigrations(driver, [
+          tampered,
+          MIGRATION_0002_EXERCISE_PROGRESSION_SETTINGS,
+          migration0003,
+        ]);
         throw new Error('Deveria ter rejeitado checksum adulterado.');
       } catch (error) {
         expect(isAppError(error)).toBe(true);
@@ -126,15 +143,22 @@ describe('Migrações versionadas e inicialização SQLite', () => {
   it('reverte integralmente uma migração que falha no meio', async () => {
     const driver = createNodeSqliteTestDriver(':memory:');
     try {
-      await runMigrations(driver, [MIGRATION_0001_INITIAL_SCHEMA]);
+      await runMigrations(driver, [
+        MIGRATION_0001_INITIAL_SCHEMA,
+        MIGRATION_0002_EXERCISE_PROGRESSION_SETTINGS,
+      ]);
       const brokenMigration: MigrationDefinition = {
-        version: 2,
-        name: '0002_broken',
+        version: 3,
+        name: '0003_broken',
         sql: 'CREATE TABLE should_rollback (id TEXT PRIMARY KEY); INVALID SQL STATEMENT;',
       };
 
       await expect(
-        runMigrations(driver, [MIGRATION_0001_INITIAL_SCHEMA, brokenMigration]),
+        runMigrations(driver, [
+          MIGRATION_0001_INITIAL_SCHEMA,
+          MIGRATION_0002_EXERCISE_PROGRESSION_SETTINGS,
+          brokenMigration,
+        ]),
       ).rejects.toThrow();
 
       const table = await driver.getFirst<{ name: string }>(
@@ -142,7 +166,7 @@ describe('Migrações versionadas e inicialização SQLite', () => {
       );
       expect(table).toBeNull();
       const userVersion = await driver.getFirst<{ user_version: number }>('PRAGMA user_version;');
-      expect(userVersion?.user_version).toBe(1);
+      expect(userVersion?.user_version).toBe(2);
     } finally {
       await driver.close();
     }

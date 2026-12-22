@@ -76,6 +76,7 @@ function createSampleCollections(): BackupCollections {
     sessionSets: [],
     weeklySchedules: [],
     calendarDayOverrides: [],
+    exerciseProgressionSettings: [],
   };
 }
 
@@ -99,6 +100,47 @@ describe('BackupValidator', () => {
 
     const result = parseAndValidateBackupJson(JSON.stringify(buildValidEnvelope(data)));
     expect(result.valid).toBe(true);
+  });
+
+  it('aceita backup retrocompatível schemaVersion=1 sem exerciseProgressionSettings', () => {
+    const data = createSampleCollections();
+    const v1Data = {
+      exercises: data.exercises,
+      workoutTemplates: data.workoutTemplates,
+      workoutTemplateExercises: data.workoutTemplateExercises,
+      workoutTemplateSets: data.workoutTemplateSets,
+      templateSetLatestReferences: data.templateSetLatestReferences,
+      workoutSessions: data.workoutSessions,
+      sessionExercises: data.sessionExercises,
+      sessionSets: data.sessionSets,
+      weeklySchedules: data.weeklySchedules,
+      calendarDayOverrides: data.calendarDayOverrides,
+    };
+    const v1Envelope = {
+      app: BACKUP_APP_ID,
+      backupVersion: CURRENT_BACKUP_VERSION,
+      schemaVersion: 1,
+      exportedAt: '2026-12-21T10:05:00.000Z',
+      counts: {
+        exercises: 1,
+        workoutTemplates: 1,
+        workoutTemplateExercises: 1,
+        workoutTemplateSets: 1,
+        templateSetLatestReferences: 0,
+        workoutSessions: 0,
+        sessionExercises: 0,
+        sessionSets: 0,
+        weeklySchedules: 0,
+        calendarDayOverrides: 0,
+      },
+      integrityHash: computeBackupIntegrityHash(data, 1),
+      data: v1Data,
+    };
+    const result = parseAndValidateBackupJson(JSON.stringify(v1Envelope));
+    expect(result.valid).toBe(true);
+    if (result.valid) {
+      expect(result.envelope.data.exerciseProgressionSettings).toEqual([]);
+    }
   });
 
   it('rejeita JSON malformado com ERR-BKP-001', () => {

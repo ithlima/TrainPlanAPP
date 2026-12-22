@@ -1,9 +1,10 @@
 # Spec 008 — Módulo 8: Análise de Desempenho
 
-- **Status:** Aprovada (Missão 002 — Especificação)
-- **Missão:** Missão 002
+- **Status:** Implementada (Missão 010 — `src/domain/analytics/`, `PerformanceAnalysisService`, `src/features/analytics/`, `src/app/analytics/` e migração `0002_exercise_progression_settings`)
+- **Missão:** Missão 002 (especificação) · Missão 010 (implementação)
 - **Requisitos Relacionados:** `RF-15`, `RF-16`, `REQ-ANA-01`..`REQ-ANA-07`, `RNF-01`..`RNF-08`
 - **ADRs Relacionados:** `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0004`, `ADR-0005`
+- **Especificação do algoritmo de progressão:** [PERFORMANCE_ANALYSIS.md](../PERFORMANCE_ANALYSIS.md)
 
 ## 1. Especificação
 

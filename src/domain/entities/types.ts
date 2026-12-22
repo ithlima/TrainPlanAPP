@@ -232,6 +232,19 @@ export interface SchemaMigrationRecord {
   readonly executionTimeMs: number;
 }
 
+/** 3.13 `exercise_progression_settings` — faixa de repetições alvo, incremento e descarte (MOD-08). */
+export interface ExerciseProgressionSettings {
+  readonly exerciseId: string;
+  readonly targetRepsMin: number;
+  readonly targetRepsMax: number;
+  readonly weightIncrement: number;
+  readonly loadUnit: LoadUnit;
+  readonly dismissedSuggestionSignature: string | null;
+  readonly dismissedAt: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
 /** Série do modelo com prescrição inicial e última referência mantidas SEPARADAS. */
 export interface WorkoutTemplateSetWithReference {
   readonly set: WorkoutTemplateSet;

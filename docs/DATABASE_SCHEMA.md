@@ -1,8 +1,8 @@
 # DATABASE_SCHEMA — Esquema SQLite Completo e Estratégia de Consistência
 
 > **Projeto:** AcadMarjor
-> **Missão:** Missão 003 (especificação) · Missão 006 (implementação SQLite e migração `0001_initial_schema`)
-> **Status:** Implementado na Missão 006 (`src/database/migrations/0001_initial_schema.ts`, 12 tabelas e 17 índices, sendo 7 únicos parciais)
+> **Missão:** Missão 003 (especificação) · Missão 006 (migração `0001_initial_schema`) · Missão 010 (migração `0002_exercise_progression_settings`)
+> **Status:** Implementado (`src/database/migrations/`, **13 tabelas** e **17 índices**, sendo 7 únicos parciais, `user_version = 2`)
 > **Motor:** SQLite via `expo-sqlite` (100% local e offline-first)
 > **Documentos relacionados:** [ARCHITECTURE.md](./ARCHITECTURE.md) · [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) · [TRANSACTIONAL_OPERATIONS.md](./TRANSACTIONAL_OPERATIONS.md) · [DIAGRAMS.md](./DIAGRAMS.md) · [ADR-0009](./decisions/0009-consistencia-sqlite-transacoes-migracoes-e-exclusao-logica.md)
 
@@ -400,3 +400,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_calendar_day_overrides_single_rest
 3. **Safety Snapshot antes de restauração `REPLACE_ALL`:** antes de executar substituição total via Backup (`TX-10`), o módulo `Database` cria uma cópia local temporária do arquivo `.db` (checkpoint WAL via `PRAGMA wal_checkpoint(TRUNCATE)`). Se a restauração ou o `PRAGMA foreign_key_check` falhar, restaura o snapshot original.
 4. **Reconstrução determinística de referências:** como `template_set_latest_references` é uma projeção derivada das sessões `COMPLETED` + `session_sets`, o app sempre pode executar `RebuildAllLatestReferences()` (via `TX-06`) após restaurações, migrações ou diagnósticos de integridade sem perder nenhum dado histórico.
 5. **Verificação periódica:** antes de exportações de backup JSON, executar `PRAGMA quick_check;` e `PRAGMA foreign_key_check;` para impedir exportar bancos corrompidos.
+
+---
+
+## 7. Migração `0002_exercise_progression_settings` (Missão 010)
+
+Adiciona a **13ª tabela** para persistir configurações individuais de progressão e descarte de sugestões do módulo de Análise de Desempenho (`MOD-08`), sem alterar a migração imutável `0001`:
+
+```sql
+CREATE TABLE IF NOT EXISTS exercise_progression_settings (
+  exercise_id TEXT PRIMARY KEY REFERENCES exercises(id) ON DELETE RESTRICT,
+  target_reps_min INTEGER NOT NULL DEFAULT 8 CHECK (target_reps_min BETWEEN 1 AND 999),
+  target_reps_max INTEGER NOT NULL DEFAULT 12 CHECK (target_reps_max BETWEEN target_reps_min AND 999),
+  weight_increment REAL NOT NULL DEFAULT 2.5 CHECK (weight_increment > 0 AND weight_increment <= 100),
+  load_unit TEXT NOT NULL DEFAULT 'kg' CHECK (load_unit IN ('kg', 'lb')),
+  dismissed_suggestion_signature TEXT NULL,
+  dismissed_at TEXT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+```
+
+- **Backup JSON (`CURRENT_SCHEMA_VERSION = 2`):** inclui a coleção `exerciseProgressionSettings` (com validação de integridade/FK e remapeamento de `exerciseId` em `MERGE`). Backups `schemaVersion = 1` continuam aceitos de forma retrocompatível (coleção tratada como vazia).

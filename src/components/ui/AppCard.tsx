@@ -6,10 +6,15 @@ import { colors, radii, spacing } from '@/theme';
 export interface AppCardProps {
   readonly children: ReactNode;
   readonly highlighted?: boolean;
+  readonly testID?: string;
 }
 
-export function AppCard({ children, highlighted = false }: AppCardProps) {
-  return <View style={[styles.card, highlighted ? styles.highlighted : null]}>{children}</View>;
+export function AppCard({ children, highlighted = false, testID }: AppCardProps) {
+  return (
+    <View testID={testID} style={[styles.card, highlighted ? styles.highlighted : null]}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

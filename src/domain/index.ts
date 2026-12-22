@@ -15,3 +15,4 @@ export type * from './sessions/types';
 export * from './sessions/rules';
 export * from './calendar/dates';
 export * from './calendar/types';
+export * from './analytics';

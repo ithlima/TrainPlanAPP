@@ -1,19 +1,33 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Missão concluída:** Missão 009 (Calendário Mensal/Semanal, Programação Semanal e Integração com Check-ins e Histórico por Data)
+> **Missão concluída:** Missão 010 (Módulo de Análise de Desempenho `MOD-08`, Gráficos `react-native-svg` e Algoritmo Determinístico de Progressão)
 > **Nota:** Missão 004 reservada ao Lovable (`pixel-perfect-screenshot-main/` é referência visual para integração futura).
-> **Estado atual:** Pronto — **aguardando a Missão 010**
+> **Estado atual:** Pronto — **aguardando a Missão 011**
 
 ---
 
 ## Resumo Executivo
 
-O **Calendário completo (mensal e semanal)**, a **Programação Semanal** (múltiplos modelos por dia, descanso, reorganização sem afetar sessões antigas), a integração com registro de sessões (sugestão opcional de modelos programados para a data + Fluxo A / Fluxo B livres) e a consulta detalhada do histórico diário (planejados, concluídos, interrompidos, exercícios, séries, cargas e repetições) foram implementados na **Missão 009**. O comando mestre **`npm run validate`** passou **100%** (Prettier + ESLint + `tsc --noEmit` + **23/23 suítes / 56/56 testes** + `expo-doctor` 20/20).
+O **Módulo de Análise de Desempenho (`MOD-08`)** foi implementado integralmente na **Missão 010**: migração `0002_exercise_progression_settings` (13ª tabela, `user_version = 2`, backup `v2` retrocompatível com `v1`), motor puro determinístico (`src/domain/analytics/`), `PerformanceAnalysisService` (lendo exclusivamente sessões e séries `COMPLETED` de todos os modelos e treinos livres), gráficos vetoriais `react-native-svg` (`SvgLineChart`, `SvgBarChart`), `ProgressionCard` (4 estados: `Aumentar`, `Manter`, `Reavaliar`, `Dados insuficientes`, faixa alvo e incremento configuráveis, justificativas, aviso de estimativa e opção de ignorar sugestão), página individual por exercício e índice de análises. O comando mestre **`npm run validate`** passou **100%** (Prettier + ESLint + `tsc --noEmit` + **26/26 suítes / 68/68 testes** + `expo-doctor` 20/20).
 
 ---
 
-## Entregáveis da Missão 009
+## Entregáveis da Missão 010
+
+| Entregável                                        | Arquivo / Local                                                                                                              | Status                              |
+| :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |
+| Migração `0002`, entidade e repositório           | `0002_exercise_progression_settings.ts`, `SqliteExerciseProgressionSettingsRepository.ts`, backup `v2` (retrocompat. `v1`)   | Concluído (`13 tabelas`)            |
+| Motor puro de análise e progressão                | `src/domain/analytics/` (`types.ts`, `units.ts`, `metrics.ts`, `progression.ts`)                                             | Concluído                           |
+| Serviço de análise (`MOD-08`)                     | `src/services/analytics/PerformanceAnalysisService.ts`                                                                       | Concluído                           |
+| Gráficos SVG, telas e rotas                       | `SvgLineChart`, `SvgBarChart`, `ProgressionCard`, `ExerciseAnalyticsScreen`, `AnalyticsOverviewScreen`, `src/app/analytics/` | Concluído                           |
+| Especificação do algoritmo                        | [docs/PERFORMANCE_ANALYSIS.md](./docs/PERFORMANCE_ANALYSIS.md)                                                               | Concluído                           |
+| Testes unitários, integração e UI (RNTL + SQLite) | `performance-analysis.unit.test.ts`, `performance-analysis.integration.test.ts`, `analytics-screens.integration.test.tsx`    | Concluído (`26/26 suítes`, `68/68`) |
+| Validação completa (`npm run validate` + export)  | Prettier + ESLint + `tsc` + Jest + `expo-doctor` (`20/20`) + `expo export` Android/iOS                                       | Concluído                           |
+
+---
+
+## Entregáveis da Missão 009 (Preservados)
 
 | Entregável                                       | Arquivo / Local                                                                                            | Status                              |
 | :----------------------------------------------- | :--------------------------------------------------------------------------------------------------------- | :---------------------------------- |

@@ -9,6 +9,7 @@ import type {
   BackupOperationStatus,
   BackupOperationType,
   Exercise,
+  ExerciseProgressionSettings,
   ExerciseStatus,
   LoadModality,
   LoadUnit,
@@ -81,6 +82,31 @@ export interface ExerciseRepository {
   softDelete(id: string): Promise<void>;
   listAllRecords(): Promise<Exercise[]>;
   insertRecord(record: Exercise): Promise<void>;
+}
+
+// ---------------------------------------------------------------------------
+// ExerciseProgressionSettings (MOD-08)
+// ---------------------------------------------------------------------------
+export interface UpsertExerciseProgressionSettingsInput {
+  readonly exerciseId: string;
+  readonly targetRepsMin: number;
+  readonly targetRepsMax: number;
+  readonly weightIncrement: number;
+  readonly loadUnit: LoadUnit;
+  readonly clearDismissal?: boolean;
+}
+
+export interface ExerciseProgressionSettingsRepository {
+  findByExerciseId(exerciseId: string): Promise<ExerciseProgressionSettings | null>;
+  upsert(input: UpsertExerciseProgressionSettingsInput): Promise<ExerciseProgressionSettings>;
+  dismissSuggestion(
+    exerciseId: string,
+    signature: string,
+    dismissedAt: string,
+  ): Promise<ExerciseProgressionSettings>;
+  clearDismissal(exerciseId: string): Promise<void>;
+  listAllRecords(): Promise<ExerciseProgressionSettings[]>;
+  insertRecord(record: ExerciseProgressionSettings): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------
@@ -436,6 +462,7 @@ export interface DatabaseMaintenanceRepository {
 // ---------------------------------------------------------------------------
 export interface RepositoryRegistry {
   readonly exercises: ExerciseRepository;
+  readonly exerciseProgressionSettings: ExerciseProgressionSettingsRepository;
   readonly workoutTemplates: WorkoutTemplateRepository;
   readonly workoutTemplateExercises: WorkoutTemplateExerciseRepository;
   readonly workoutTemplateSets: WorkoutTemplateSetRepository;

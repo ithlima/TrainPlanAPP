@@ -2,7 +2,7 @@
 
 Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
 
-> **Status Atual:** Missão 009 concluída — calendário mensal e semanal completo (navegação, seleção de datas, indicadores distintos para planejado/concluído/descanso/misto), programação semanal (múltiplos modelos por dia, descanso, reorganização sem alterar histórico), sugestão de modelo programado ao registrar treino a partir de uma data e consulta detalhada do histórico diário. _(Nota: a Missão 004 foi reservada ao Lovable; `pixel-perfect-screenshot-main/` é referência visual para integração futura)._
+> **Status Atual:** Missão 010 concluída — módulo de Análise de Desempenho (`MOD-08`) completo: página individual por exercício, gráficos vetoriais `react-native-svg` (evolução de carga + recorde acumulado, repetições e volume total), filtros (`30 dias`, `90 dias`, `180 dias`, `Todo o período`), PRs, 1RM Epley, comparações entre sessões e períodos, algoritmo local determinístico de progressão (`Aumentar`, `Manter`, `Reavaliar`, `Dados insuficientes`), faixa alvo/incremento configuráveis por exercício (migração `0002`) e opção de ignorar sugestão. _(Nota: a Missão 004 foi reservada ao Lovable; `pixel-perfect-screenshot-main/` é referência visual para integração futura)._
 
 ---
 
@@ -96,28 +96,29 @@ Invariantes obrigatórias:
 
 ## Mapa da Documentação
 
-| Caminho                                                                      | Descrição                                                                           |
-| :--------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- |
-| [AGENTS.md](./AGENTS.md)                                                     | Contrato obrigatório de leitura e conduta para agentes.                             |
-| [PROJECT_STATUS.md](./PROJECT_STATUS.md)                                     | Estado atual, entregas concluídas e próxima missão esperada.                        |
-| [CHANGELOG.md](./CHANGELOG.md)                                               | Histórico cronológico de entregas por missão.                                       |
-| [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md)                                 | Contexto funcional e técnico completo do projeto.                                   |
-| [docs/PRODUCT_SPEC.md](./docs/PRODUCT_SPEC.md)                               | Requisitos macro (`RF-01` a `RF-18`), regras de negócio e RNFs.                     |
-| [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md)                               | Requisitos funcionais granulares dos 9 módulos e `RNF-01..08`.                      |
-| [docs/BUSINESS_RULES.md](./docs/BUSINESS_RULES.md)                           | Regras de negócio globais e por módulo, casos extremos e erros.                     |
-| [docs/USER_STORIES.md](./docs/USER_STORIES.md)                               | Histórias de usuário organizadas pelos 9 módulos.                                   |
-| [docs/USER_FLOWS.md](./docs/USER_FLOWS.md)                                   | 14 fluxos de usuário com critérios Given/When/Then.                                 |
-| [docs/ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md)                 | Catálogo mestre de 59 critérios de aceitação (`Dado/Quando/Então`).                 |
-| [docs/TRACEABILITY_MATRIX.md](./docs/TRACEABILITY_MATRIX.md)                 | Matriz bidirecional de rastreabilidade dos 9 módulos.                               |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)                               | Arquitetura modular (7 áreas) e entidades do domínio.                               |
-| [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md)                         | Esquema SQLite completo (12 tabelas), índices, migrações e recovery.                |
-| [docs/DATA_DICTIONARY.md](./docs/DATA_DICTIONARY.md)                         | Dicionário completo de colunas, tipos e restrições.                                 |
-| [docs/TRANSACTIONAL_OPERATIONS.md](./docs/TRANSACTIONAL_OPERATIONS.md)       | 10 operações transacionais (`TX-01..10`) e algoritmo determinístico de referências. |
-| [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md)         | Guia de instalação, dependências, estrutura `src/` e Harness Engineering.           |
-| [docs/DIAGRAMS.md](./docs/DIAGRAMS.md)                                       | 8 diagramas Mermaid (arquitetura, DER, fluxos e estados).                           |
-| [docs/decisions/README.md](./docs/decisions/README.md)                       | Decisões Arquiteturais (`ADR-0001` a `ADR-0009`).                                   |
-| [docs/specs/README.md](./docs/specs/README.md)                               | Índice das 9 especificações SDD individuais (`001` a `009`).                        |
-| [.agents/rules/](./.agents/rules/)                                           | Regras sempre ativas de contexto, custo zero, arquitetura, SDD e Harness.           |
-| [.agents/skills/sdd/SKILL.md](./.agents/skills/sdd/SKILL.md)                 | Skill de Spec-Driven Development (SDD).                                             |
-| [.agents/skills/harness/SKILL.md](./.agents/skills/harness/SKILL.md)         | Skill dos 6 portões do Harness Engineering.                                         |
-| [.agents/skills/expo-mobile/SKILL.md](./.agents/skills/expo-mobile/SKILL.md) | Skill de padrões React Native / Expo SDK 58 / SQLite / SVG.                         |
+| Caminho                                                                      | Descrição                                                                            |
+| :--------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| [AGENTS.md](./AGENTS.md)                                                     | Contrato obrigatório de leitura e conduta para agentes.                              |
+| [PROJECT_STATUS.md](./PROJECT_STATUS.md)                                     | Estado atual, entregas concluídas e próxima missão esperada.                         |
+| [CHANGELOG.md](./CHANGELOG.md)                                               | Histórico cronológico de entregas por missão.                                        |
+| [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md)                                 | Contexto funcional e técnico completo do projeto.                                    |
+| [docs/PRODUCT_SPEC.md](./docs/PRODUCT_SPEC.md)                               | Requisitos macro (`RF-01` a `RF-18`), regras de negócio e RNFs.                      |
+| [docs/REQUIREMENTS.md](./docs/REQUIREMENTS.md)                               | Requisitos funcionais granulares dos 9 módulos e `RNF-01..08`.                       |
+| [docs/BUSINESS_RULES.md](./docs/BUSINESS_RULES.md)                           | Regras de negócio globais e por módulo, casos extremos e erros.                      |
+| [docs/USER_STORIES.md](./docs/USER_STORIES.md)                               | Histórias de usuário organizadas pelos 9 módulos.                                    |
+| [docs/USER_FLOWS.md](./docs/USER_FLOWS.md)                                   | 14 fluxos de usuário com critérios Given/When/Then.                                  |
+| [docs/ACCEPTANCE_CRITERIA.md](./docs/ACCEPTANCE_CRITERIA.md)                 | Catálogo mestre de 59 critérios de aceitação (`Dado/Quando/Então`).                  |
+| [docs/TRACEABILITY_MATRIX.md](./docs/TRACEABILITY_MATRIX.md)                 | Matriz bidirecional de rastreabilidade dos 9 módulos.                                |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)                               | Arquitetura modular (7 áreas) e entidades do domínio.                                |
+| [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md)                         | Esquema SQLite completo (13 tabelas, migrações `0001` e `0002`), índices e recovery. |
+| [docs/PERFORMANCE_ANALYSIS.md](./docs/PERFORMANCE_ANALYSIS.md)               | Especificação do algoritmo determinístico de progressão e gráficos (`MOD-08`).       |
+| [docs/DATA_DICTIONARY.md](./docs/DATA_DICTIONARY.md)                         | Dicionário completo de colunas, tipos e restrições.                                  |
+| [docs/TRANSACTIONAL_OPERATIONS.md](./docs/TRANSACTIONAL_OPERATIONS.md)       | 10 operações transacionais (`TX-01..10`) e algoritmo determinístico de referências.  |
+| [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md)         | Guia de instalação, dependências, estrutura `src/` e Harness Engineering.            |
+| [docs/DIAGRAMS.md](./docs/DIAGRAMS.md)                                       | 8 diagramas Mermaid (arquitetura, DER, fluxos e estados).                            |
+| [docs/decisions/README.md](./docs/decisions/README.md)                       | Decisões Arquiteturais (`ADR-0001` a `ADR-0009`).                                    |
+| [docs/specs/README.md](./docs/specs/README.md)                               | Índice das 9 especificações SDD individuais (`001` a `009`).                         |
+| [.agents/rules/](./.agents/rules/)                                           | Regras sempre ativas de contexto, custo zero, arquitetura, SDD e Harness.            |
+| [.agents/skills/sdd/SKILL.md](./.agents/skills/sdd/SKILL.md)                 | Skill de Spec-Driven Development (SDD).                                              |
+| [.agents/skills/harness/SKILL.md](./.agents/skills/harness/SKILL.md)         | Skill dos 6 portões do Harness Engineering.                                          |
+| [.agents/skills/expo-mobile/SKILL.md](./.agents/skills/expo-mobile/SKILL.md) | Skill de padrões React Native / Expo SDK 58 / SQLite / SVG.                          |

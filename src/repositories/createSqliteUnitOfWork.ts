@@ -11,6 +11,7 @@ import type { RepositoryClock } from './helpers';
 import { SqliteBackupAuditLogRepository } from './SqliteBackupAuditLogRepository';
 import { SqliteCalendarDayOverrideRepository } from './SqliteCalendarDayOverrideRepository';
 import { SqliteDatabaseMaintenanceRepository } from './SqliteDatabaseMaintenanceRepository';
+import { SqliteExerciseProgressionSettingsRepository } from './SqliteExerciseProgressionSettingsRepository';
 import { SqliteExerciseRepository } from './SqliteExerciseRepository';
 import { SqliteSessionExerciseRepository } from './SqliteSessionExerciseRepository';
 import { SqliteSessionSetRepository } from './SqliteSessionSetRepository';
@@ -29,6 +30,7 @@ export function createRepositories(
   const deps = { executor, atomic, clock };
   return {
     exercises: new SqliteExerciseRepository(deps),
+    exerciseProgressionSettings: new SqliteExerciseProgressionSettingsRepository(deps),
     workoutTemplates: new SqliteWorkoutTemplateRepository(deps),
     workoutTemplateExercises: new SqliteWorkoutTemplateExerciseRepository(deps),
     workoutTemplateSets: new SqliteWorkoutTemplateSetRepository(deps),

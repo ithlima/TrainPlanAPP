@@ -36,3 +36,5 @@ export type {
   StartTemplateSessionInput,
 } from './sessions/WorkoutSessionService';
 export { CalendarService } from './calendar/CalendarService';
+export { PerformanceAnalysisService } from './analytics/PerformanceAnalysisService';
+export type { ExerciseAnalysisQueryOptions } from './analytics/PerformanceAnalysisService';

@@ -10,6 +10,7 @@ export { createRepositories, createSqliteUnitOfWork } from './createSqliteUnitOf
 export { SqliteBackupAuditLogRepository } from './SqliteBackupAuditLogRepository';
 export { SqliteCalendarDayOverrideRepository } from './SqliteCalendarDayOverrideRepository';
 export { SqliteDatabaseMaintenanceRepository } from './SqliteDatabaseMaintenanceRepository';
+export { SqliteExerciseProgressionSettingsRepository } from './SqliteExerciseProgressionSettingsRepository';
 export { SqliteExerciseRepository } from './SqliteExerciseRepository';
 export { SqliteSessionExerciseRepository } from './SqliteSessionExerciseRepository';
 export { SqliteSessionSetRepository } from './SqliteSessionSetRepository';

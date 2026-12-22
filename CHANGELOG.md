@@ -2,6 +2,25 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [Missão 010] — 2026-12-21
+
+### Adicionado
+
+- **Migração `0002_exercise_progression_settings` e Repositório:** nova tabela `exercise_progression_settings` (13ª tabela, `user_version = 2`), entidade `ExerciseProgressionSettings`, contrato `ExerciseProgressionSettingsRepository`, implementação `SqliteExerciseProgressionSettingsRepository` e inclusão em `purgeBusinessDataForReplace`.
+- **Domínio Puro de Análise e Progressão (`src/domain/analytics/`):** `types.ts`, `units.ts` (`LB_TO_KG`, conversão segura sem misturar `kg`/`lb`), `metrics.ts` (filtros `30d`/`90d`/`180d`/`ALL`, PRs, 1RM Epley com guarda `>12 reps`, comparação entre sessões e períodos, séries de gráficos e `computeSvgChartGeometry`) e `progression.ts` (algoritmo determinístico com os 4 estados `Aumentar`, `Manter`, `Reavaliar`, `Dados insuficientes`, mínimo de 3 sessões comparáveis, 2 consecutivas no limite superior para aumento, guarda contra divisão por zero em carga `0`, nível de confiança, justificativas transparentes, aviso de estimativa e assinatura para ignorar sugestão).
+- **Serviço (`src/services/analytics/PerformanceAnalysisService.ts`):** consome exclusivamente sessões e séries `COMPLETED` de todos os modelos e treinos livres (preservando referências independentes por modelo), persistência de configurações por exercício, ignorar/restaurar sugestão e resumo geral.
+- **Gráficos `react-native-svg`, Telas e Rotas (`src/features/analytics/` e `src/app/analytics/`):** `SvgLineChart`, `SvgBarChart`, `ProgressionCard`, `ExerciseAnalyticsScreen` (`/analytics/[exerciseId]`) e `AnalyticsOverviewScreen` (`/analytics`).
+- **Documentação:** criado [docs/PERFORMANCE_ANALYSIS.md](./docs/PERFORMANCE_ANALYSIS.md).
+- **Testes:** `tests/unit/domain/performance-analysis.unit.test.ts`, `tests/integration/features/performance-analysis.integration.test.ts` (incluindo exclusão de planejados/`IN_PROGRESS`/`INTERRUPTED`, integração entre modelos diferentes, retificação histórica e backup `v2`) e `tests/integration/ui/analytics-screens.integration.test.tsx`. Total: **26 suítes / 68 testes aprovados**.
+
+### Alterado
+
+- `src/domain/backup/types.ts`, `src/services/backup/BackupValidator.ts` e `src/services/backup/BackupService.ts`: `CURRENT_SCHEMA_VERSION = 2` com suporte à coleção `exerciseProgressionSettings` e retrocompatibilidade completa para backups `schemaVersion = 1`.
+- `src/components/ui/AppCard.tsx`: prop opcional `testID`.
+- `src/components/bootstrap/HomeBootstrapScreen.tsx` (atalho `"Análise de desempenho"` com `ScrollView`), `src/features/exercises/ExercisesScreen.tsx` e `src/app/exercises/index.tsx` (botão `"Evolução"` por exercício).
+- `tests/integration/persistence/migrations.integration.test.ts` e `tests/unit/backup/backup-validator.unit.test.ts` atualizados para `schemaVersion = 2` (13 tabelas + teste de retrocompatibilidade `v1`).
+- [docs/specs/008-modulo-analise-desempenho.md](./docs/specs/008-modulo-analise-desempenho.md), [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md), [docs/APP_CONTEXT.md](./docs/APP_CONTEXT.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [README.md](./README.md) e [PROJECT_STATUS.md](./PROJECT_STATUS.md).
+
 ## [Missão 009] — 2026-12-21
 
 ### Adicionado

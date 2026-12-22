@@ -43,3 +43,14 @@ export { CalendarScreen } from './calendar/CalendarScreen';
 export type { CalendarScreenProps } from './calendar/CalendarScreen';
 export { WeeklyScheduleScreen } from './calendar/WeeklyScheduleScreen';
 export type { WeeklyScheduleScreenProps } from './calendar/WeeklyScheduleScreen';
+
+export { AnalyticsOverviewScreen } from './analytics/AnalyticsOverviewScreen';
+export type { AnalyticsOverviewScreenProps } from './analytics/AnalyticsOverviewScreen';
+export { ExerciseAnalyticsScreen } from './analytics/ExerciseAnalyticsScreen';
+export type { ExerciseAnalyticsScreenProps } from './analytics/ExerciseAnalyticsScreen';
+export { ProgressionCard } from './analytics/ProgressionCard';
+export type { ProgressionCardProps } from './analytics/ProgressionCard';
+export { SvgBarChart } from './analytics/SvgBarChart';
+export type { SvgBarChartProps } from './analytics/SvgBarChart';
+export { SvgLineChart } from './analytics/SvgLineChart';
+export type { SvgLineChartProps } from './analytics/SvgLineChart';

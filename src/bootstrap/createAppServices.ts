@@ -9,6 +9,7 @@ import {
   BackupService,
   CalendarService,
   ExerciseService,
+  PerformanceAnalysisService,
   SessionReadModelService,
   TemplateBuilderService,
   TemplateLibraryService,
@@ -26,6 +27,7 @@ export interface AppServices {
   readonly workoutSessionService: WorkoutSessionService;
   readonly sessionReadModelService: SessionReadModelService;
   readonly calendarService: CalendarService;
+  readonly performanceAnalysisService: PerformanceAnalysisService;
   readonly backupService: BackupService;
 }
 
@@ -48,6 +50,7 @@ export function createAppServices(
     workoutSessionService,
     sessionReadModelService: new SessionReadModelService(unitOfWork, clock),
     calendarService: new CalendarService(unitOfWork, workoutSessionService),
+    performanceAnalysisService: new PerformanceAnalysisService(unitOfWork, clock),
     backupService: new BackupService(unitOfWork, clock),
   };
 }

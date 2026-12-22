@@ -49,6 +49,7 @@ function createEmptySummaries(): Record<BackupCollectionName, MutableCollectionS
     sessionSets: { inserted: 0, skippedExisting: 0, remapped: 0 },
     weeklySchedules: { inserted: 0, skippedExisting: 0, remapped: 0 },
     calendarDayOverrides: { inserted: 0, skippedExisting: 0, remapped: 0 },
+    exerciseProgressionSettings: { inserted: 0, skippedExisting: 0, remapped: 0 },
   };
 }
 
@@ -122,6 +123,8 @@ export class BackupService {
         sessionSets: await repositories.sessionSets.listAllRecords(),
         weeklySchedules: await repositories.weeklySchedules.listAllRecords(),
         calendarDayOverrides: await repositories.calendarDayOverrides.listAllRecords(),
+        exerciseProgressionSettings:
+          await repositories.exerciseProgressionSettings.listAllRecords(),
       });
 
       const counts = computeBackupCounts(data);
@@ -428,6 +431,10 @@ export class BackupService {
             await repositories.calendarDayOverrides.insertRecord(record);
             summaries.calendarDayOverrides.inserted += 1;
           }
+          for (const record of envelope.data.exerciseProgressionSettings) {
+            await repositories.exerciseProgressionSettings.insertRecord(record);
+            summaries.exerciseProgressionSettings.inserted += 1;
+          }
         } else {
           const existingExercises = await repositories.exercises.listAllRecords();
           const existingExerciseIds = new Set(existingExercises.map((item) => item.id));
@@ -683,6 +690,25 @@ export class BackupService {
               activeRestDates.add(record.calendarDate);
             }
             summaries.calendarDayOverrides.inserted += 1;
+          }
+
+          const existingProgressionSettings =
+            await repositories.exerciseProgressionSettings.listAllRecords();
+          const existingProgressionExerciseIds = new Set(
+            existingProgressionSettings.map((item) => item.exerciseId),
+          );
+          for (const record of envelope.data.exerciseProgressionSettings) {
+            const resolvedExerciseId = exerciseIdRemap.get(record.exerciseId) ?? record.exerciseId;
+            if (existingProgressionExerciseIds.has(resolvedExerciseId)) {
+              summaries.exerciseProgressionSettings.skippedExisting += 1;
+              continue;
+            }
+            await repositories.exerciseProgressionSettings.insertRecord({
+              ...record,
+              exerciseId: resolvedExerciseId,
+            });
+            existingProgressionExerciseIds.add(resolvedExerciseId);
+            summaries.exerciseProgressionSettings.inserted += 1;
           }
         }
 

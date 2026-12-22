@@ -5,6 +5,7 @@
 import {
   BACKUP_APP_ID,
   BACKUP_COLLECTION_NAMES,
+  BACKUP_V1_COLLECTION_NAMES,
   CALENDAR_OVERRIDE_TYPES,
   CURRENT_SCHEMA_VERSION,
   EXERCISE_STATUSES,
@@ -15,6 +16,7 @@ import {
   SESSION_CREATION_TYPES,
   SET_COMPLETION_STATUSES,
   SUPPORTED_BACKUP_MAJOR_VERSION,
+  SUPPORTED_BACKUP_SCHEMA_VERSIONS,
   WORKOUT_SESSION_STATUSES,
   WORKOUT_TEMPLATE_STATUSES,
 } from '@/domain';
@@ -27,6 +29,7 @@ import type {
   BackupValidationResult,
   CalendarDayOverride,
   Exercise,
+  ExerciseProgressionSettings,
   SessionExercise,
   SessionSet,
   TemplateSetLatestReference,
@@ -91,6 +94,10 @@ export function canonicalizeBackupData(data: BackupCollections): BackupCollectio
     sessionSets: sortByKey(data.sessionSets, (item) => item.id),
     weeklySchedules: sortByKey(data.weeklySchedules, (item) => item.id),
     calendarDayOverrides: sortByKey(data.calendarDayOverrides, (item) => item.id),
+    exerciseProgressionSettings: sortByKey(
+      data.exerciseProgressionSettings,
+      (item) => item.exerciseId,
+    ),
   };
 }
 
@@ -106,11 +113,30 @@ export function computeBackupCounts(data: BackupCollections): BackupCounts {
     sessionSets: data.sessionSets.length,
     weeklySchedules: data.weeklySchedules.length,
     calendarDayOverrides: data.calendarDayOverrides.length,
+    exerciseProgressionSettings: data.exerciseProgressionSettings.length,
   };
 }
 
-export function computeBackupIntegrityHash(data: BackupCollections): string {
+export function computeBackupIntegrityHash(
+  data: BackupCollections,
+  schemaVersion: number = CURRENT_SCHEMA_VERSION,
+): string {
   const canonical = canonicalizeBackupData(data);
+  if (schemaVersion === 1) {
+    const v1Canonical = {
+      exercises: canonical.exercises,
+      workoutTemplates: canonical.workoutTemplates,
+      workoutTemplateExercises: canonical.workoutTemplateExercises,
+      workoutTemplateSets: canonical.workoutTemplateSets,
+      templateSetLatestReferences: canonical.templateSetLatestReferences,
+      workoutSessions: canonical.workoutSessions,
+      sessionExercises: canonical.sessionExercises,
+      sessionSets: canonical.sessionSets,
+      weeklySchedules: canonical.weeklySchedules,
+      calendarDayOverrides: canonical.calendarDayOverrides,
+    };
+    return sha256Hex(stableStringify(v1Canonical));
+  }
   return sha256Hex(stableStringify(canonical));
 }
 
@@ -652,7 +678,69 @@ function validateCalendarOverrides(
   });
 }
 
+function validateExerciseProgressionSettings(
+  items: readonly unknown[],
+  exerciseIds: Set<string>,
+  issues: BackupValidationIssue[],
+): void {
+  collectUniqueIds(items, 'exerciseId', 'data.exerciseProgressionSettings', issues);
+  items.forEach((item, index) => {
+    const path = `data.exerciseProgressionSettings[${index}]`;
+    if (!isRecord(item)) {
+      return;
+    }
+    if (typeof item.exerciseId !== 'string' || !exerciseIds.has(item.exerciseId)) {
+      pushIssue(issues, 'ERR-BKP-004', `${path}.exerciseId`, 'Exercício referenciado inexistente.');
+    }
+    if (
+      typeof item.targetRepsMin !== 'number' ||
+      !Number.isInteger(item.targetRepsMin) ||
+      item.targetRepsMin < 1 ||
+      item.targetRepsMin > 999
+    ) {
+      pushIssue(issues, 'ERR-BKP-004', `${path}.targetRepsMin`, 'targetRepsMin inválido.');
+    }
+    if (
+      typeof item.targetRepsMax !== 'number' ||
+      !Number.isInteger(item.targetRepsMax) ||
+      typeof item.targetRepsMin !== 'number' ||
+      item.targetRepsMax < item.targetRepsMin ||
+      item.targetRepsMax > 999
+    ) {
+      pushIssue(issues, 'ERR-BKP-004', `${path}.targetRepsMax`, 'targetRepsMax inválido.');
+    }
+    if (
+      typeof item.weightIncrement !== 'number' ||
+      !Number.isFinite(item.weightIncrement) ||
+      item.weightIncrement <= 0 ||
+      item.weightIncrement > 100
+    ) {
+      pushIssue(issues, 'ERR-BKP-004', `${path}.weightIncrement`, 'weightIncrement inválido.');
+    }
+    if (!isOneOf(item.loadUnit, LOAD_UNITS)) {
+      pushIssue(issues, 'ERR-BKP-004', `${path}.loadUnit`, 'Unidade inválida.');
+    }
+    if (!isNullableString(item.dismissedSuggestionSignature, 256)) {
+      pushIssue(
+        issues,
+        'ERR-BKP-004',
+        `${path}.dismissedSuggestionSignature`,
+        'Assinatura de descarte inválida.',
+      );
+    }
+    if (!isNullableIso(item.dismissedAt)) {
+      pushIssue(issues, 'ERR-BKP-004', `${path}.dismissedAt`, 'Timestamp inválido.');
+    }
+    if (!isValidIsoTimestamp(item.createdAt) || !isValidIsoTimestamp(item.updatedAt)) {
+      pushIssue(issues, 'ERR-BKP-004', path, 'Timestamps inválidos.');
+    }
+  });
+}
+
 function buildTypedCollections(data: Record<string, unknown>): BackupCollections {
+  const progressionSettings = Array.isArray(data.exerciseProgressionSettings)
+    ? (data.exerciseProgressionSettings as readonly ExerciseProgressionSettings[])
+    : [];
   return {
     exercises: data.exercises as readonly Exercise[],
     workoutTemplates: data.workoutTemplates as readonly WorkoutTemplate[],
@@ -665,6 +753,7 @@ function buildTypedCollections(data: Record<string, unknown>): BackupCollections
     sessionSets: data.sessionSets as readonly SessionSet[],
     weeklySchedules: data.weeklySchedules as readonly WeeklySchedule[],
     calendarDayOverrides: data.calendarDayOverrides as readonly CalendarDayOverride[],
+    exerciseProgressionSettings: progressionSettings,
   };
 }
 
@@ -705,12 +794,16 @@ export function parseAndValidateBackupJson(rawJson: string): BackupValidationRes
     );
   }
 
-  if (parsed.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+  const schemaVersion = parsed.schemaVersion;
+  if (
+    typeof schemaVersion !== 'number' ||
+    !SUPPORTED_BACKUP_SCHEMA_VERSIONS.includes(schemaVersion)
+  ) {
     pushIssue(
       issues,
       'ERR-BKP-002',
       'schemaVersion',
-      `schemaVersion incompatível (suportado: ${CURRENT_SCHEMA_VERSION}).`,
+      `schemaVersion incompatível (suportado: ${SUPPORTED_BACKUP_SCHEMA_VERSIONS.join(', ')}).`,
     );
   }
 
@@ -732,10 +825,25 @@ export function parseAndValidateBackupJson(rawJson: string): BackupValidationRes
     return { valid: false, issues };
   }
 
-  for (const name of BACKUP_COLLECTION_NAMES) {
+  const expectedCollectionNames: readonly BackupCollectionName[] =
+    schemaVersion === 1 ? BACKUP_V1_COLLECTION_NAMES : BACKUP_COLLECTION_NAMES;
+
+  for (const name of expectedCollectionNames) {
     if (!Array.isArray(parsed.data[name])) {
       pushIssue(issues, 'ERR-BKP-004', `data.${name}`, 'Coleção deve ser um array.');
     }
+  }
+  if (
+    schemaVersion === 1 &&
+    parsed.data.exerciseProgressionSettings !== undefined &&
+    !Array.isArray(parsed.data.exerciseProgressionSettings)
+  ) {
+    pushIssue(
+      issues,
+      'ERR-BKP-004',
+      'data.exerciseProgressionSettings',
+      'Coleção deve ser um array.',
+    );
   }
   if (issues.length > 0) {
     return { valid: false, issues };
@@ -786,6 +894,13 @@ export function parseAndValidateBackupJson(rawJson: string): BackupValidationRes
     templateIds,
     issues,
   );
+  if (Array.isArray(dataRecord.exerciseProgressionSettings)) {
+    validateExerciseProgressionSettings(
+      dataRecord.exerciseProgressionSettings as readonly unknown[],
+      exerciseIds,
+      issues,
+    );
+  }
 
   if (issues.length > 0) {
     return { valid: false, issues };
@@ -794,7 +909,7 @@ export function parseAndValidateBackupJson(rawJson: string): BackupValidationRes
   const typedData = buildTypedCollections(dataRecord);
   const expectedCounts = computeBackupCounts(typedData);
   const countsRecord = parsed.counts as Record<string, unknown>;
-  for (const name of BACKUP_COLLECTION_NAMES as readonly BackupCollectionName[]) {
+  for (const name of expectedCollectionNames) {
     if (countsRecord[name] !== expectedCounts[name]) {
       pushIssue(
         issues,
@@ -805,7 +920,7 @@ export function parseAndValidateBackupJson(rawJson: string): BackupValidationRes
     }
   }
 
-  const expectedHash = computeBackupIntegrityHash(typedData);
+  const expectedHash = computeBackupIntegrityHash(typedData, schemaVersion as number);
   if (parsed.integrityHash !== expectedHash) {
     pushIssue(issues, 'ERR-BKP-003', 'integrityHash', 'Hash SHA-256 divergente do conteúdo.');
   }
@@ -817,7 +932,7 @@ export function parseAndValidateBackupJson(rawJson: string): BackupValidationRes
   const envelope: BackupEnvelope = {
     app: BACKUP_APP_ID,
     backupVersion: parsed.backupVersion as string,
-    schemaVersion: CURRENT_SCHEMA_VERSION,
+    schemaVersion: schemaVersion as number,
     exportedAt: parsed.exportedAt as string,
     counts: expectedCounts,
     integrityHash: expectedHash,

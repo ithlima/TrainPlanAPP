@@ -4,6 +4,7 @@
 import type {
   CalendarDayOverride,
   Exercise,
+  ExerciseProgressionSettings,
   SessionExercise,
   SessionSet,
   TemplateSetLatestReference,
@@ -16,8 +17,9 @@ import type {
 
 export const BACKUP_APP_ID = 'AcadMarjor';
 export const CURRENT_BACKUP_VERSION = '1.0.0';
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 export const SUPPORTED_BACKUP_MAJOR_VERSION = 1;
+export const SUPPORTED_BACKUP_SCHEMA_VERSIONS: readonly number[] = [1, 2];
 
 /** `MERGE` = Mesclar sem duplicar (padrão). `REPLACE` = Substituir dados atuais (destrutivo). */
 export type BackupMode = 'MERGE' | 'REPLACE';
@@ -33,11 +35,26 @@ export interface BackupCollections {
   readonly sessionSets: readonly SessionSet[];
   readonly weeklySchedules: readonly WeeklySchedule[];
   readonly calendarDayOverrides: readonly CalendarDayOverride[];
+  readonly exerciseProgressionSettings: readonly ExerciseProgressionSettings[];
 }
 
 export type BackupCollectionName = keyof BackupCollections;
 
 export const BACKUP_COLLECTION_NAMES: readonly BackupCollectionName[] = [
+  'exercises',
+  'workoutTemplates',
+  'workoutTemplateExercises',
+  'workoutTemplateSets',
+  'templateSetLatestReferences',
+  'workoutSessions',
+  'sessionExercises',
+  'sessionSets',
+  'weeklySchedules',
+  'calendarDayOverrides',
+  'exerciseProgressionSettings',
+];
+
+export const BACKUP_V1_COLLECTION_NAMES: readonly BackupCollectionName[] = [
   'exercises',
   'workoutTemplates',
   'workoutTemplateExercises',

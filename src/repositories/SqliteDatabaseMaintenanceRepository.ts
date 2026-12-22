@@ -17,6 +17,7 @@ const BUSINESS_TABLES_DELETE_ORDER = [
   'workout_template_sets',
   'workout_template_exercises',
   'workout_templates',
+  'exercise_progression_settings',
   'exercises',
 ] as const;
 

@@ -20,9 +20,10 @@ const STATUS_OPTIONS: readonly { readonly value: StatusFilter; readonly label: s
 
 export interface ExercisesScreenProps {
   readonly onBack?: () => void;
+  readonly onOpenAnalytics?: (exerciseId: string) => void;
 }
 
-export function ExercisesScreen({ onBack }: ExercisesScreenProps) {
+export function ExercisesScreen({ onBack, onOpenAnalytics }: ExercisesScreenProps) {
   const { exerciseService } = useAppServices();
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ACTIVE');
@@ -161,6 +162,15 @@ export function ExercisesScreen({ onBack }: ExercisesScreenProps) {
               </Text>
               {exercise.notes ? <Text style={styles.notes}>{exercise.notes}</Text> : null}
               <View style={styles.actionsRow}>
+                {onOpenAnalytics ? (
+                  <AppButton
+                    label="Evolução"
+                    accessibilityLabel={`Ver evolução de ${exercise.name}`}
+                    variant="secondary"
+                    compact
+                    onPress={() => onOpenAnalytics(exercise.id)}
+                  />
+                ) : null}
                 <AppButton
                   label="Editar"
                   accessibilityLabel={`Editar ${exercise.name}`}
