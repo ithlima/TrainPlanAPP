@@ -2,6 +2,27 @@
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
 
+## [1.0.0 — Web/PWA] — 2026-12-21
+
+### Adicionado
+
+- **Suporte oficial Expo Web/PWA (Custo Zero / Cloudflare Pages):**
+  - Dependências oficiais SDK 58: `react-dom@19.3.0` e `react-native-web@~0.21.4`.
+  - [metro.config.js](./metro.config.js) com extensão `.wasm` e cabeçalhos `COOP`/`COEP`/`CORP` em desenvolvimento.
+  - Scripts `"web"` e `"export:web"` em `package.json` e bloco `"web"` (`bundler: "metro"`, `output: "single"`) em `app.json`.
+  - Infraestrutura PWA em `public/`: `manifest.json` (`standalone`, tema `#0d0f10`), `_headers` (`COOP: same-origin`, `COEP: require-corp`, `CORP: same-origin`, `Content-Type: application/wasm`), `_redirects` (SPA fallback), `sw.js` (Service Worker versionado offline-first cacheando casca SPA, bundles JS/CSS e `wa-sqlite.wasm`), `apple-touch-icon.png` (`180×180`) e ícones `192`/`512`/`512-maskable`.
+  - [src/app/+html.tsx](./src/app/+html.tsx) com meta tags Safari iPhone (`viewport-fit=cover`, `apple-mobile-web-app-capable`, `apple-touch-icon`) e registro seguro do Service Worker.
+- **SQLite Web/OPFS seguro:** `WEB_SQLITE_PRAGMAS` e `getRequiredSqlitePragmas(platform)` em `src/database/config.ts` (mantendo `WAL` exclusivamente no nativo e `foreign_keys = ON` em todas as plataformas) + diagnóstico amigável em português para locks OPFS/múltiplas abas e `crossOriginIsolated` em `src/database/initializeDatabase.ts`.
+- **Ergonomia de Backup na Web:** [src/features/backup/backupFileTransfer.ts](./src/features/backup/backupFileTransfer.ts) (download local de JSON/CSV e seleção de arquivo JSON via `<input type="file">`) + aviso visível em `BackupScreen.tsx` recomendando cópias periódicas de backup (especialmente no navegador / Safari iOS).
+- **Documentação:** [docs/WEB_DEPLOYMENT_AUDIT.md](./docs/WEB_DEPLOYMENT_AUDIT.md), [docs/architecture/WEB_PWA_ARCHITECTURE.md](./docs/architecture/WEB_PWA_ARCHITECTURE.md) e instruções de deploy no Cloudflare Pages em [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md).
+- **Testes:** atualizado `tests/unit/database/database-config.unit.test.ts` e criado `tests/unit/web/pwa-config.unit.test.ts`. Total: **29 suítes / 75 testes aprovados**.
+
+### Verificações
+
+- `npm run validate`: aprovado (`format:check`, `lint`, `typecheck`, Jest **29/29 suítes / 75/75 testes**, `expo-doctor` **20/20**).
+- `npx expo install --check`: dependências alinhadas ao Expo SDK 58.
+- `npx expo export --platform web --platform android --platform ios`: validados os 3 alvos incluindo `wa-sqlite.*.wasm` (`641 KB`), `worker-*.js` (`145 KB`), `manifest.json`, `sw.js`, `_headers`, `_redirects`, ícones PWA e bundles Hermes Android/iOS (`3.5 MB` cada).
+
 ## [1.0.0] — Missão 012 (Auditoria Final e Release) — 2026-12-21
 
 ### Corrigido

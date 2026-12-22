@@ -1,4 +1,10 @@
-export { DATABASE_NAME, REQUIRED_SQLITE_PRAGMAS, verifySqliteDriverAvailable } from './config';
+export {
+  DATABASE_NAME,
+  REQUIRED_SQLITE_PRAGMAS,
+  WEB_SQLITE_PRAGMAS,
+  getRequiredSqlitePragmas,
+  verifySqliteDriverAvailable,
+} from './config';
 export { AsyncMutex } from './AsyncMutex';
 export { createErrorMappingExecutor, mapSqliteError } from './errors';
 export { createExpoSqliteDriver, openExpoSqliteDriver } from './expoSqliteDriver';

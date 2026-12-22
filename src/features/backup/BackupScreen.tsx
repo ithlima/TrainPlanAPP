@@ -24,6 +24,8 @@ import type {
 import { parseAndValidateBackupJson } from '@/services';
 import { radii, spacing, touchTargets, typography, useThemeColors } from '@/theme';
 
+import { downloadTextFileOnWeb, isWebBrowser, pickJsonFileOnWeb } from './backupFileTransfer';
+
 const MODE_OPTIONS: readonly { readonly value: BackupMode; readonly label: string }[] = [
   { value: 'MERGE', label: 'Mesclar (sem duplicar)' },
   { value: 'REPLACE', label: 'Substituir tudo' },
@@ -71,6 +73,11 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
     if (!exportResult) {
       return;
     }
+    if (isWebBrowser()) {
+      downloadTextFileOnWeb(exportResult.fileName, exportResult.content, exportResult.mimeType);
+      setSuccessMessage(`Download iniciado: ${exportResult.fileName}.`);
+      return;
+    }
     try {
       await Share.share({
         title: exportResult.fileName,
@@ -87,6 +94,13 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
     setCsvFeedback(null);
     try {
       const result = await backupService.exportCsv(dataset);
+      if (isWebBrowser()) {
+        downloadTextFileOnWeb(result.fileName, result.content, result.mimeType);
+        setCsvFeedback(
+          `CSV "${label}" baixado com ${result.rowCount} linha(s) (${result.fileName}).`,
+        );
+        return;
+      }
       setCsvFeedback(`CSV "${label}" gerado com ${result.rowCount} linha(s) (${result.fileName}).`);
       try {
         await Share.share({ title: result.fileName, message: result.content });
@@ -97,6 +111,23 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
       setErrorMessage(isAppError(error) ? error.userMessage : 'Não foi possível exportar o CSV.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handlePickJsonFile = async () => {
+    const content = await pickJsonFileOnWeb();
+    if (content === null) {
+      return;
+    }
+    setImportText(content);
+    setImportReport(null);
+    setSuccessMessage(null);
+    const result = parseAndValidateBackupJson(content.trim());
+    setValidation(result);
+    if (!result.valid) {
+      setErrorMessage('Backup inválido. Corrija os erros indicados antes de restaurar.');
+    } else {
+      setErrorMessage(null);
     }
   };
 
@@ -177,6 +208,15 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
             </View>
           ) : null}
 
+          <AppCard>
+            <StatusPill label="Dados 100% locais" tone="warning" />
+            <Text style={[styles.mutedText, { color: colors.textSecondary }]}>
+              Seus dados ficam armazenados apenas neste dispositivo e não são enviados para nenhum
+              servidor. Mantenha cópias periódicas do seu backup JSON — especialmente ao usar no
+              navegador ou no Safari do iPhone.
+            </Text>
+          </AppCard>
+
           <AppCard testID="backup-export-card">
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
               Exportar backup JSON completo
@@ -214,7 +254,7 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
                   Hash: {exportResult.envelope.integrityHash.slice(0, 20)}...
                 </Text>
                 <AppButton
-                  label="Compartilhar JSON"
+                  label={isWebBrowser() ? 'Baixar arquivo JSON' : 'Compartilhar JSON'}
                   variant="secondary"
                   compact
                   onPress={() => {
@@ -268,6 +308,17 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
               Importar backup JSON
             </Text>
+            {isWebBrowser() ? (
+              <AppButton
+                label="Selecionar arquivo JSON"
+                variant="secondary"
+                disabled={busy}
+                fullWidth
+                onPress={() => {
+                  void handlePickJsonFile();
+                }}
+              />
+            ) : null}
             <AppInput
               label="Conteúdo JSON do backup"
               value={importText}

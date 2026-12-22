@@ -1,7 +1,9 @@
-import { createAppError } from '@/domain';
+import { Platform } from 'react-native';
+
+import { createAppError, isAppError } from '@/domain';
 import { nowIsoTimestamp } from '@/utils';
 
-import { DATABASE_NAME, REQUIRED_SQLITE_PRAGMAS } from './config';
+import { DATABASE_NAME, getRequiredSqlitePragmas } from './config';
 import { openExpoSqliteDriver } from './expoSqliteDriver';
 import { DATABASE_MIGRATIONS } from './migrations';
 import { runMigrations } from './migrations/MigrationRunner';
@@ -13,6 +15,7 @@ export interface InitializeDatabaseOptions {
   readonly databaseName?: string;
   readonly migrations?: readonly MigrationDefinition[];
   readonly clock?: Clock;
+  readonly platform?: string;
 }
 
 export interface InitializedDatabase {
@@ -22,19 +25,53 @@ export interface InitializedDatabase {
   readonly schemaVersion: number;
 }
 
+function mapWebStorageError(error: unknown): unknown {
+  if (isAppError(error)) {
+    return error;
+  }
+  const message =
+    typeof error === 'object' && error !== null && 'message' in error
+      ? String((error as { message: unknown }).message)
+      : String(error);
+
+  if (/NoModificationAllowedError|AccessHandlePoolVFS|createSyncAccessHandle/i.test(message)) {
+    return createAppError(
+      'ERR-INT-001',
+      'Feche outras abas abertas do AcadMarjor ou saia do modo de navegação privada para liberar o banco local (OPFS).',
+      error,
+    );
+  }
+  if (/SharedArrayBuffer|crossOriginIsolated|atomics/i.test(message)) {
+    return createAppError(
+      'ERR-INT-001',
+      'Seu navegador não habilitou isolamento de origem (COOP/COEP) necessário para o banco SQLite local. Acesse via HTTPS ou atualize o navegador.',
+      error,
+    );
+  }
+  return error;
+}
+
 /**
- * Abre o banco SQLite local, aplica os 5 PRAGMAs obrigatórios, confirma `foreign_keys = 1`,
- * executa migrações versionadas e valida `PRAGMA foreign_key_check`.
+ * Abre o banco SQLite local, aplica os PRAGMAs obrigatórios para a plataforma (`WAL` no nativo,
+ * compatível com OPFS na Web), confirma `foreign_keys = 1`, executa migrações versionadas e
+ * valida `PRAGMA foreign_key_check`.
  */
 export async function initializeDatabase(
   options: InitializeDatabaseOptions = {},
 ): Promise<InitializedDatabase> {
+  const platform = options.platform ?? Platform.OS;
   const ownsDriver = options.driver === undefined;
-  const driver =
-    options.driver ?? (await openExpoSqliteDriver(options.databaseName ?? DATABASE_NAME));
+  let driver: SqlDatabaseDriver;
 
   try {
-    for (const pragma of REQUIRED_SQLITE_PRAGMAS) {
+    driver = options.driver ?? (await openExpoSqliteDriver(options.databaseName ?? DATABASE_NAME));
+  } catch (error) {
+    throw platform === 'web' ? mapWebStorageError(error) : error;
+  }
+
+  try {
+    const pragmas = getRequiredSqlitePragmas(platform);
+    for (const pragma of pragmas) {
       await driver.exec(pragma);
     }
 
@@ -70,6 +107,6 @@ export async function initializeDatabase(
         // Preserva o erro original da inicialização.
       }
     }
-    throw error;
+    throw platform === 'web' ? mapWebStorageError(error) : error;
   }
 }

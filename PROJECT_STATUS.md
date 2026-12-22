@@ -1,19 +1,32 @@
 # PROJECT_STATUS — AcadMarjor
 
 > **Última atualização:** 2026-12-21
-> **Versão:** **`1.0.0`** — Missão 012 Concluída (Auditoria Final e Preparação de Release)
+> **Versão:** **`1.0.0`** — Nativo (Android/iOS) + **Web/PWA** (Cloudflare Pages gratuito)
 > **Nota:** `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git.
-> **Estado atual:** **Aprovado para Release `1.0.0`** (com limitações de ambiente Windows registradas honestamente: ausência de emulador Android `adb` e macOS/Xcode Simulator)
+> **Estado atual:** **Implementado e Validado em Build Multiplataforma** (pendente teste manual em iPhone Safari e Android Chrome reais após deploy HTTPS no Cloudflare Pages)
 
 ---
 
 ## Resumo Executivo
 
-A **auditoria final e preparação da versão `1.0.0` (Missão 012)** foram concluídas com aprovação integral em todos os portões automatizados: **28/28 suítes / 71/71 testes**, `format:check`, `lint` (0 erros/warnings), `tsc --noEmit` (`strict`), `expo-doctor` (`20/20`), `expo install --check` e `expo export` Hermes (Android e iOS). Durante a auditoria foram encontrados e **corrigidos imediatamente** dois pontos reais: unificação 100% dinâmica do tema claro/escuro nos 24 componentes legados e atualização automática ao focar abas nativas (`useFocusRefreshTick`).
+A atualização oficial de escopo **Web/PWA** foi implementada sobre a `v1.0.0` sem alterar nenhuma regra de negócio nem remover suporte nativo: `react-dom`, `react-native-web`, `metro.config.js` (`.wasm` + `COOP`/`COEP`/`CORP`), `PRAGMAs` Web seguros para `OPFS`, `public/manifest.json`, `public/_headers`, `public/_redirects`, `public/sw.js` (offline-first), ícones PWA (`180`/`192`/`512`/`maskable`), `src/app/+html.tsx` e download/upload local de backup na Web. Validado via `npm run validate` (**29/29 suítes / 75/75 testes**, `expo-doctor 20/20`) e `npx expo export --platform web --platform android --platform ios` (com `wa-sqlite.*.wasm` de `641 KB` e `worker-*.js` verificados em `dist`).
 
 ---
 
-## Entregáveis da Missão 012 (`v1.0.0`)
+## Entregáveis Web/PWA (`v1.0.0`)
+
+| Entregável                                | Arquivo / Local                                                                                                                                          | Status                              |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------- |
+| Auditoria e Arquitetura Web/PWA           | [docs/WEB_DEPLOYMENT_AUDIT.md](./docs/WEB_DEPLOYMENT_AUDIT.md), [docs/architecture/WEB_PWA_ARCHITECTURE.md](./docs/architecture/WEB_PWA_ARCHITECTURE.md) | Concluído                           |
+| Dependências Web, Metro/WASM e `app.json` | `package.json`, `metro.config.js`, `app.json` (`output: "single"`)                                                                                       | Concluído                           |
+| Adaptação `expo-sqlite` Web/OPFS          | `src/database/config.ts`, `src/database/initializeDatabase.ts`                                                                                           | Concluído                           |
+| PWA + Cloudflare Pages estático           | `public/manifest.json`, `_headers`, `_redirects`, `sw.js`, ícones PWA, `src/app/+html.tsx`                                                               | Concluído                           |
+| Backup Web (download/upload + orientação) | `src/features/backup/backupFileTransfer.ts`, `BackupScreen.tsx`                                                                                          | Concluído                           |
+| Testes e export multiplataforma           | `pwa-config.unit.test.ts`, `database-config.unit.test.ts`, `expo export` web/android/ios                                                                 | Concluído (`29/29 suítes`, `75/75`) |
+
+---
+
+## Entregáveis da Missão 012 (`v1.0.0` — Preservados)
 
 | Entregável                                                            | Arquivo / Local                                                                                                      | Status                                        |
 | :-------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------- |

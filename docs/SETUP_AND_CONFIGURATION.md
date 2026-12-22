@@ -191,7 +191,23 @@ pod install
 
 ---
 
-## 10. Procedimento de Manutenção
+## 10. Publicação Gratuita Web/PWA no Cloudflare Pages
+
+1. Acesse o painel do **Cloudflare Pages** (plano gratuito) e conecte o repositório Git (ou faça upload manual da pasta `dist/`).
+2. Configure o build:
+   - **Build command:** `npx expo export --platform web`
+   - **Build output directory:** `dist`
+   - **Node version (`NODE_VERSION`):** `22` (ou superior compatível)
+3. Os arquivos em `public/` são copiados automaticamente para `dist/`:
+   - `_headers`: aplica `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`, `Cross-Origin-Resource-Policy: same-origin`, `Content-Type: application/wasm` e políticas de cache.
+   - `_redirects`: fallback SPA `/* /index.html 200`.
+   - `manifest.json`, `sw.js`, `apple-touch-icon.png` e `icons/*.png`.
+4. **Roteiro de validação manual pós-deploy HTTPS (13 itens obrigatórios):**
+   1. Criar um treino no dispositivo. 2. Fechar o navegador/PWA. 3. Reabrir. 4. Confirmar persistência. 5. Desativar internet (Modo Avião). 6. Confirmar carregamento offline via Service Worker. 7. Criar registros offline. 8. Restaurar internet. 9. Confirmar permanência dos registros. 10. Testar Safari no iPhone (incluindo `crossOriginIsolated === true`). 11. Adicionar à Tela Inicial (iPhone/Android). 12. Testar Chrome no Android. 13. Confirmar isolamento entre dispositivos distintos.
+
+---
+
+## 11. Procedimento de Manutenção
 
 1. **Novas migrações SQLite:** nunca edite `0001_initial_schema.ts` nem `0002_exercise_progression_settings.ts` (protegidas por checksum SHA-256). Sempre crie `000N_<nome>.ts` e registre em `DATABASE_MIGRATIONS`.
 2. **Qualidade obrigatória antes de release:** sempre execute `npm run validate` e `npx expo install --check`.
