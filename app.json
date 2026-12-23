@@ -29,6 +29,17 @@
     "plugins": ["expo-router", "expo-sqlite"],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b3f40f75-8ae7-447a-8ab9-70684964f0f9"
+      }
+    },
+    "owner": "almeidazx451"
   }
 }
