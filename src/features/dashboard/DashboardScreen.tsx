@@ -253,7 +253,10 @@ export function DashboardScreen({
               {formatWeekdayWithDatePtBr(today)}
             </Text>
             <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
-              AcadMarjor
+              EvoluSet
+            </Text>
+            <Text style={[styles.dateText, { color: colors.textSecondary }]}>
+              Seu treino. Sua evolução.
             </Text>
           </View>
           <Pressable

@@ -34,7 +34,8 @@ describe('Inicialização do Aplicativo', () => {
       );
 
       await waitFor(() => {
-        expect(view.getByRole('header', { name: 'AcadMarjor' })).toBeTruthy();
+        expect(view.getByRole('header', { name: 'EvoluSet' })).toBeTruthy();
+        expect(view.getByText('Seu treino. Sua evolução.')).toBeTruthy();
         expect(view.getByTestId('brand-mark-svg')).toBeTruthy();
         expect(view.getByTestId('dashboard-hero-plate')).toBeTruthy();
         expect(view.getByText('Nada programado')).toBeTruthy();

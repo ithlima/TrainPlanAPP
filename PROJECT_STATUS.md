@@ -1,15 +1,16 @@
-# PROJECT_STATUS — AcadMarjor
+# PROJECT_STATUS — EvoluSet (anteriormente AcadMarjor)
 
-> **Última atualização:** 2026-12-22
-> **Versão:** **`1.0.0`** — Nativo (Android/iOS) + **Web/PWA** (Cloudflare Workers Static Assets / Pages gratuito)
+> **Última atualização:** 2026-12-23
+> **Versão:** **`1.0.0`** (`versionCode: 1`) — Identidade **EvoluSet** (_"Seu treino. Sua evolução."_)
+> **Distribuição:** Android APK assinado direto (`eas.json` / EAS Build gratuito) + iPhone/Web PWA independente (Cloudflare gratuito)
 > **Nota:** `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git.
-> **Estado atual:** **Alinhamento Visual Pixel-Perfect com Protótipo Lovable concluído e publicado**
+> **Estado atual:** **Configuração de Identidade e Distribuição validada (aguardando aprovação para `eas build` e `git push`)**
 
 ---
 
 ## Resumo Executivo
 
-A camada visual do AcadMarjor foi alinhada ao protótipo Lovable (`pixel-perfect-screenshot-main/expo/`) mantendo intacto todo o banco SQLite local (`expo-sqlite` + `wa-sqlite.wasm`), regras de negócio e arquitetura em 7 camadas: fonte condensada **`Big Shoulders Display`** embarcada offline via `expo-font` (e cacheada no Service Worker `acadmarjor-pwa-v1.1.0`), **`FloatingTabBar`** em cápsula translúcida com efeito vidro + botão circular `+`, largura máxima centralizada **`readableContentStyle` (`640px`)** em todas as telas e primitivos **`SetTokens`**, **`Figure`**, **`DateBlock`** e **`SegmentedControl`** aplicados em todo o aplicativo. O fallback SPA do Cloudflare usa `wrangler.jsonc` (`not_found_handling: "single-page-application"`) sem `public/_redirects`.
+A identidade comercial do aplicativo foi atualizada para **EvoluSet** (_"Seu treino. Sua evolução."_) preservando 100% do Design System, regras de negócio, `DATABASE_NAME = 'acadmarjor.db'` (zero perda de dados) e retrocompatibilidade de backup JSON (aceita arquivos legados `"AcadMarjor"`). Foram criados `eas.json` (perfis `preview` e `production` com `distribution: "internal"` e `android.buildType: "apk"`), scripts `build:android:apk` / `build:android:apk:local` e [docs/DISTRIBUTION.md](./docs/DISTRIBUTION.md) documentando instalação, atualização sem perda de dados, PWA iPhone e backup.
 
 ---
 

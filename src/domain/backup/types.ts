@@ -15,7 +15,9 @@ import type {
   WorkoutTemplateSet,
 } from '../entities/types';
 
-export const BACKUP_APP_ID = 'AcadMarjor';
+export const BACKUP_APP_ID = 'EvoluSet';
+export const LEGACY_BACKUP_APP_IDS: readonly string[] = ['AcadMarjor'];
+export const ACCEPTED_BACKUP_APP_IDS: readonly string[] = [BACKUP_APP_ID, ...LEGACY_BACKUP_APP_IDS];
 export const CURRENT_BACKUP_VERSION = '1.0.0';
 export const CURRENT_SCHEMA_VERSION = 2;
 export const SUPPORTED_BACKUP_MAJOR_VERSION = 1;

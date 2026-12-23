@@ -344,7 +344,7 @@ export function BackupScreen({ onBack }: BackupScreenProps) {
                 setValidation(null);
                 setImportReport(null);
               }}
-              placeholder="Cole aqui o JSON exportado pelo AcadMarjor"
+              placeholder="Cole aqui o JSON exportado pelo EvoluSet"
               multiline
               accessibilityLabel="Conteúdo JSON do backup"
             />

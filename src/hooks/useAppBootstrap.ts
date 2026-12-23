@@ -27,7 +27,7 @@ export function useAppBootstrap(): AppBootstrapState {
 
   return {
     isReady: true,
-    appName: 'AcadMarjor',
+    appName: 'EvoluSet',
     modeLabel: 'Modo 100% Offline',
     lastError,
   };

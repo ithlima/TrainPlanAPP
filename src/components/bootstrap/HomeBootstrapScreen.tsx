@@ -25,9 +25,9 @@ export function HomeBootstrapScreen() {
         <BrandMarkSvg size={80} />
 
         <Text accessibilityRole="header" style={styles.title}>
-          AcadMarjor
+          EvoluSet
         </Text>
-        <Text style={styles.subtitle}>Diário pessoal de musculação</Text>
+        <Text style={styles.subtitle}>Seu treino. Sua evolução.</Text>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Base inicial verificada</Text>

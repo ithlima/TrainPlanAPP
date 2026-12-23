@@ -12,6 +12,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "export:web": "expo export --platform web",
+    "build:android:apk": "npx eas-cli build --platform android --profile preview",
+    "build:android:apk:local": "npx eas-cli build --platform android --profile preview --local",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

@@ -1,8 +1,8 @@
 /**
- * Service Worker controlado do AcadMarjor (Web/PWA 100% offline após primeiro acesso).
+ * Service Worker controlado do EvoluSet (Web/PWA 100% offline após primeiro acesso).
  * Não envia nenhum dado do usuário para servidores externos e preserva cabeçalhos COOP/COEP.
  */
-const CACHE_NAME = 'acadmarjor-pwa-v1.1.0';
+const CACHE_NAME = 'evoluset-pwa-v1.0.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',

@@ -155,7 +155,7 @@ export class BackupService {
 
     const dateTag = exportedAt.slice(0, 10);
     return {
-      fileName: `acadmarjor-backup-${dateTag}.json`,
+      fileName: `evoluset-backup-${dateTag}.json`,
       mimeType: 'application/json',
       envelope,
       content: JSON.stringify(envelope, null, 2),
@@ -328,7 +328,7 @@ export class BackupService {
 
       return {
         dataset,
-        fileName: `acadmarjor-${dataset}-${dateTag}.csv`,
+        fileName: `evoluset-${dataset}-${dateTag}.csv`,
         mimeType: 'text/csv' as const,
         rowCount: rows.length,
         content,

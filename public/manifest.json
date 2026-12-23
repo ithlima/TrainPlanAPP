@@ -1,7 +1,7 @@
 {
-  "name": "AcadMarjor",
-  "short_name": "AcadMarjor",
-  "description": "Diário pessoal de musculação 100% offline e privado.",
+  "name": "EvoluSet",
+  "short_name": "EvoluSet",
+  "description": "Seu treino. Sua evolução. Diário pessoal de musculação 100% offline e privado.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -11,12 +11,14 @@ describe('Configuração Web/PWA e Cloudflare Pages', () => {
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
       name: string;
       short_name: string;
+      description: string;
       display: string;
       icons: readonly { src: string; sizes: string; purpose?: string }[];
     };
 
-    expect(manifest.name).toBe('AcadMarjor');
-    expect(manifest.short_name).toBe('AcadMarjor');
+    expect(manifest.name).toBe('EvoluSet');
+    expect(manifest.short_name).toBe('EvoluSet');
+    expect(manifest.description).toContain('Seu treino. Sua evolução.');
     expect(manifest.display).toBe('standalone');
     expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
 
@@ -49,7 +51,7 @@ describe('Configuração Web/PWA e Cloudflare Pages', () => {
 
   it('configura Service Worker offline-first (WASM + fontes) e Metro com extensão wasm', () => {
     const sw = readFileSync(join(ROOT, 'public', 'sw.js'), 'utf8');
-    expect(sw).toContain('acadmarjor-pwa-v1.1.0');
+    expect(sw).toContain('evoluset-pwa-v1.0.0');
     expect(sw).toContain("pathname.endsWith('.wasm')");
     expect(sw).toContain("pathname.endsWith('.ttf')");
     expect(sw).toContain("caches.match('/index.html')");
@@ -59,5 +61,40 @@ describe('Configuração Web/PWA e Cloudflare Pages', () => {
     expect(metro).toContain("'wasm'");
     expect(metro).toContain('Cross-Origin-Embedder-Policy');
     expect(metro).toContain('Cross-Origin-Opener-Policy');
+  });
+
+  it('configura identidade EvoluSet e APK Android assinado em app.json e eas.json', () => {
+    const appJson = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')) as {
+      expo: {
+        name: string;
+        slug: string;
+        version: string;
+        scheme: string;
+        description: string;
+        ios: { bundleIdentifier: string; buildNumber: string };
+        android: { package: string; versionCode: number };
+      };
+    };
+
+    expect(appJson.expo.name).toBe('EvoluSet');
+    expect(appJson.expo.slug).toBe('evoluset');
+    expect(appJson.expo.scheme).toBe('evoluset');
+    expect(appJson.expo.version).toBe('1.0.0');
+    expect(appJson.expo.description).toContain('Seu treino. Sua evolução.');
+    expect(appJson.expo.android.package).toBe('com.evoluset.app');
+    expect(appJson.expo.android.versionCode).toBeGreaterThanOrEqual(1);
+    expect(appJson.expo.ios.bundleIdentifier).toBe('com.evoluset.app');
+
+    const easJson = JSON.parse(readFileSync(join(ROOT, 'eas.json'), 'utf8')) as {
+      build: {
+        preview: { distribution: string; android: { buildType: string } };
+        production: { distribution: string; android: { buildType: string } };
+      };
+    };
+
+    expect(easJson.build.preview.distribution).toBe('internal');
+    expect(easJson.build.preview.android.buildType).toBe('apk');
+    expect(easJson.build.production.distribution).toBe('internal');
+    expect(easJson.build.production.android.buildType).toBe('apk');
   });
 });

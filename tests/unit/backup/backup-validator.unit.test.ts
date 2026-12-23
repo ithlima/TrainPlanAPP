@@ -143,8 +143,17 @@ describe('BackupValidator', () => {
     }
   });
 
+  it('aceita backup legado com app "AcadMarjor" por retrocompatibilidade', () => {
+    const legacyEnvelope = { ...buildValidEnvelope(), app: 'AcadMarjor' };
+    const result = parseAndValidateBackupJson(JSON.stringify(legacyEnvelope));
+    expect(result.valid).toBe(true);
+    if (result.valid) {
+      expect(result.envelope.app).toBe('EvoluSet');
+    }
+  });
+
   it('rejeita JSON malformado com ERR-BKP-001', () => {
-    const result = parseAndValidateBackupJson('{ "app": "AcadMarjor" ');
+    const result = parseAndValidateBackupJson('{ "app": "EvoluSet" ');
     expect(result.valid).toBe(false);
     if (!result.valid) {
       expect(result.issues[0]?.code).toBe('ERR-BKP-001');

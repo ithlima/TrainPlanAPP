@@ -1,6 +1,16 @@
-# CHANGELOG — AcadMarjor
+# CHANGELOG — EvoluSet (anteriormente AcadMarjor)
 
 Todas as mudanças relevantes do projeto são registradas por missão neste arquivo.
+
+## [1.0.0 — Identidade EvoluSet e Distribuição Gratuita APK/PWA] — 2026-12-23
+
+### Alterado / Adicionado
+
+- **Identidade comercial atualizada:** nome **`EvoluSet`** e slogan **`"Seu treino. Sua evolução."`** aplicados em `app.json` (`slug: "evoluset"`, `scheme: "evoluset"`, `package: "com.evoluset.app"`, `bundleIdentifier: "com.evoluset.app"`, `versionCode: 1`, `buildNumber: "1"`), `public/manifest.json`, `public/sw.js` (`evoluset-pwa-v1.0.0`), `src/app/+html.tsx`, `DashboardScreen`, `SettingsScreen`, `HomeBootstrapScreen`, `BrandMarkSvg`, `useAppBootstrap`, `initializeDatabase` e `BackupScreen`.
+- **Preservação de dados e retrocompatibilidade:** mantido `DATABASE_NAME = 'acadmarjor.db'` para evitar perda de dados em usos prévios; `BACKUP_APP_ID` atualizado para `'EvoluSet'` com `ACCEPTED_BACKUP_APP_IDS` aceitando backups legados `'AcadMarjor'` em `BackupValidator.ts`; nomes de exportação atualizados para `evoluset-backup-AAAA-MM-DD.json` e `evoluset-*.csv`.
+- **Distribuição Android via APK assinado gratuito:** criado `eas.json` (`preview` e `production` com `distribution: "internal"`, `android.buildType: "apk"`, `credentialsSource: "remote"`) e scripts `build:android:apk` / `build:android:apk:local` em `package.json`.
+- **Documentação de distribuição:** criado [docs/DISTRIBUTION.md](./docs/DISTRIBUTION.md) cobrindo APK assinado, limites gratuitos do EAS Build, atualização sem perda de dados (`applicationId` + Keystore + `versionCode`), PWA iPhone sem App Store e backup/restauração JSON.
+- **Testes:** adicionados testes de retrocompatibilidade de backup legado (`AcadMarjor` → `EvoluSet`) e validação de `app.json`/`eas.json` para APK assinado.
 
 ## [1.0.0 — Alinhamento Visual Pixel-Perfect (Lovable)] — 2026-12-22
 

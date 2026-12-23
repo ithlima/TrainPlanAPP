@@ -1,8 +1,10 @@
-# AcadMarjor
+# EvoluSet
 
-Aplicativo multiplataforma (iOS e Android) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
+> _"Seu treino. Sua evolução."_
 
-> **Status Atual:** **Versão `1.0.0` + Suporte Web/PWA (Cloudflare Pages Gratuito) — Auditada e Validada.** Base única React Native + Expo SDK 58 rodando em **Android nativo**, **iOS nativo** e **Web/PWA** (`wa-sqlite.wasm` + OPFS, `manifest.json`, `sw.js`, `_headers` COOP/COEP/CORP), `100%` offline após primeiro acesso na Web e `100%` custo zero. _(Nota: `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git)._
+Aplicativo multiplataforma (Android APK direto, iOS via Web/PWA e nativo) de **registro, organização e análise de treinos de musculação**, construído com foco em **confiabilidade histórica, operação 100% offline e custo zero**.
+
+> **Status Atual:** **Versão `1.0.0` (`EvoluSet`) — Identidade Atualizada e Distribuição APK/PWA Configurada.** Base única React Native + Expo SDK 58 rodando em **Android (APK assinado via EAS Build gratuito)**, **iOS (Web/PWA independente sem App Store)** e **Web/PWA** (`wa-sqlite.wasm` + OPFS). Guia completo de distribuição, atualização sem perda de dados e backup: [docs/DISTRIBUTION.md](./docs/DISTRIBUTION.md). _(Nota: `pixel-perfect-screenshot-main/` é referência visual do Lovable e permanece isolada fora do Git)._
 
 ---
 
@@ -28,21 +30,19 @@ npm start          # Inicia o servidor Metro do Expo
 | `npm run android`          | Executa o aplicativo no Android.                                                                    |
 | `npm run ios`              | Executa o aplicativo no iOS.                                                                        |
 
-## Backup e Compilação Local (Custo Zero)
+## Backup e Distribuição Gratuita (Custo Zero)
 
-- **Backup:** acesse **Perfil → Backup e restauração** (`/backup`) para exportar/importar JSON versionado (`v2`, retrocompatível com `v1`) ou exportar planilhas CSV (RFC 4180).
-- **Bundle Web/PWA (Cloudflare Pages):** `npm run export:web` (gera `dist/` com `manifest.json`, `sw.js`, `_headers`, `_redirects`, ícones e `wa-sqlite.wasm`)
-- **Bundle Hermes (Android/iOS):** `npx expo export --platform android --platform ios --output-dir .expo-verify-dist`
-- **APK/AAB Android local:** `npx expo prebuild --platform android && cd android && ./gradlew assembleRelease` (requer Android Studio/JDK/SDK local).
-- **IPA iOS local:** `npx expo prebuild --platform ios && cd ios && pod install` (requer macOS + Xcode).
-
-Guia completo de instalação, backup, compilação e manutenção: [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md).
+- **Backup:** acesse **Perfil → Backup e restauração** (`/backup`) para exportar/importar JSON versionado (`v2`, retrocompatível com `v1` e backups legados `AcadMarjor`) ou exportar planilhas CSV (RFC 4180).
+- **APK Android assinado (EAS Build gratuito):** `npm run build:android:apk` (perfil `preview` com `distribution: "internal"` e `android.buildType: "apk"` em [eas.json](./eas.json)).
+- **Bundle Web/PWA (Cloudflare gratuito):** `npm run export:web` (gera `dist/` com `manifest.json`, `sw.js`, `_headers`, ícones e `wa-sqlite.wasm`; fallback SPA em `wrangler.jsonc`).
+- **APK local (sem cota EAS):** `npm run build:android:apk:local` ou `npx expo prebuild --platform android && cd android && ./gradlew assembleRelease`.
+- **Guias completos:** [docs/DISTRIBUTION.md](./docs/DISTRIBUTION.md) (instalação, atualizações sem perda de dados, PWA iPhone e backup) e [docs/SETUP_AND_CONFIGURATION.md](./docs/SETUP_AND_CONFIGURATION.md).
 
 ---
 
 ## Identidade do Produto
 
-O **AcadMarjor** é um **diário pessoal de musculação**, inspirado na experiência de **calendário, atividades e check-ins do GymRats**, com foco central no **registro detalhado série a série** e na **análise de evolução dos exercícios**.
+O **EvoluSet** (_"Seu treino. Sua evolução."_) é um **diário pessoal de musculação**, inspirado na experiência de **calendário, atividades e check-ins do GymRats**, com foco central no **registro detalhado série a série** e na **análise de evolução dos exercícios**.
 
 - **O usuário monta seus próprios treinos** (o aplicativo **NÃO** é um gerador automático de fichas).
 - **Regra absoluta de Custo Zero:** sem serviços pagos, assinaturas, APIs comerciais, infraestrutura obrigatória em nuvem ou cobrança por utilização.

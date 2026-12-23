@@ -1,18 +1,21 @@
 {
   "expo": {
-    "name": "AcadMarjor",
-    "slug": "acadmarjor",
+    "name": "EvoluSet",
+    "slug": "evoluset",
     "version": "1.0.0",
+    "description": "Seu treino. Sua evolução. Diário pessoal de musculação 100% offline e privado.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "acadmarjor",
+    "scheme": "evoluset",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.acadmarjor.app"
+      "bundleIdentifier": "com.evoluset.app",
+      "buildNumber": "1"
     },
     "android": {
-      "package": "com.acadmarjor.app",
+      "package": "com.evoluset.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#15181a",
         "foregroundImage": "./assets/images/adaptive-icon.png"

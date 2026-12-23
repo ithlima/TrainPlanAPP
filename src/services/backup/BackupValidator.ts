@@ -3,6 +3,7 @@
  * Garante que nenhuma escrita ocorra no SQLite antes da aprovação integral.
  */
 import {
+  ACCEPTED_BACKUP_APP_IDS,
   BACKUP_APP_ID,
   BACKUP_COLLECTION_NAMES,
   BACKUP_V1_COLLECTION_NAMES,
@@ -777,7 +778,7 @@ export function parseAndValidateBackupJson(rawJson: string): BackupValidationRes
     };
   }
 
-  if (parsed.app !== BACKUP_APP_ID) {
+  if (typeof parsed.app !== 'string' || !ACCEPTED_BACKUP_APP_IDS.includes(parsed.app)) {
     pushIssue(issues, 'ERR-BKP-002', 'app', `Esperado '${BACKUP_APP_ID}'.`);
   }
 

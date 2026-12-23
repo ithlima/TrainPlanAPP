@@ -37,7 +37,7 @@ function mapWebStorageError(error: unknown): unknown {
   if (/NoModificationAllowedError|AccessHandlePoolVFS|createSyncAccessHandle/i.test(message)) {
     return createAppError(
       'ERR-INT-001',
-      'Feche outras abas abertas do AcadMarjor ou saia do modo de navegação privada para liberar o banco local (OPFS).',
+      'Feche outras abas abertas do EvoluSet ou saia do modo de navegação privada para liberar o banco local (OPFS).',
       error,
     );
   }

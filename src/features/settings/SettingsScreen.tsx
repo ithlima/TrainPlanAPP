@@ -210,7 +210,8 @@ export function SettingsScreen({
           <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>
             Sobre o aplicativo
           </Text>
-          <MenuRow first icon="home" label="Nome" detail="AcadMarjor" />
+          <MenuRow first icon="home" label="Nome" detail="EvoluSet" />
+          <MenuRow icon="chart" label="Slogan" detail="Seu treino. Sua evolução." />
           <MenuRow icon="check" label="Versão" detail="1.0.0" />
           <MenuRow icon="moon" label="Operação" detail="100% offline · custo zero" />
         </AppCard>

@@ -59,7 +59,7 @@ describe('Backup JSON versionado, deduplicação, restauração e CSV', () => {
     try {
       const emptyBackup = new BackupService(emptyCtx.unitOfWork, createSequentialClock());
       const exportedEmpty = await emptyBackup.exportJsonBackup();
-      expect(exportedEmpty.envelope.app).toBe('AcadMarjor');
+      expect(exportedEmpty.envelope.app).toBe('EvoluSet');
       expect(exportedEmpty.envelope.counts.exercises).toBe(0);
     } finally {
       await emptyCtx.close();
