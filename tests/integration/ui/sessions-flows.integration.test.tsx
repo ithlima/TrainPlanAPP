@@ -197,4 +197,108 @@ describe('Telas de Registro, Execução, Conclusão e Recuperação (RNTL + SQLi
       await ctx.close();
     }
   });
+
+  it('preserva título e valores digitados em outras séries ao adicionar ou concluir série', async () => {
+    const clock = createSequentialClock('2026-12-23T18:00:00.000Z');
+    const ctx = await createTestDatabaseContext({ clock });
+    const services = createAppServices(ctx.unitOfWork, clock);
+
+    try {
+      const remada = await services.exerciseService.createExercise({
+        name: 'Remada baixa',
+        muscleGroup: 'Costas',
+        equipment: 'Máquina',
+        loadModality: 'EXTERNAL_TOTAL',
+        defaultLoadUnit: 'kg',
+      });
+      const tpl = await services.templateBuilderService.saveTemplate({
+        title: 'Treino de Costas',
+        notes: null,
+        exercises: [
+          {
+            exerciseId: remada.id,
+            displayOrder: 1,
+            notes: null,
+            sets: [
+              { setOrder: 1, initialLoad: 0, initialReps: 12, loadUnit: 'kg' },
+              { setOrder: 2, initialLoad: 0, initialReps: 12, loadUnit: 'kg' },
+            ],
+          },
+        ],
+      });
+
+      const session = await services.workoutSessionService.startSessionFromTemplate({
+        templateId: tpl.template.template.id,
+        sessionDate: '2026-12-23',
+      });
+
+      const activeView = await render(
+        <AppServicesProvider services={services}>
+          <ActiveSessionScreen sessionId={session.session.id} onCompleted={jest.fn()} />
+        </AppServicesProvider>,
+      );
+
+      await waitFor(() => {
+        expect(activeView.getByLabelText('Carga Série 1 de Remada baixa')).toBeTruthy();
+        expect(activeView.getByLabelText('Carga Série 2 de Remada baixa')).toBeTruthy();
+      });
+
+      // Edita título, Série 1 e Série 2 sem clicar em "Salvar progresso".
+      await fireEvent.changeText(
+        activeView.getByLabelText('Título do treino'),
+        'Treino de Costas Editado',
+      );
+      await fireEvent.changeText(activeView.getByLabelText('Carga Série 1 de Remada baixa'), '40');
+      await fireEvent.changeText(
+        activeView.getByLabelText('Repetições Série 1 de Remada baixa'),
+        '10',
+      );
+      await fireEvent.changeText(activeView.getByLabelText('Carga Série 2 de Remada baixa'), '30');
+      await fireEvent.changeText(
+        activeView.getByLabelText('Repetições Série 2 de Remada baixa'),
+        '12',
+      );
+
+      // Clica em "+ Adicionar série" — não pode resetar título nem séries já digitadas.
+      await fireEvent.press(
+        activeView.getByRole('button', { name: 'Adicionar série em Remada baixa' }),
+      );
+      await waitFor(() => {
+        expect(activeView.getByLabelText('Carga Série 3 de Remada baixa')).toBeTruthy();
+      });
+
+      expect(activeView.getByLabelText('Título do treino').props.value).toBe(
+        'Treino de Costas Editado',
+      );
+      expect(activeView.getByLabelText('Carga Série 1 de Remada baixa').props.value).toBe('40');
+      expect(activeView.getByLabelText('Repetições Série 1 de Remada baixa').props.value).toBe(
+        '10',
+      );
+      expect(activeView.getByLabelText('Carga Série 2 de Remada baixa').props.value).toBe('30');
+      expect(activeView.getByLabelText('Repetições Série 2 de Remada baixa').props.value).toBe(
+        '12',
+      );
+
+      // Conclui apenas a Série 2 — Série 1 e título não podem resetar.
+      await fireEvent.press(
+        activeView.getByRole('button', { name: 'Concluir Série 2 de Remada baixa' }),
+      );
+      await waitFor(() => {
+        expect(
+          activeView.getByRole('button', { name: 'Desmarcar Série 2 de Remada baixa' }),
+        ).toBeTruthy();
+      });
+
+      expect(activeView.getByLabelText('Título do treino').props.value).toBe(
+        'Treino de Costas Editado',
+      );
+      expect(activeView.getByLabelText('Carga Série 1 de Remada baixa').props.value).toBe('40');
+      expect(activeView.getByLabelText('Repetições Série 1 de Remada baixa').props.value).toBe(
+        '10',
+      );
+      expect(activeView.getByLabelText('Carga Série 2 de Remada baixa').props.value).toBe('30');
+    } finally {
+      await ctx.close();
+    }
+  });
 });

@@ -4,6 +4,10 @@ Todas as mudanças relevantes do projeto são registradas por missão neste arqu
 
 ## [1.0.0 — Identidade EvoluSet e Distribuição Gratuita APK/PWA] — 2026-12-23
 
+### Corrigido
+
+- **Preservação de rascunhos na execução de sessão (`ActiveSessionScreen`):** clicar em `+ Adicionar série`, `Concluir série`, `Remover série` ou remover exercício não sobrescreve mais o título do treino nem os valores de carga/repetições digitados nas demais séries. Adicionado `mergeDraftMap`, atualização funcional em `onChangeText`, handlers dedicados com estado `busy` e auto-save silencioso de carga/repetições no `onBlur` via prop opcional em `AppInput` (sem alterar `planned_*` nem concluir a série). Coberto por teste de regressão em `tests/integration/ui/sessions-flows.integration.test.tsx`.
+
 ### Alterado / Adicionado
 
 - **Identidade comercial atualizada:** nome **`EvoluSet`** e slogan **`"Seu treino. Sua evolução."`** aplicados em `app.json` (`slug: "evoluset"`, `scheme: "evoluset"`, `package: "com.evoluset.app"`, `bundleIdentifier: "com.evoluset.app"`, `versionCode: 1`, `buildNumber: "1"`), `public/manifest.json`, `public/sw.js` (`evoluset-pwa-v1.0.0`), `src/app/+html.tsx`, `DashboardScreen`, `SettingsScreen`, `HomeBootstrapScreen`, `BrandMarkSvg`, `useAppBootstrap`, `initializeDatabase` e `BackupScreen`.

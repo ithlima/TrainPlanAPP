@@ -31,20 +31,45 @@ interface SetInputDraft {
   readonly repsText: string;
 }
 
+function buildSetDraftFromEntity(setView: SessionSetComparisonView): SetInputDraft {
+  const { set } = setView;
+  const loadVal = set.executedLoad ?? set.plannedLoad;
+  const repsVal = set.executedReps ?? set.plannedReps;
+  return {
+    loadText: loadVal !== null ? String(loadVal).replace('.', ',') : '',
+    repsText: repsVal !== null ? String(repsVal) : '',
+  };
+}
+
 function buildDraftMap(view: SessionExecutionView): Record<string, SetInputDraft> {
   const map: Record<string, SetInputDraft> = {};
   for (const exerciseView of view.exercises) {
     for (const setView of exerciseView.sets) {
-      const { set } = setView;
-      const loadVal = set.executedLoad ?? set.plannedLoad;
-      const repsVal = set.executedReps ?? set.plannedReps;
-      map[set.id] = {
-        loadText: loadVal !== null ? String(loadVal).replace('.', ',') : '',
-        repsText: repsVal !== null ? String(repsVal) : '',
-      };
+      map[setView.set.id] = buildSetDraftFromEntity(setView);
     }
   }
   return map;
+}
+
+function mergeDraftMap(
+  view: SessionExecutionView,
+  existingDrafts: Record<string, SetInputDraft>,
+  forceReplaceSetIds?: readonly string[],
+): Record<string, SetInputDraft> {
+  const forceSet = forceReplaceSetIds ? new Set(forceReplaceSetIds) : null;
+  const next: Record<string, SetInputDraft> = {};
+  for (const exerciseView of view.exercises) {
+    for (const setView of exerciseView.sets) {
+      const id = setView.set.id;
+      const existing = existingDrafts[id];
+      if (existing && !forceSet?.has(id)) {
+        next[id] = existing;
+      } else {
+        next[id] = buildSetDraftFromEntity(setView);
+      }
+    }
+  }
+  return next;
 }
 
 export interface ActiveSessionScreenProps {
@@ -74,18 +99,41 @@ export function ActiveSessionScreen({
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [feedbackInfo, setFeedbackInfo] = useState<string | null>(null);
 
-  const applyView = useCallback((loaded: SessionExecutionView | null) => {
-    setView(loaded);
-    if (loaded) {
-      setTitleText(loaded.session.workoutTitleSnapshot);
-      setSetDrafts(buildDraftMap(loaded));
-    }
-  }, []);
+  const applyView = useCallback(
+    (
+      loaded: SessionExecutionView | null,
+      options?: {
+        readonly preserveDrafts?: boolean;
+        readonly forceReplaceSetIds?: readonly string[];
+      },
+    ) => {
+      setView(loaded);
+      if (!loaded) {
+        return;
+      }
+      if (options?.preserveDrafts) {
+        setSetDrafts((current) => mergeDraftMap(loaded, current, options.forceReplaceSetIds));
+      } else {
+        setTitleText(loaded.session.workoutTitleSnapshot);
+        setSetDrafts(buildDraftMap(loaded));
+      }
+    },
+    [],
+  );
 
-  const refreshView = useCallback(async () => {
-    const loaded = await workoutSessionService.getSessionView(sessionId);
-    applyView(loaded);
-  }, [workoutSessionService, sessionId, applyView]);
+  const refreshView = useCallback(
+    async (options?: {
+      readonly preserveDrafts?: boolean;
+      readonly forceReplaceSetIds?: readonly string[];
+    }) => {
+      const loaded = await workoutSessionService.getSessionView(sessionId);
+      applyView(loaded, {
+        preserveDrafts: options?.preserveDrafts ?? true,
+        forceReplaceSetIds: options?.forceReplaceSetIds,
+      });
+    },
+    [workoutSessionService, sessionId, applyView],
+  );
 
   useEffect(() => {
     let active = true;
@@ -126,6 +174,35 @@ export function ActiveSessionScreen({
     return { ok: true as const, load: loadResult.value, reps: repsResult.value };
   };
 
+  const handleAutoSaveSet = useCallback(
+    async (setView: SessionSetComparisonView) => {
+      const draft = setDrafts[setView.set.id];
+      if (!draft) {
+        return;
+      }
+      const loadResult = parseDecimalLoadInput(draft.loadText);
+      const repsResult = parsePositiveIntegerRepsInput(draft.repsText);
+      if (!loadResult.ok || !repsResult.ok) {
+        return;
+      }
+      if (
+        setView.set.executedLoad === loadResult.value &&
+        setView.set.executedReps === repsResult.value
+      ) {
+        return;
+      }
+      try {
+        await workoutSessionService.saveSetExecution(setView.set.id, {
+          executedLoad: loadResult.value,
+          executedReps: repsResult.value,
+        });
+      } catch {
+        // Falha silenciosa no auto-save de campo; o rascunho permanece preservado em memória.
+      }
+    },
+    [setDrafts, workoutSessionService],
+  );
+
   const handleToggleSetCompleted = async (setView: SessionSetComparisonView) => {
     setFeedbackError(null);
     setFeedbackInfo(null);
@@ -144,10 +221,53 @@ export function ActiveSessionScreen({
         executedReps: parsed.ok ? parsed.reps : setView.set.executedReps,
         completionStatus: isCurrentlyCompleted ? 'PENDING' : 'COMPLETED',
       });
-      await refreshView();
+      await refreshView({ preserveDrafts: true, forceReplaceSetIds: [setView.set.id] });
     } catch (error) {
       setFeedbackError(
         isAppError(error) ? error.userMessage : 'Não foi possível atualizar a série.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAddSet = async (sessionExerciseId: string, loadUnit: 'kg' | 'lb') => {
+    setBusy(true);
+    setFeedbackError(null);
+    try {
+      await workoutSessionService.addExtraSet(sessionExerciseId, loadUnit);
+      await refreshView({ preserveDrafts: true });
+    } catch (error) {
+      setFeedbackError(
+        isAppError(error) ? error.userMessage : 'Não foi possível adicionar a série.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveSet = async (sessionSetId: string) => {
+    setBusy(true);
+    setFeedbackError(null);
+    try {
+      await workoutSessionService.removeSet(sessionSetId);
+      await refreshView({ preserveDrafts: true });
+    } catch (error) {
+      setFeedbackError(isAppError(error) ? error.userMessage : 'Não foi possível remover a série.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveExercise = async (sessionExerciseId: string) => {
+    setBusy(true);
+    setFeedbackError(null);
+    try {
+      await workoutSessionService.removeExerciseFromSession(sessionExerciseId);
+      await refreshView({ preserveDrafts: true });
+    } catch (error) {
+      setFeedbackError(
+        isAppError(error) ? error.userMessage : 'Não foi possível remover o exercício.',
       );
     } finally {
       setBusy(false);
@@ -178,7 +298,7 @@ export function ActiveSessionScreen({
           }
         }
       }
-      await refreshView();
+      await refreshView({ preserveDrafts: false });
       setFeedbackInfo('Progresso salvo localmente.');
     } catch (error) {
       setFeedbackError(
@@ -429,9 +549,7 @@ export function ActiveSessionScreen({
                       compact
                       disabled={busy}
                       onPress={() => {
-                        void workoutSessionService
-                          .removeExerciseFromSession(exerciseView.exercise.id)
-                          .then(() => refreshView());
+                        void handleRemoveExercise(exerciseView.exercise.id);
                       }}
                     />
                   </View>
@@ -474,11 +592,20 @@ export function ActiveSessionScreen({
                             accessibilityLabel={`Carga Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
                             value={draft.loadText}
                             onChangeText={(text) =>
-                              setSetDrafts((current) => ({
-                                ...current,
-                                [setView.set.id]: { ...draft, loadText: text },
-                              }))
+                              setSetDrafts((current) => {
+                                const prev = current[setView.set.id] ?? {
+                                  loadText: '',
+                                  repsText: '',
+                                };
+                                return {
+                                  ...current,
+                                  [setView.set.id]: { ...prev, loadText: text },
+                                };
+                              })
                             }
+                            onBlur={() => {
+                              void handleAutoSaveSet(setView);
+                            }}
                             keyboardType="decimal-pad"
                             placeholder="0"
                           />
@@ -489,11 +616,20 @@ export function ActiveSessionScreen({
                             accessibilityLabel={`Repetições Série ${setIndex + 1} de ${exerciseView.exercise.exerciseNameSnapshot}`}
                             value={draft.repsText}
                             onChangeText={(text) =>
-                              setSetDrafts((current) => ({
-                                ...current,
-                                [setView.set.id]: { ...draft, repsText: text },
-                              }))
+                              setSetDrafts((current) => {
+                                const prev = current[setView.set.id] ?? {
+                                  loadText: '',
+                                  repsText: '',
+                                };
+                                return {
+                                  ...current,
+                                  [setView.set.id]: { ...prev, repsText: text },
+                                };
+                              })
                             }
+                            onBlur={() => {
+                              void handleAutoSaveSet(setView);
+                            }}
                             keyboardType="number-pad"
                             placeholder="12"
                           />
@@ -518,9 +654,7 @@ export function ActiveSessionScreen({
                           compact
                           disabled={busy}
                           onPress={() => {
-                            void workoutSessionService
-                              .removeSet(setView.set.id)
-                              .then(() => refreshView());
+                            void handleRemoveSet(setView.set.id);
                           }}
                         />
                       </View>
@@ -537,9 +671,7 @@ export function ActiveSessionScreen({
                   onPress={() => {
                     const lastUnit =
                       exerciseView.sets[exerciseView.sets.length - 1]?.set.loadUnit ?? 'kg';
-                    void workoutSessionService
-                      .addExtraSet(exerciseView.exercise.id, lastUnit)
-                      .then(() => refreshView());
+                    void handleAddSet(exerciseView.exercise.id, lastUnit);
                   }}
                 />
               </AppCard>

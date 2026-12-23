@@ -15,6 +15,7 @@ export interface AppInputProps {
   readonly maxLength?: number;
   readonly accessibilityLabel?: string;
   readonly autoFocus?: boolean;
+  readonly onBlur?: () => void;
 }
 
 export function AppInput({
@@ -28,6 +29,7 @@ export function AppInput({
   maxLength,
   accessibilityLabel,
   autoFocus = false,
+  onBlur,
 }: AppInputProps) {
   const colors = useThemeColors();
   const [focused, setFocused] = useState(false);
@@ -46,7 +48,10 @@ export function AppInput({
         maxLength={maxLength}
         autoFocus={autoFocus}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false);
+          onBlur?.();
+        }}
         style={[
           styles.input,
           {
